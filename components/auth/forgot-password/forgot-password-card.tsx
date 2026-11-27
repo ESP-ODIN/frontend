@@ -5,7 +5,6 @@ import { Logo } from "@/components/layout/logo"
 import { ForgotPasswordForm } from "@/components/auth/forgot-password/forgot-password-form"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
-import { DevMark } from "@/components/dev/dev-mark"
 
 export function ForgotPasswordCard() {
   return (
@@ -19,8 +18,7 @@ export function ForgotPasswordCard() {
               ACCOUNT RECOVERY
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Forgot password{" "}
-              <DevMark kind="mock" note="password reset request is faked (lib/api/auth.ts), no auth API route" />
+              Forgot password
             </h1>
             <p className="text-sm text-muted-foreground">
               Enter your email and we&apos;ll send you a reset link.

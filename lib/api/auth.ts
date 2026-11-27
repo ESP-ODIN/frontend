@@ -43,7 +43,6 @@ async function postAuth(path: "login" | "register", payload: LoginPayload | Regi
 
     if (!response.ok) {
       if (response.status === 409) {
-        // L'auth renvoie "user with this username already exists" ou "... email ...".
         const { message } = (await response.json().catch(() => ({}))) as { message?: string }
         if (message?.includes("username")) {
           return { ok: false, error: "This username is already taken.", field: "username" }
@@ -94,15 +93,42 @@ export async function checkAvailability(field: AvailabilityField, value: string)
 }
 
 export async function requestPasswordReset(email: string): Promise<AuthResult> {
-  console.info("[auth] request password reset", email)
-  return { ok: true }
+  try {
+    const response = await fetch(`${AUTH_API_URL}/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    })
+    if (response.ok) return { ok: true }
+    if (response.status === 400) return { ok: false, error: "Please enter a valid email address." }
+    return { ok: false, error: ERROR_MESSAGES[response.status] || "An unexpected error occurred." }
+  } catch {
+    return { ok: false, error: "Network error. Please try again later." }
+  }
 }
 
 export type ResetPasswordPayload = { token: string; password: string }
 
-export async function resetPassword(payload: ResetPasswordPayload): Promise<AuthResult> {
-  console.info("[auth] reset password", payload.token)
-  return { ok: true }
+export async function resetPassword({ token, password }: ResetPasswordPayload): Promise<AuthResult> {
+  try {
+    const response = await fetch(`${AUTH_API_URL}/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, new_password: password }),
+    })
+    if (response.ok) return { ok: true }
+    if (response.status === 400) {
+      // 400 couvre le token invalide/expiré/déjà utilisé et un mot de passe hors 8–72 caractères.
+      const { message } = (await response.json().catch(() => ({}))) as { message?: string }
+      if (message?.includes("token")) {
+        return { ok: false, error: "This reset link is invalid or has expired. Please request a new one." }
+      }
+      return { ok: false, error: "Your password must be between 8 and 72 characters." }
+    }
+    return { ok: false, error: ERROR_MESSAGES[response.status] || "An unexpected error occurred." }
+  } catch {
+    return { ok: false, error: "Network error. Please try again later." }
+  }
 }
 
 export type OAuthProvider = "google" | "github"
