@@ -1,3 +1,5 @@
+// Réactions emoji d'un post.
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -5,15 +7,11 @@ import { Popover } from "@base-ui/react/popover"
 import { Plus, SmilePlus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import {
-  loadReactions,
-  QUICK_REACTIONS,
-  toggleReaction,
-  type PostReaction,
-} from "@/lib/social/reactions"
+import { QUICK_REACTIONS, type PostReaction } from "@/lib/social/reactions"
+import { loadReactions, toggleReaction } from "@/lib/api/social/reactions"
+
 import { EmojiPicker } from "@/components/community/emoji-picker"
 
-/** État des réactions d'un post, partagé entre les pastilles et le bouton d'ajout. */
 export function usePostReactions(postId: string) {
   const [reactions, setReactions] = useState<PostReaction[]>([])
   useEffect(() => setReactions(loadReactions(postId)), [postId])
@@ -31,7 +29,6 @@ function reactionTitle({ emoji, count, reactedByMe }: PostReaction): string {
   return `You and ${others} other${others === 1 ? "" : "s"} reacted with ${emoji} (click to remove)`
 }
 
-/** Pastilles « emoji + compteur » : cliquer ajoute ou retire sa propre réaction. */
 export function ReactionChips({
   reactions,
   onToggle,
@@ -76,10 +73,6 @@ export function ReactionChips({
   )
 }
 
-/**
- * Bouton d'ajout : au survol (ou au clic), une barre de réactions rapides et un « + » qui ouvre
- * le sélecteur complet. Une fois le sélecteur ouvert, il ne se ferme plus au simple survol.
- */
 export function AddReactionButton({
   reactions,
   onToggle,

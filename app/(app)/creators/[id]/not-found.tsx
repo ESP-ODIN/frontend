@@ -1,3 +1,5 @@
+// Page affichée quand le créateur n'existe pas.
+
 import { NotFoundScreen } from "@/components/status/not-found-screen"
 
 export default function CreatorNotFound() {

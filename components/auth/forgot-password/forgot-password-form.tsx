@@ -1,10 +1,13 @@
+// Formulaire de demande de réinitialisation.
+
 "use client"
 
 import { useState, type FormEvent } from "react"
 
+import { forgotPasswordAction } from "@/lib/auth/actions"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { forgotPasswordAction } from "@/lib/auth/actions"
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("")
@@ -31,7 +34,8 @@ export function ForgotPasswordForm() {
   if (isSubmitted) {
     return (
       <p className="text-center text-sm text-muted-foreground">
-        If an account exists for <span className="font-medium text-foreground">{email}</span>,
+        If an account exists for{" "}
+        <span className="font-medium text-foreground">{email}</span>,
         you&apos;ll receive an email with a reset link.
       </p>
     )
@@ -57,7 +61,11 @@ export function ForgotPasswordForm() {
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <Button type="submit" className="fx-shine mt-2 rounded-lg" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="fx-shine mt-2 rounded-lg"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Sending..." : "Send reset link"}
       </Button>
     </form>

@@ -1,3 +1,5 @@
+// Onglets, filtres et tri du feed.
+
 import { kindFromTag, parsePost, type ParsedPost } from "@/lib/social/content"
 import type { FeedPost, PostKind } from "@/lib/social/types"
 
@@ -26,10 +28,6 @@ export function withParsed(posts: FeedPost[]): ParsedFeedPost[] {
   return posts.map((post) => ({ ...post, parsed: parsePost(post.content) }))
 }
 
-/**
- * Score « For you » : likes + bonus si l'auteur est suivi (ou si c'est soi), amorti par l'âge du
- * post (même idée que Hacker News : un post récent remonte, puis redescend).
- */
 function forYouScore(post: FeedPost, now: number): number {
   const ageHours = Math.max(
     0,
@@ -39,7 +37,7 @@ function forYouScore(post: FeedPost, now: number): number {
   return (post.likeCount + boost + 1) / Math.pow(ageHours + 2, 1.3)
 }
 
-export type FeedFilters = {
+type FeedFilters = {
   tab: FeedTab
   kind: PostKind | null
   tag: string | null
@@ -79,7 +77,6 @@ export function filterFeed(
   return result
 }
 
-/** Tags les plus utilisés dans le feed chargé (hors hashtags de genre). */
 export function popularTags(
   posts: ParsedFeedPost[],
   limit = 12
@@ -103,20 +100,13 @@ export type TrendDirection = "up" | "down" | "flat"
 
 export type TagStat = {
   tag: string
-  /** Nombre de posts qui portent le tag. */
   count: number
-  /** Part des posts chargés qui portent le tag (0 à 1). */
   share: number
-  /** Posts des 7 derniers jours, et des 7 jours d'avant : base de la tendance. */
   recent: number
   previous: number
   trend: TrendDirection
 }
 
-/**
- * Classement des hashtags sur les posts chargés : part des posts et tendance (7 derniers jours
- * contre les 7 précédents). L'API social n'expose pas de stats globales, d'où le calcul ici.
- */
 export function tagStats(
   posts: ParsedFeedPost[],
   {
@@ -161,7 +151,6 @@ export function tagStats(
     .slice(0, limit)
 }
 
-/** 0.183 -> "18%", sous 1 % -> "<1%". */
 export function formatShare(share: number): string {
   return share > 0 && share < 0.01 ? "<1%" : `${Math.round(share * 100)}%`
 }

@@ -1,10 +1,13 @@
+// Réglages de mon compte.
+
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { ArrowLeft } from "lucide-react"
 
 import { getCurrentUser } from "@/lib/auth/current-user"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+
 import { SettingsPanel } from "@/components/profile/settings-panel"
 
 export const metadata: Metadata = {
@@ -12,10 +15,8 @@ export const metadata: Metadata = {
   description: "Your public profile, email, password and account.",
 }
 
-/** Réglages du compte connecté. */
 export default async function Page() {
   const account = await getCurrentUser()
-  // Le proxy redirige déjà sans cookie ; ici on couvre un cookie présent mais illisible.
   if (!account) redirect(`/login?next=${ACCOUNT_ROUTES.settings}`)
 
   return (

@@ -1,3 +1,9 @@
+// Landing page publique d'Odin.
+
+import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
+import { isAuthenticated } from "@/lib/auth/session"
+import { getAccountDisplay } from "@/lib/auth/current-user"
+
 import { FloatingNav } from "@/components/layout/floating-nav"
 import { Hero } from "@/components/landing/hero"
 import { Stats } from "@/components/landing/stats"
@@ -8,9 +14,6 @@ import { Platform } from "@/components/landing/platform"
 import { FeaturedAgents } from "@/components/landing/featured-agents"
 import { Cta } from "@/components/landing/cta"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
-import { getMarketplaceAgents } from "@/lib/api/agents"
-import { isAuthenticated } from "@/lib/auth/session"
-import { getAccountDisplay } from "@/lib/auth/current-user"
 
 const links = [
   { label: "Features", href: "#values" },
@@ -24,7 +27,12 @@ export default async function Page() {
 
   return (
     <main className="pt-24 sm:pt-28">
-      <FloatingNav links={links} smoothScroll isLoggedIn={await isAuthenticated()} account={await getAccountDisplay()} />
+      <FloatingNav
+        links={links}
+        smoothScroll
+        isLoggedIn={await isAuthenticated()}
+        account={await getAccountDisplay()}
+      />
       <div className="flex flex-col gap-14 sm:gap-20">
         <Hero />
         <Stats agents={agents} />

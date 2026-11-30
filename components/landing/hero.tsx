@@ -1,3 +1,5 @@
+// Hero de la landing.
+
 import Link from "next/link"
 import { ArrowRight, ShieldCheck } from "lucide-react"
 
@@ -39,9 +41,9 @@ export function Hero() {
         </ScrollReveal>
 
         <ScrollReveal delay={160}>
-          <p className="mx-auto mt-6 max-w-lg text-md text-white/55">
-            Discover, install and share intelligent agents from a single command line. Sandboxed
-            by default, signed by their authors.
+          <p className="text-md mx-auto mt-6 max-w-lg text-white/55">
+            Discover, install and share intelligent agents from a single command
+            line. Sandboxed by default, signed by their authors.
           </p>
         </ScrollReveal>
 
@@ -59,14 +61,18 @@ export function Hero() {
         </ScrollReveal>
 
         <ScrollReveal delay={280} className="mt-6">
-            <Magnetic>
-          <CopyCommand command="curl -sSL get.odin.dev | sh" />
-            </Magnetic>
+          <Magnetic>
+            <CopyCommand command="curl -sSL get.odin.dev | sh" />
+          </Magnetic>
         </ScrollReveal>
 
-        <ScrollReveal delay={340} className="mt-4 flex items-center gap-1.5 text-xs text-white/40">
+        <ScrollReveal
+          delay={340}
+          className="mt-4 flex items-center gap-1.5 text-xs text-white/40"
+        >
           <ShieldCheck className="size-3.5 text-primary" />
-          Sandboxed execution · signed manifests · every published agent passes security review
+          Sandboxed execution · signed manifests · every published agent passes
+          security review
         </ScrollReveal>
 
         <ScrollReveal delay={400} className="mt-14 w-full">

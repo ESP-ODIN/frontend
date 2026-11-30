@@ -1,3 +1,5 @@
+// Squelette de chargement de l'annuaire des créateurs.
+
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 
@@ -17,7 +19,10 @@ export default function Loading() {
         </div>
         <div className="flex justify-center gap-8 lg:justify-start">
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="flex flex-col items-center gap-2 lg:items-start">
+            <div
+              key={i}
+              className="flex flex-col items-center gap-2 lg:items-start"
+            >
               <Skeleton className="h-6 w-14" />
               <Skeleton className="h-3.5 w-24" />
             </div>
@@ -36,7 +41,7 @@ export default function Loading() {
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
-            className="flex animate-in flex-col gap-5 rounded-2xl border border-muted/40 bg-background-100 p-6 fade-in-0 slide-in-from-bottom-2 [animation-fill-mode:both]"
+            className="flex animate-in flex-col gap-5 rounded-2xl border border-muted/40 bg-background-100 p-6 fade-in-0 [animation-fill-mode:both] slide-in-from-bottom-2"
             style={{ animationDelay: `${i * 70}ms` }}
           >
             <div className="flex items-center gap-3">

@@ -1,10 +1,13 @@
+// Champ du point d'entrée.
+
 "use client"
+
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { Input } from "@/components/ui/input"
 import { FieldShell } from "@/components/publish/fields/field-shell"
 import { usePublishWizard } from "@/components/publish/wizard-context"
 import { DevMark } from "@/components/dev/dev-mark"
-import { PUBLISH_MISSING_NOTES } from "@/lib/publish/dev-notes"
 
 export function EntrypointField() {
   const { data, updateSection } = usePublishWizard()
@@ -14,9 +17,7 @@ export function EntrypointField() {
       id="entrypoint"
       label="Entrypoint"
       required
-      trailing={
-        <DevMark kind="missing" note={PUBLISH_MISSING_NOTES.entrypoint} />
-      }
+      trailing={<DevMark kind="missing" note={API_GAPS.publish.entrypoint} />}
       hint="Startup file, e.g. main.py."
     >
       <Input

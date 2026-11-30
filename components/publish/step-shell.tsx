@@ -1,3 +1,5 @@
+// Cadre commun des étapes du formulaire.
+
 "use client"
 
 import type { ReactNode } from "react"

@@ -1,10 +1,13 @@
+// Choix de l'accès au système de fichiers.
+
 "use client"
+
+import { FILESYSTEM_ACCESS_OPTIONS } from "@/lib/publish/constants"
+import type { FilesystemAccess } from "@/lib/publish/types"
 
 import { FieldShell } from "@/components/publish/fields/field-shell"
 import { SelectInput } from "@/components/publish/fields/select-input"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { FILESYSTEM_ACCESS_OPTIONS } from "@/lib/publish/constants"
-import type { FilesystemAccess } from "@/lib/publish/types"
 
 export function FilesystemAccessSelect() {
   const { data, updateSection } = usePublishWizard()

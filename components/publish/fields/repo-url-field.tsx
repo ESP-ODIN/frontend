@@ -1,3 +1,5 @@
+// Champ du dépôt GitHub et lecture de son manifest.
+
 "use client"
 
 import { useState } from "react"
@@ -9,14 +11,16 @@ import {
   ScanSearch,
 } from "lucide-react"
 
+import { scanManifestFromRepo } from "@/lib/api/catalog/manifest-scan"
+import { DEFAULT_FORM_DATA } from "@/lib/publish/constants"
+import { isGithubRepoUrlValid } from "@/lib/publish/validation"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FieldShell } from "@/components/publish/fields/field-shell"
 import { usePublishWizard } from "@/components/publish/wizard-context"
 import { DevMark } from "@/components/dev/dev-mark"
-import { scanManifestFromRepo } from "@/lib/api/publish"
-import { DEFAULT_FORM_DATA } from "@/lib/publish/constants"
-import { isGithubRepoUrlValid } from "@/lib/publish/validation"
 
 type ScanState =
   | { status: "idle" }
@@ -32,14 +36,9 @@ function withDefaults<T extends object>(defaults: T, scanned: Partial<T>): T {
   return result
 }
 
-/**
- * Import du repo : le scan cherche un manifest.toml à la racine. S'il existe, il préremplit les
- * étapes suivantes ("repository") ; sinon, le manifest sera créé avec le formulaire ("form").
- */
 export function RepoUrlField() {
   const { data, updateSection } = usePublishWizard()
   const [scan, setScan] = useState<ScanState>({ status: "idle" })
-  // Avertissements du dernier scan : purement informatifs, pas besoin de les garder dans l'URL.
   const [warnings, setWarnings] = useState<string[]>([])
   const { repoUrl, scannedRepoUrl, kind } = data.source
   const isUrlValid = isGithubRepoUrlValid(repoUrl)
@@ -53,7 +52,6 @@ export function RepoUrlField() {
     try {
       const result = await scanManifestFromRepo(repoUrl)
       if (!result.found) {
-        // Le formulaire repart de zéro s'il avait été prérempli par un manifest précédent.
         if (kind === "repository") {
           updateSection("package", DEFAULT_FORM_DATA.package)
           updateSection("run", DEFAULT_FORM_DATA.run)
@@ -112,7 +110,7 @@ export function RepoUrlField() {
         id="repo-url"
         label="GitHub repo link"
         required
-        trailing={<DevMark kind="mock" note="manifest scan is faked, no API endpoint" />}
+        trailing={<DevMark kind="mock" note={API_GAPS.catalog.manifestScan} />}
         error={formatError ?? scanError}
         hint="We look for a manifest.toml at the root of the repository. If there is one, it prefills the next steps; otherwise you'll create it with the form. The README will be shown on the agent page."
       >
@@ -177,8 +175,8 @@ export function RepoUrlField() {
             <CircleCheck className="size-4 shrink-0 text-primary" />
             <span>
               Repository imported with its{" "}
-              <span className="font-mono">manifest.toml</span>: the Package,
-              Run and Permissions steps are prefilled.
+              <span className="font-mono">manifest.toml</span>: the Package, Run
+              and Permissions steps are prefilled.
             </span>
           </p>
           {warnings.length > 0 && (

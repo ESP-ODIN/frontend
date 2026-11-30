@@ -1,13 +1,15 @@
+// Navigation du feed : For you, Following, Saved.
+
 "use client"
 
 import Link from "next/link"
 import { Bookmark, Sparkles, Users, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { creatorHref } from "@/lib/agents/creator"
-import { CREATOR_FOLLOW_NOTE } from "@/lib/api/creator-follows"
 import { FEED_TABS, type FeedTab } from "@/lib/social/feed"
-import { SAVED_POSTS_NOTE } from "@/lib/social/saved"
+import { creatorHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { UserAvatar } from "@/components/community/user-avatar"
 import { DevMark } from "@/components/dev/dev-mark"
 
@@ -24,7 +26,6 @@ type FeedNavProps = {
   followed: { id: string; label: string }[]
 }
 
-/** Onglets du feed : colonne collante sur desktop, barre défilante sur mobile. */
 export function FeedNav({ tab, counts, onTabChange, followed }: FeedNavProps) {
   return (
     <nav aria-label="Feed" className="flex flex-col gap-6">
@@ -71,7 +72,7 @@ export function FeedNav({ tab, counts, onTabChange, followed }: FeedNavProps) {
                 </span>
               )}
               {item.id === "saved" && (
-                <DevMark kind="mock" note={SAVED_POSTS_NOTE} />
+                <DevMark kind="mock" note={API_GAPS.social.savedPosts} />
               )}
             </button>
           )
@@ -80,7 +81,7 @@ export function FeedNav({ tab, counts, onTabChange, followed }: FeedNavProps) {
 
       <div className="hidden flex-col gap-2 lg:flex">
         <p className="flex items-center gap-1.5 px-3 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-          You follow <DevMark kind="mock" note={CREATOR_FOLLOW_NOTE} />
+          You follow <DevMark kind="mock" note={API_GAPS.catalog.follows} />
         </p>
         {followed.length === 0 ? (
           <p className="px-3 text-xs text-muted-foreground">

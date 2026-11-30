@@ -1,3 +1,5 @@
+// Écran d'erreur.
+
 "use client"
 
 import { useEffect } from "react"
@@ -27,20 +29,30 @@ export function ErrorScreen({ error, retry, className }: ErrorScreenProps) {
       eyebrow="Something broke"
       title={
         <>
-          The registry <span className="fx-gradient-text">didn&apos;t answer</span>.
+          The registry{" "}
+          <span className="fx-gradient-text">didn&apos;t answer</span>.
         </>
       }
       description="A service Odin depends on is unreachable or returned an error. It's usually temporary, try again in a moment."
       lines={[
         { kind: "command", text: "odin registry ping" },
         { kind: "output", text: "contacting marketplace…" },
-        { kind: "error", text: error.digest ? `request failed · digest ${error.digest}` : "request failed" },
+        {
+          kind: "error",
+          text: error.digest
+            ? `request failed · digest ${error.digest}`
+            : "request failed",
+        },
         { kind: "output", text: "retry suggested" },
       ]}
       actions={
         <>
           <Magnetic>
-            <Button className="fx-shine h-11 rounded-full px-6" icon={RotateCcw} onClick={() => retry()}>
+            <Button
+              className="fx-shine h-11 rounded-full px-6"
+              icon={RotateCcw}
+              onClick={() => retry()}
+            >
               Try again
             </Button>
           </Magnetic>

@@ -1,4 +1,8 @@
+// Formulaire de publication en étapes.
+
 "use client"
+
+import type { PublishDraft } from "@/lib/publish/url-state"
 
 import {
   PublishWizardProvider,
@@ -11,7 +15,6 @@ import { StepRun } from "@/components/publish/steps/step-run"
 import { StepPermissions } from "@/components/publish/steps/step-permissions"
 import { StepReview } from "@/components/publish/steps/step-review"
 import { WizardSidebar } from "@/components/publish/sidebar/wizard-sidebar"
-import type { PublishDraft } from "@/lib/publish/url-state"
 
 function WizardSteps() {
   const { currentStepId } = usePublishWizard()
@@ -35,7 +38,6 @@ export function PublishWizard({
   author,
 }: {
   initialDraft: PublishDraft | null
-  /** @pseudo du compte connecté, sinon son email (seul le JWT est lu tant que GET /me manque). */
   author: string | null
 }) {
   return (

@@ -1,3 +1,5 @@
+// Carte de choix sélectionnable.
+
 "use client"
 
 import type { LucideIcon } from "lucide-react"

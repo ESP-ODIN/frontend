@@ -1,36 +1,42 @@
+// Commande d'installation et boutons like, dislike, save.
+
 "use client"
 
 import { Bookmark, ThumbsDown, ThumbsUp } from "lucide-react"
 
-import type { AgentDetail } from "@/lib/api/agents"
+import type { Agent } from "@/lib/agents/types"
+import { formatCompactCount } from "@/lib/format/count"
+import { useAgentInteractions } from "@/hooks/use-agent-interactions"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { CopyCommand } from "@/components/motion/copy-command"
 import { ActionButton } from "@/components/agent/detail/action-button"
-import { formatCount, parseCount } from "@/lib/format/count"
-import { useAgentInteractions } from "@/hooks/use-agent-interactions"
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentInstallBarProps = {
-  agentId: string
-  agentName: string
-  detail: AgentDetail
+  agent: Agent
   isLoggedIn: boolean
 }
 
 const SAVE_COLORS = ["#e85d04", "#ffb35c", "#ffd8a8", "#fbbf24"]
 
-const PILL = "rounded-full border border-border bg-input/30 transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md hover:shadow-black/5"
+const PILL =
+  "rounded-full border border-border bg-input/30 transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md hover:shadow-black/5"
 
-export function AgentInstallBar({ agentId, agentName, detail, isLoggedIn }: AgentInstallBarProps) {
-  const { liked, disliked, saved, toggleLike, toggleDislike, toggleSave } = useAgentInteractions(agentId, isLoggedIn)
+export function AgentInstallBar({ agent, isLoggedIn }: AgentInstallBarProps) {
+  const { liked, disliked, saved, toggleLike, toggleDislike, toggleSave } =
+    useAgentInteractions(agent.id, isLoggedIn)
   const like = useExplosion<HTMLSpanElement>()
   const dislike = useExplosion<HTMLSpanElement>()
   const save = useExplosion<HTMLSpanElement>()
 
-  const likesLabel = detail.likesLabel ?? "0"
-  const savesLabel = detail.savesLabel ?? "0"
-  const likesCount = formatCount(parseCount(likesLabel) + (liked ? 1 : 0), likesLabel)
-  const savesCount = formatCount(parseCount(savesLabel) + (saved ? 1 : 0), savesLabel)
+  const likesCount = formatCompactCount(
+    (agent.likes_count ?? 0) + (liked ? 1 : 0)
+  )
+  const savesCount = formatCompactCount(
+    (agent.saves_count ?? 0) + (saved ? 1 : 0)
+  )
 
   function handleLike() {
     like.explode(liked ? { mode: "implode" } : {})
@@ -43,14 +49,16 @@ export function AgentInstallBar({ agentId, agentName, detail, isLoggedIn }: Agen
   }
 
   function handleSave() {
-    save.explode(saved ? { mode: "implode" } : { colors: SAVE_COLORS, count: 12 })
+    save.explode(
+      saved ? { mode: "implode" } : { colors: SAVE_COLORS, count: 12 }
+    )
     toggleSave()
   }
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <CopyCommand
-        command={`odin install ${agentName}`}
+        command={`odin install ${agent.name}`}
         className="max-w-full overflow-x-auto border-white/10 bg-[#14110C] hover:border-white/25"
       />
 
@@ -101,7 +109,7 @@ export function AgentInstallBar({ agentId, agentName, detail, isLoggedIn }: Agen
         />
       </span>
 
-      <DevMark kind="mock" note="like / dislike / save are stored in localStorage, counts are not in the API" />
+      <DevMark kind="mock" note={API_GAPS.catalog.agentInteractions} />
     </div>
   )
 }

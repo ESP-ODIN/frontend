@@ -1,3 +1,5 @@
+// Bio ou lien GitHub, modifiable directement sur mon profil.
+
 "use client"
 
 import {
@@ -12,12 +14,17 @@ import { Check, Pencil, Plus, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
   getProfileValues,
-  isGithubUrlValid,
-  PROFILE_NOTES,
   updateProfile,
-} from "@/lib/api/profile"
+} from "@/lib/api/auth/account-settings"
+import {
+  githubLabel,
+  isGithubUrlValid,
+  normalizeGithubUrl,
+} from "@/lib/profiles/github"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { DevMark } from "@/components/dev/dev-mark"
-import { GithubIcon } from "@/components/profile/creator/github-link"
+import { GithubIcon } from "@/components/shared/brand-icons"
 
 const BIO_MAX = 280
 
@@ -25,9 +32,7 @@ type Field = "bio" | "githubUrl"
 
 type InlineProfileFieldProps = {
   field: Field
-  /** Valeur renvoyée par l'API, s'il y en a une. */
   value?: string
-  /** Son propre profil : ajout et modification sur place. */
   isMe: boolean
   className?: string
 }
@@ -46,22 +51,10 @@ const COPY: Record<Field, { add: string; label: string; placeholder: string }> =
     },
   }
 
-/** « pseudo », « github.com/pseudo » ou l'URL complète → https://github.com/pseudo. */
-function normalizeGithub(input: string): string {
-  const value = input.trim().replace(/\/+$/, "")
-  if (!value) return ""
-  const handle = value
-    .replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "")
-    .replace(/^@/, "")
-  return `https://github.com/${handle}`
-}
-
 function validate(field: Field, value: string): string | null {
   if (field === "bio")
     return value.length > BIO_MAX ? `${BIO_MAX} characters max.` : null
-  return isGithubUrlValid(value)
-    ? null
-    : "Enter a GitHub username or link."
+  return isGithubUrlValid(value) ? null : "Enter a GitHub username or link."
 }
 
 function Display({ field, value }: { field: Field; value: string }) {
@@ -77,15 +70,11 @@ function Display({ field, value }: { field: Field; value: string }) {
       className="inline-flex items-center gap-1.5 rounded-full border border-muted/40 px-2.5 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/40 hover:text-primary"
     >
       <GithubIcon className="size-3.5" />
-      {value.replace(/^https:\/\/github\.com\//, "")}
+      {githubLabel(value)}
     </a>
   )
 }
 
-/**
- * Bio ou lien GitHub d'un profil. Sur son propre profil, on l'ajoute ou le modifie sur place ; c'est
- * la même valeur que dans les réglages (mock localStorage tant que l'API n'a pas PATCH /me).
- */
 export function InlineProfileField({
   field,
   value: apiValue,
@@ -101,7 +90,7 @@ export function InlineProfileField({
 
   useEffect(() => {
     if (apiValue || !isMe) return
-    getProfileValues({ source: "jwt" }).then((values) =>
+    getProfileValues().then((values) =>
       setLocalValue(values[field] || undefined)
     )
   }, [apiValue, isMe, field])
@@ -125,11 +114,12 @@ export function InlineProfileField({
 
   async function save(event?: FormEvent) {
     event?.preventDefault()
-    const next = field === "githubUrl" ? normalizeGithub(draft) : draft.trim()
+    const next =
+      field === "githubUrl" ? normalizeGithubUrl(draft) : draft.trim()
     const problem = validate(field, next)
     if (problem) return setError(problem)
     setSaving(true)
-    const current = await getProfileValues({ source: "jwt" })
+    const current = await getProfileValues()
     const result = await updateProfile({ ...current, [field]: next })
     setSaving(false)
     if (!result.ok) return setError(result.error)
@@ -139,7 +129,6 @@ export function InlineProfileField({
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Escape") setEditing(false)
-    // Dans la bio, Entrée va à la ligne ; ⌘/Ctrl + Entrée enregistre.
     if (
       event.key === "Enter" &&
       (field === "githubUrl" || event.metaKey || event.ctrlKey)
@@ -223,8 +212,8 @@ export function InlineProfileField({
             kind="mock"
             note={
               field === "githubUrl"
-                ? PROFILE_NOTES.github
-                : PROFILE_NOTES.profile
+                ? API_GAPS.account.github
+                : API_GAPS.account.profile
             }
           />
         )}

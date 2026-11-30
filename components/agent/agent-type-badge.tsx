@@ -1,23 +1,17 @@
+// Badge du type d'agent (workflow ou autonome).
+
 import { AGENT_TYPE_OPTIONS } from "@/lib/publish/constants"
 import type { AgentType } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
 
 type AgentTypeBadgeProps = {
   type: AgentType
-  /**
-   * "badge" : pastille avec l'icône seule ; le label se déplie au survol de la carte parente
-   * (classe `group/agent`, ou `data-active` pour une sélection au clavier) ou de la pastille.
-   * "label" : icône + label toujours visibles (fiches où le type est une ligne d'info).
-   */
   variant?: "badge" | "label"
-  /** "inverted" pour les fonds sombres fixes (Spotlight). */
   tone?: "default" | "inverted"
-  /** false : pastille figée, sans dépliage ni changement de couleur au survol (landing). */
   interactive?: boolean
   className?: string
 }
 
-/** Indication discrète du type d'agent (workflow / autonomous), reprise sur toutes les cartes. */
 export function AgentTypeBadge({
   type,
   variant = "badge",

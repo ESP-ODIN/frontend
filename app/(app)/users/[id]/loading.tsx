@@ -1,3 +1,5 @@
+// Squelette de chargement du profil social.
+
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Loading() {

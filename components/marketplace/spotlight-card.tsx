@@ -1,3 +1,5 @@
+// Carte de l'agent mis en avant.
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -5,11 +7,14 @@ import { Bookmark, MoveDown, ThumbsUp } from "lucide-react"
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
-import { formatCompactCount } from "@/lib/format/count"
+import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import type { Agent } from "@/lib/agents/types"
-import { creatorHref, creatorLabel } from "@/lib/agents/creator"
+import { creatorLabel } from "@/lib/agents/creator"
+import { creatorHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -31,7 +36,10 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
 
   useEffect(() => {
     if (agents.length < 2 || paused) return
-    const timer = setInterval(() => setIndex((current) => (current + 1) % agents.length), ROTATION_INTERVAL_MS)
+    const timer = setInterval(
+      () => setIndex((current) => (current + 1) % agents.length),
+      ROTATION_INTERVAL_MS
+    )
     return () => clearInterval(timer)
   }, [agents.length, paused])
 
@@ -47,27 +55,41 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
     >
       <AuroraBackground className="opacity-80" />
       <ScrollReveal className="relative">
-        <div key={agent.id} className="flex animate-in flex-col gap-5 duration-500 fade-in-0 sm:gap-8 lg:flex-row lg:gap-0">
+        <div
+          key={agent.id}
+          className="flex animate-in flex-col gap-5 duration-500 fade-in-0 sm:gap-8 lg:flex-row lg:gap-0"
+        >
           <div className="flex flex-2 flex-col gap-3 sm:gap-4">
             <div>
               <p className="font-mono text-xs text-primary uppercase sm:text-sm">
                 Spotlight · Odin&apos;s pick{" "}
-                <DevMark kind="missing" note="featured: not in the API, every agent is shown as featured" />
+                <DevMark kind="missing" note={API_GAPS.catalog.featured} />
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h2 className="font-mono text-xl font-bold sm:text-2xl lg:text-3xl">{agent.name}</h2>
-                <AgentTypeBadge type={agent.agent_type} tone="inverted" className="lg:hidden" />
+                <h2 className="font-mono text-xl font-bold sm:text-2xl lg:text-3xl">
+                  {agent.name}
+                </h2>
+                <AgentTypeBadge
+                  type={agent.agent_type}
+                  tone="inverted"
+                  className="lg:hidden"
+                />
               </div>
               {agent.version && (
                 <h2 className="mt-1 font-mono text-xl font-semibold sm:text-2xl lg:text-3xl">
                   v{agent.version} just launched.
                 </h2>
               )}
-              <p className="line-clamp-2 text-sm text-[#F6F1E6]/60 sm:line-clamp-none">{agent.description}</p>
+              <p className="line-clamp-2 text-sm text-[#F6F1E6]/60 sm:line-clamp-none">
+                {agent.description}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Magnetic>
-                <Button className="fx-shine" render={<Link href={`/agents/${agent.id}`} />}>
+                <Button
+                  className="fx-shine"
+                  render={<Link href={`/agents/${agent.id}`} />}
+                >
                   Install
                 </Button>
               </Magnetic>
@@ -80,20 +102,31 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               </Button>
             </div>
             <p className="flex flex-wrap items-center gap-1 text-xs text-[#F6F1E6]/60 sm:text-sm">
-              <ThumbsUp className="size-4" /> {agent.likes ?? "0"} • <Bookmark className="size-4" />{" "}
-              {agent.saves ?? "0"} • <MoveDown className="size-4" />{" "}
+              <ThumbsUp className="size-4" />{" "}
+              {formatOptionalCount(agent.likes_count, "0")} •{" "}
+              <Bookmark className="size-4" />{" "}
+              {formatOptionalCount(agent.saves_count, "0")} •{" "}
+              <MoveDown className="size-4" />{" "}
               {formatCompactCount(agent.downloads_count)} installs by{" "}
-              <Link href={creatorHref(agent.creator_id)} className="hover:text-[#F6F1E6] hover:underline">
+              <Link
+                href={creatorHref(agent.creator_id)}
+                className="hover:text-[#F6F1E6] hover:underline"
+              >
                 {creatorLabel(agent)}
               </Link>{" "}
-              • Updated{" "}
-              {formatTimeAgo(agent.updated_at)}{" "}
-              <DevMark kind="missing" note="likes, saves and creator name are not in the API" />
+              • Updated {formatTimeAgo(agent.updated_at)}{" "}
+              <DevMark kind="missing" note={API_GAPS.catalog.counters} />
             </p>
 
-            <CopyCommand className="w-fit max-w-full overflow-x-auto text-xs lg:hidden" command={`odin install ${agent.name}`} />
+            <CopyCommand
+              className="w-fit max-w-full overflow-x-auto text-xs lg:hidden"
+              command={`odin install ${agent.name}`}
+            />
           </div>
-          <Separator orientation="vertical" className="mx-8 hidden bg-white/10 lg:block" />
+          <Separator
+            orientation="vertical"
+            className="mx-8 hidden bg-white/10 lg:block"
+          />
           <div className="hidden flex-1 flex-col justify-center gap-6 lg:flex">
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-4 font-mono text-sm [&>dd]:m-0">
               <dt className="text-[#F6F1E6]/40">Name</dt>
@@ -101,7 +134,8 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
 
               <dt className="text-[#F6F1E6]/40">Version</dt>
               <dd>
-                {agent.version ?? "—"} <DevMark kind="missing" note="version: agent_version exists in the DB but no endpoint exposes it" />
+                {agent.version ?? "—"}{" "}
+                <DevMark kind="missing" note={API_GAPS.catalog.version} />
               </dd>
 
               <dt className="text-[#F6F1E6]/40">Type</dt>
@@ -114,7 +148,10 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
             </dl>
 
             <div>
-              <CopyCommand className="text-xs" command={`odin install ${agent.name}`} />
+              <CopyCommand
+                className="text-xs"
+                command={`odin install ${agent.name}`}
+              />
             </div>
           </div>
         </div>
@@ -130,7 +167,9 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
                 onClick={() => setIndex(i)}
                 className={cn(
                   "h-1.5 rounded-full transition-all",
-                  i === index % agents.length ? "w-6 bg-primary" : "w-1.5 bg-white/25 hover:bg-white/50"
+                  i === index % agents.length
+                    ? "w-6 bg-primary"
+                    : "w-1.5 bg-white/25 hover:bg-white/50"
                 )}
               />
             ))}

@@ -1,25 +1,33 @@
+// Barre de navigation flottante.
+
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { ArrowRight, Menu, Plus, Search, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import type { AccountDisplay } from "@/lib/auth/current-user"
+
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/layout/logo"
-import { CommandMenu, commandMenuHandle } from "@/components/layout/command-menu"
+import {
+  CommandMenu,
+  commandMenuHandle,
+} from "@/components/layout/command-menu"
 import { Magnetic } from "@/components/motion/magnetic"
 import { ProfileMenu } from "@/components/layout/profile-menu"
-import type { AccountDisplay } from "@/lib/api/profile"
 
-export type NavLink = { label: string; href: string }
+type NavLink = { label: string; href: string }
 
-/**
- * Pages rattachées à une section de la nav sans être sous son URL (une page agent ou un profil
- * créateur font partie de Marketplace).
- */
 const sectionAliases: Record<string, string[]> = {
   "/marketplace": ["/agents", "/creators"],
 }
@@ -28,26 +36,36 @@ function matches(pathname: string, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`)
 }
 
-/** Lien actif de la nav : le plus précis l'emporte, /docs/cli active « CLI » et non « Docs ». */
 function getActiveHref(links: NavLink[], pathname: string): string | undefined {
   return links
     .filter((link) => link.href.startsWith("/"))
-    .filter((link) => [link.href, ...(sectionAliases[link.href] ?? [])].some((base) => matches(pathname, base)))
+    .filter((link) =>
+      [link.href, ...(sectionAliases[link.href] ?? [])].some((base) =>
+        matches(pathname, base)
+      )
+    )
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
 }
 
-/**
- * Liens principaux dans une pilule, avec un indicateur qui glisse d'une section à l'autre :
- * la nav vit dans le layout, elle n'est pas remontée entre deux pages, d'où la transition.
- */
-function NavLinks({ links, activeHref }: { links: NavLink[]; activeHref?: string }) {
+function NavLinks({
+  links,
+  activeHref,
+}: {
+  links: NavLink[]
+  activeHref?: string
+}) {
   const listRef = useRef<HTMLUListElement>(null)
   const itemRefs = useRef(new Map<string, HTMLLIElement>())
-  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null)
+  const [indicator, setIndicator] = useState<{
+    left: number
+    width: number
+  } | null>(null)
 
   const measure = useCallback(() => {
     const item = activeHref ? itemRefs.current.get(activeHref) : undefined
-    setIndicator(item ? { left: item.offsetLeft, width: item.offsetWidth } : null)
+    setIndicator(
+      item ? { left: item.offsetLeft, width: item.offsetWidth } : null
+    )
   }, [activeHref])
 
   useLayoutEffect(measure, [measure])
@@ -92,7 +110,9 @@ function NavLinks({ links, activeHref }: { links: NavLink[]; activeHref?: string
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                active ? "font-medium text-foreground" : "text-foreground/65 hover:text-foreground"
+                active
+                  ? "font-medium text-foreground"
+                  : "text-foreground/65 hover:text-foreground"
               )}
             >
               {link.label}
@@ -109,9 +129,7 @@ type FloatingNavProps = {
   smoothScroll?: boolean
   ctaHref?: string
   showCta?: boolean
-  /** Contenu du menu profil : déconnexion si connecté, sinon connexion / inscription. */
   isLoggedIn?: boolean
-  /** Identité du compte connecté, affichée en tête du menu profil. */
   account?: AccountDisplay | null
 }
 
@@ -126,9 +144,11 @@ export function FloatingNav({
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const showPublish = pathname === "/marketplace" || pathname === "/marketplace/creators" || pathname.startsWith("/agents/")
+  const showPublish =
+    pathname === "/marketplace" ||
+    pathname === "/marketplace/creators" ||
+    pathname.startsWith("/agents/")
   const activeHref = getActiveHref(links, pathname)
-  // Après connexion, on revient sur la page courante.
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`
 
   useEffect(() => {
@@ -157,14 +177,16 @@ export function FloatingNav({
   return (
     <>
       <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4">
-        {/* Grille 3 colonnes : les liens restent au centre exact, quelle que soit la largeur des côtés. */}
         <nav
           className={cn(
             "grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full border border-muted/30 bg-background/70 shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-500 ease-out",
             scrolled ? "max-w-3xl px-2 py-1.5" : "max-w-5xl px-2.5 py-2 sm:px-3"
           )}
         >
-          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2 justify-self-start rounded-full py-1 pl-1">
+          <Link
+            href="/"
+            className="flex min-w-0 shrink-0 items-center gap-2 justify-self-start rounded-full py-1 pl-1"
+          >
             <Logo showName={!scrolled} />
           </Link>
 
@@ -176,7 +198,9 @@ export function FloatingNav({
               aria-label="Search"
               className={cn(
                 "hidden h-8 shrink-0 items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors hover:bg-muted/10 hover:text-foreground sm:flex",
-                scrolled ? "w-8 justify-center" : "w-8 justify-center xl:w-auto xl:border xl:border-muted/30 xl:pr-1.5 xl:pl-3"
+                scrolled
+                  ? "w-8 justify-center"
+                  : "w-8 justify-center xl:w-auto xl:border xl:border-muted/30 xl:pr-1.5 xl:pl-3"
               )}
             >
               <Search className="size-4" />
@@ -230,9 +254,16 @@ export function FloatingNav({
               </Magnetic>
             )}
 
-            <span aria-hidden className="mx-0.5 hidden h-5 w-px bg-muted/40 sm:block" />
+            <span
+              aria-hidden
+              className="mx-0.5 hidden h-5 w-px bg-muted/40 sm:block"
+            />
 
-            <ProfileMenu isLoggedIn={isLoggedIn} loginHref={loginHref} account={account} />
+            <ProfileMenu
+              isLoggedIn={isLoggedIn}
+              loginHref={loginHref}
+              account={account}
+            />
 
             {links.length > 0 && (
               <Button
@@ -253,10 +284,12 @@ export function FloatingNav({
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
           <DialogPrimitive.Portal>
             <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-            <DialogPrimitive.Popup className="fixed inset-y-0 right-0 z-50 flex w-[85vw] max-w-sm flex-col border-l border-muted/40 bg-popover text-popover-foreground shadow-2xl outline-none data-open:animate-in data-open:slide-in-from-right data-open:fade-in-0 data-closed:animate-out data-closed:slide-out-to-right data-closed:fade-out-0 lg:hidden">
+            <DialogPrimitive.Popup className="fixed inset-y-0 right-0 z-50 flex w-[85vw] max-w-sm flex-col border-l border-muted/40 bg-popover text-popover-foreground shadow-2xl outline-none lg:hidden data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-right data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-right">
               <div className="flex shrink-0 items-center justify-between border-b border-muted/40 px-4 py-4">
                 <Logo />
-                <DialogPrimitive.Title className="sr-only">Navigation menu</DialogPrimitive.Title>
+                <DialogPrimitive.Title className="sr-only">
+                  Navigation menu
+                </DialogPrimitive.Title>
                 <DialogPrimitive.Close
                   render={
                     <button
@@ -284,7 +317,9 @@ export function FloatingNav({
                       onClick={() => setOpen(false)}
                       className={cn(
                         "relative rounded-lg px-3 py-3 text-sm",
-                        active ? "font-semibold text-foreground" : "font-medium text-foreground/70 hover:bg-muted/10"
+                        active
+                          ? "font-semibold text-foreground"
+                          : "font-medium text-foreground/70 hover:bg-muted/10"
                       )}
                     >
                       {active && (
@@ -303,7 +338,9 @@ export function FloatingNav({
                       className="w-full rounded-lg"
                       variant="default"
                       size="sm"
-                      render={<Link href="/publish" onClick={() => setOpen(false)} />}
+                      render={
+                        <Link href="/publish" onClick={() => setOpen(false)} />
+                      }
                     >
                       Publish an agent
                     </Button>
@@ -315,7 +352,9 @@ export function FloatingNav({
                       className="w-full rounded-lg"
                       variant="default"
                       size="sm"
-                      render={<Link href={ctaHref} onClick={() => setOpen(false)} />}
+                      render={
+                        <Link href={ctaHref} onClick={() => setOpen(false)} />
+                      }
                     >
                       Try Odin
                     </Button>

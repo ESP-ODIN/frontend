@@ -1,3 +1,5 @@
+// Profil social public d'une personne.
+
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
@@ -5,9 +7,9 @@ import { ArrowLeft } from "lucide-react"
 
 import { UUID_RE } from "@/lib/agents/creator"
 import { getProfileContext, identityTitle } from "@/lib/profiles/identity"
-import { loadUserProfile } from "@/lib/profiles/load-user-profile"
-import { userHref } from "@/lib/profiles/user"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { loadUserProfile } from "@/lib/profiles/user-profile"
+import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
+
 import { Button } from "@/components/ui/button"
 import { FollowCreatorButton } from "@/components/creator/follow-creator-button"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
@@ -30,7 +32,6 @@ export async function generateMetadata({
   }
 }
 
-/** Profil social public d'une personne : son identité, ses badges et ses posts. */
 export default async function Page({ params }: PageProps) {
   const { id } = await params
   if (!UUID_RE.test(id)) notFound()
@@ -45,7 +46,11 @@ export default async function Page({ params }: PageProps) {
           <p className="text-foreground">
             This is how other people see your profile.
           </p>
-          <Button variant="outline" size="sm" render={<Link href={ACCOUNT_ROUTES.profile} />}>
+          <Button
+            variant="outline"
+            size="sm"
+            render={<Link href={ACCOUNT_ROUTES.profile} />}
+          >
             <ArrowLeft /> Back to my profile
           </Button>
         </div>

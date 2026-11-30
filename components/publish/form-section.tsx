@@ -1,10 +1,11 @@
+// Section titrée d'une étape du formulaire.
+
 import type { ReactNode } from "react"
 
 type FormSectionProps = {
   title: string
   table?: string
   description?: string
-  /** Affiché à droite du titre (ex. une DevMark). */
   aside?: ReactNode
   children: ReactNode
 }

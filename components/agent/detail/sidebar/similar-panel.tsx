@@ -1,8 +1,15 @@
+// Panneau des agents similaires.
+
 import Link from "next/link"
 import { ChevronRight, ThumbsUp } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
-import { getSimilarAgents } from "@/lib/api/agents"
+import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
+import { findSimilarAgents } from "@/lib/agents/similar"
+import { formatOptionalCount } from "@/lib/format/count"
+import { agentHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { AgentSidebarPanel } from "@/components/agent/detail/sidebar/panel"
@@ -13,7 +20,7 @@ type AgentSimilarPanelProps = {
 }
 
 export async function AgentSimilarPanel({ agent }: AgentSimilarPanelProps) {
-  const similar = await getSimilarAgents(agent)
+  const similar = findSimilarAgents(agent, await getMarketplaceAgents())
 
   if (similar.length === 0) return null
 
@@ -23,15 +30,18 @@ export async function AgentSimilarPanel({ agent }: AgentSimilarPanelProps) {
         {similar.map((agent) => (
           <li key={agent.id}>
             <Link
-              href={`/agents/${agent.id}`}
-              className="group group/agent flex items-center gap-3 rounded-lg -mx-1 px-1 py-1 hover:bg-accent/50"
+              href={agentHref(agent.id)}
+              className="group group/agent -mx-1 flex items-center gap-3 rounded-lg px-1 py-1 hover:bg-accent/50"
             >
-              <AgentIcon icon={agent.icon} name={agent.name} className="size-8 text-xs" />
+              <AgentIcon name={agent.name} className="size-8 text-xs" />
               <div className="flex-1">
-                <p className="font-mono text-sm font-bold text-foreground">{agent.name}</p>
+                <p className="font-mono text-sm font-bold text-foreground">
+                  {agent.name}
+                </p>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <ThumbsUp className="size-3" />
-                  {agent.likes ?? "0"} <DevMark kind="missing" note="likes are not in the API" />
+                  {formatOptionalCount(agent.likes_count, "0")}{" "}
+                  <DevMark kind="missing" note={API_GAPS.catalog.likes} />
                   <AgentTypeBadge type={agent.agent_type} />
                 </p>
               </div>

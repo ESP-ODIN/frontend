@@ -1,3 +1,5 @@
+// Pied de page, masqué sur les pages de connexion et d'inscription.
+
 "use client"
 
 import { usePathname } from "next/navigation"

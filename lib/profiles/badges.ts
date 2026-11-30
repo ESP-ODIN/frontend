@@ -1,3 +1,5 @@
+// Badges communautaires et règles pour les obtenir.
+
 import {
   Flame,
   Heart,
@@ -8,16 +10,9 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-/** Profil social public d'une personne. */
-export function userHref(userId: string): string {
-  return `/users/${encodeURIComponent(userId)}`
-}
-
-/** Activité d'une personne, d'où sont tirés ses badges. */
-export type UserActivity = {
+type UserActivity = {
   agentsCount: number
   installs: number
-  /** null quand l'API social n'a pas répondu : les badges de posts ne sont pas évalués. */
   postsCount: number | null
   likesReceived: number | null
 }
@@ -33,13 +28,6 @@ type BadgeRule = CommunityBadge & {
   earned: (activity: UserActivity) => boolean
 }
 
-export const BADGES_NOTE =
-  "badges: no badge API, they are computed in the front from agents, installs and posts"
-
-/**
- * Règles des badges communautaires, dans l'ordre d'affichage. Calculées côté front tant que l'API
- * n'en fournit pas : pour en ajouter un, il suffit d'ajouter une règle ici.
- */
 const BADGE_RULES: BadgeRule[] = [
   {
     id: "first-agent",
@@ -87,6 +75,6 @@ const BADGE_RULES: BadgeRule[] = [
 
 export function earnedBadges(activity: UserActivity): CommunityBadge[] {
   return BADGE_RULES.filter((rule) => rule.earned(activity)).map(
-    ({ earned: _earned, ...badge }) => badge
+    ({ id, label, description, icon }) => ({ id, label, description, icon })
   )
 }

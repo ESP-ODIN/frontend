@@ -1,13 +1,15 @@
-import type { AgentDetail } from "@/lib/api/agents"
+// Onglet Overview de la fiche agent : le README.
+
+import type { AgentDetail } from "@/lib/agents/types"
+
 import { AgentReadme } from "@/components/agent/detail/readme"
 
 type AgentOverviewProps = {
-  detail: AgentDetail
+  agent: AgentDetail
 }
 
-/** La description est déjà dans l'en-tête de la page : l'Overview n'affiche que le README. */
-export function AgentOverview({ detail }: AgentOverviewProps) {
-  if (!detail.readme) {
+export function AgentOverview({ agent }: AgentOverviewProps) {
+  if (!agent.readme) {
     return (
       <p className="rounded-xl border border-dashed border-border/70 px-4 py-10 text-center text-sm text-muted-foreground">
         This agent doesn&apos;t have a README yet.
@@ -15,5 +17,5 @@ export function AgentOverview({ detail }: AgentOverviewProps) {
     )
   }
 
-  return <AgentReadme markdown={detail.readme} />
+  return <AgentReadme markdown={agent.readme} />
 }

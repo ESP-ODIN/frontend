@@ -1,15 +1,18 @@
+// Champ des tags.
+
 "use client"
 
 import { useState } from "react"
 import { X } from "lucide-react"
 
+import { MAX_TAGS } from "@/lib/publish/constants"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { FieldShell } from "@/components/publish/fields/field-shell"
 import { DevMark } from "@/components/dev/dev-mark"
-import { PUBLISH_MISSING_NOTES } from "@/lib/publish/dev-notes"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { MAX_TAGS } from "@/lib/publish/constants"
 
 export function TagsField() {
   const { data, updateSection } = usePublishWizard()
@@ -55,7 +58,7 @@ export function TagsField() {
           <span className="font-mono text-xs text-muted-foreground">
             {tags.length}/{MAX_TAGS}
           </span>
-          <DevMark kind="missing" note={PUBLISH_MISSING_NOTES.tags} />
+          <DevMark kind="missing" note={API_GAPS.publish.tags} />
         </span>
       }
     >

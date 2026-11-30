@@ -1,3 +1,6 @@
+// Sauvegarde du brouillon de publication dans l'URL.
+
+import { categories } from "@/lib/agents/categories"
 import {
   AGENT_TYPE_OPTIONS,
   DEFAULT_FORM_DATA,
@@ -7,10 +10,8 @@ import {
   RUNTIME_OPTIONS,
   TERMINAL_ACCESS_OPTIONS,
   WIZARD_STEPS,
-} from "./constants"
-import { categories } from "@/lib/data/categories"
-
-import type { PublishFormData } from "./types"
+} from "@/lib/publish/constants"
+import type { PublishFormData } from "@/lib/publish/types"
 
 export const DRAFT_PARAM = "draft"
 

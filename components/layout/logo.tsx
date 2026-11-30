@@ -1,3 +1,5 @@
+// Logo Odin.
+
 import Image from "next/image"
 
 interface LogoProps {
@@ -15,7 +17,9 @@ export function Logo({ showName = true }: LogoProps) {
         className="h-8 w-8"
       />
       {showName && (
-        <span className="ml-2 font-logo text-lg font-bold tracking-tight uppercase">Odin</span>
+        <span className="ml-2 font-logo text-lg font-bold tracking-tight uppercase">
+          Odin
+        </span>
       )}
     </div>
   )

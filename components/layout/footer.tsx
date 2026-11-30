@@ -1,8 +1,11 @@
+// Pied de page.
+
 import Link from "next/link"
+
+import { cn } from "@/lib/utils"
 
 import { Logo } from "@/components/layout/logo"
 import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 
 type FooterColumn = {
@@ -52,20 +55,23 @@ type FooterProps = {
 
 export function Footer({ className }: FooterProps) {
   return (
-    <ScrollReveal as="footer" className={cn("flex flex-col gap-16 pt-30 pb-8", className)}>
+    <ScrollReveal
+      as="footer"
+      className={cn("flex flex-col gap-16 pt-30 pb-8", className)}
+    >
       <div className="flex flex-col justify-between gap-12 lg:flex-row lg:gap-8">
         <div className="flex max-w-xs flex-col gap-3">
           <Logo />
           <p className="text-sm text-muted-foreground">
-            The package manager for AI agents. Discover, install, share — like npm, for
-            artificial intelligence.
+            The package manager for AI agents. Discover, install, share — like
+            npm, for artificial intelligence.
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 sm:gap-16">
           {columns.map((column) => (
             <div key={column.title} className="flex flex-col gap-4">
-              <p className="text-xs font-mono tracking-wider text-foreground">
+              <p className="font-mono text-xs tracking-wider text-foreground">
                 {column.title.toUpperCase()}
               </p>
               <ul className="flex flex-col gap-3">
@@ -90,8 +96,8 @@ export function Footer({ className }: FooterProps) {
       <div className="flex flex-col gap-8">
         <Separator />
         <p className="flex items-center justify-center gap-2 text-center font-mono text-xs text-muted-foreground">
-          <span className="fx-live-dot size-1.5 rounded-full bg-primary" />
-          © Odin · v0.1.0
+          <span className="fx-live-dot size-1.5 rounded-full bg-primary" />©
+          Odin · v0.1.0
         </p>
       </div>
     </ScrollReveal>

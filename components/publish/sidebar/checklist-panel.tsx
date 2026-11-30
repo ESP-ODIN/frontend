@@ -1,10 +1,13 @@
+// Liste de ce qu'il reste à remplir avant publication.
+
 "use client"
 
 import { Check } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { usePublishWizard } from "@/components/publish/wizard-context"
 import { getChecklistItems } from "@/lib/publish/validation"
+
+import { usePublishWizard } from "@/components/publish/wizard-context"
 
 export function ChecklistPanel() {
   const { data, nameCheckStatus } = usePublishWizard()

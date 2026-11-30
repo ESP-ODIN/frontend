@@ -1,3 +1,5 @@
+// Carte d'un post : contenu, likes, réactions, actions.
+
 "use client"
 
 import Link from "next/link"
@@ -16,12 +18,14 @@ import {
 
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
-import { userHref } from "@/lib/profiles/user"
 import { formatCompactCount } from "@/lib/format/count"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { kindFromTag, POST_KINDS, tokenize } from "@/lib/social/content"
 import type { ParsedFeedPost } from "@/lib/social/feed"
 import type { PostKind } from "@/lib/social/types"
+import { userHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { UserAvatar } from "@/components/community/user-avatar"
@@ -30,10 +34,8 @@ import {
   ReactionChips,
   usePostReactions,
 } from "@/components/community/post-reactions"
-import { REACTIONS_NOTE } from "@/lib/social/reactions"
 import { DevMark } from "@/components/dev/dev-mark"
 
-/** « General » n'a pas de badge. */
 const KIND_STYLES: Record<Exclude<PostKind, "general">, string> = {
   rex: "bg-primary/10 text-primary ring-primary/20",
   tutorial: "bg-blue-500/10 text-blue-700 ring-blue-500/20 dark:text-blue-300",
@@ -43,12 +45,6 @@ const KIND_STYLES: Record<Exclude<PostKind, "general">, string> = {
 const LIKE_COLORS = ["#f43f5e", "#fb7185", "#fda4af", "#e85d04", "#ffb35c"]
 const SAVE_COLORS = ["#e85d04", "#ffb35c", "#ffd8a8", "#fbbf24"]
 
-export const COMMENTS_NOTE =
-  "comments: no comment route in the social API (threads belong to the forum ticket ODIN-58)"
-export const AUTHOR_NOTE =
-  "author: the social API only returns author_id, the start of the id is shown"
-
-/** Rejoue une classe d'animation CSS sur un élément, même si elle est déjà appliquée. */
 function replay(node: HTMLElement | null, className: string) {
   if (!node) return
   node.classList.remove(className)
@@ -171,9 +167,7 @@ export function PostCard({
   const menuRef = useRef<HTMLDivElement>(null)
 
   const kind = POST_KINDS.find((option) => option.id === parsed.kind)
-  // Un hashtag qui est le nom d'un agent du catalogue devient un lien « re: agent ».
   const agents = parsed.tags.flatMap((tag) => agentsByTag.get(tag) ?? [])
-  // Les hashtags déjà cliquables dans le texte ne sont pas répétés en chips.
   const inlineTags = new Set(
     tokenize(parsed.body).flatMap((token) =>
       token.type === "tag" ? [token.value] : []
@@ -241,7 +235,9 @@ export function PostCard({
     <span className="flex min-w-0 flex-col">
       <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
         <span className="truncate">{post.author.label}</span>
-        {!post.author.known && <DevMark kind="missing" note={AUTHOR_NOTE} />}
+        {!post.author.known && (
+          <DevMark kind="missing" note={API_GAPS.social.author} />
+        )}
       </span>
       <span className="truncate font-mono text-xs text-muted-foreground">
         {post.author.handle && <>@{post.author.handle} · </>}
@@ -440,7 +436,7 @@ export function PostCard({
               reactions={reactions}
               onToggle={toggleReaction}
             />
-            <DevMark kind="missing" note={REACTIONS_NOTE} />
+            <DevMark kind="missing" note={API_GAPS.social.reactions} />
           </span>
 
           <span className="inline-flex items-center">
@@ -448,7 +444,7 @@ export function PostCard({
               <MessageCircle />
               <span>—</span>
             </ActionButton>
-            <DevMark kind="missing" note={COMMENTS_NOTE} />
+            <DevMark kind="missing" note={API_GAPS.social.comments} />
           </span>
 
           <span className="ml-auto inline-flex items-center gap-1">

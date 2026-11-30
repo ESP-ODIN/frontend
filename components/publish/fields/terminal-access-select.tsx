@@ -1,12 +1,15 @@
+// Choix de l'accès au terminal.
+
 "use client"
+
+import { TERMINAL_ACCESS_OPTIONS } from "@/lib/publish/constants"
+import { isCommandNameValid } from "@/lib/publish/validation"
+import type { TerminalAccess } from "@/lib/publish/types"
 
 import { FieldShell } from "@/components/publish/fields/field-shell"
 import { SelectInput } from "@/components/publish/fields/select-input"
 import { StringListField } from "@/components/publish/fields/string-list-field"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { TERMINAL_ACCESS_OPTIONS } from "@/lib/publish/constants"
-import { isCommandNameValid } from "@/lib/publish/validation"
-import type { TerminalAccess } from "@/lib/publish/types"
 
 export function TerminalAccessSelect() {
   const { data, updateSection } = usePublishWizard()

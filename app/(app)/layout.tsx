@@ -1,7 +1,10 @@
-import { FloatingNav } from "@/components/layout/floating-nav"
+// Layout des pages de l'application : navbar et pied de page.
+
 import { isAuthenticated } from "@/lib/auth/session"
 import { getAccountDisplay } from "@/lib/auth/current-user"
 import { appNavLinks } from "@/lib/navigation/nav-links"
+
+import { FloatingNav } from "@/components/layout/floating-nav"
 
 export default async function AppLayout({
   children,
@@ -10,7 +13,12 @@ export default async function AppLayout({
 }>) {
   return (
     <main className="pt-24 sm:pt-28">
-      <FloatingNav links={appNavLinks} showCta={false} isLoggedIn={await isAuthenticated()} account={await getAccountDisplay()} />
+      <FloatingNav
+        links={appNavLinks}
+        showCta={false}
+        isLoggedIn={await isAuthenticated()}
+        account={await getAccountDisplay()}
+      />
       {children}
     </main>
   )

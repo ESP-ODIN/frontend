@@ -1,3 +1,5 @@
+// Logos Google et GitHub.
+
 export function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>

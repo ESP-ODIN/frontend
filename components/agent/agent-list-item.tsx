@@ -1,25 +1,38 @@
+// Ligne compacte d'un agent dans une liste.
+
 import Link from "next/link"
+
+import type { Agent } from "@/lib/agents/types"
+import { cn } from "@/lib/utils"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { CreatorLink } from "@/components/agent/creator-link"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
-import type { Agent } from "@/lib/agents/types"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
 type AgentListItemProps = {
   agent: Agent
   className?: string
-  /** Désactive le dépliage du type au survol (landing). */
   staticType?: boolean
 }
 
-export function AgentListItem({ agent, className, staticType = false }: AgentListItemProps) {
+export function AgentListItem({
+  agent,
+  className,
+  staticType = false,
+}: AgentListItemProps) {
   return (
-    <div className={cn("group group/agent flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-primary/5", className)}>
-      <AgentIcon icon={agent.icon} name={agent.name} />
+    <div
+      className={cn(
+        "group group/agent flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-primary/5",
+        className
+      )}
+    >
+      <AgentIcon name={agent.name} />
       <div className="flex flex-1 flex-col">
-        <p className="font-mono text-sm font-bold text-foreground">{agent.name}</p>
+        <p className="font-mono text-sm font-bold text-foreground">
+          {agent.name}
+        </p>
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CreatorLink agent={agent} />
           <AgentTypeBadge interactive={!staticType} type={agent.agent_type} />

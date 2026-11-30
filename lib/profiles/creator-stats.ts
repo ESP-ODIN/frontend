@@ -1,19 +1,16 @@
-import type { Agent, AgentType } from "@/lib/agents/types"
-import type { CategoryId } from "@/lib/data/categories"
+// Statistiques globales d'un créateur.
 
-/** Statistiques globales d'un créateur, calculées sur ses agents publiés. */
+import type { Agent, AgentType } from "@/lib/agents/types"
+import type { CategoryId } from "@/lib/agents/categories"
+
 export type CreatorStats = {
   agentsCount: number
   installs: number
-  /** Installs moyens par agent, arrondis. */
   averageInstalls: number
   officialPicks: number
-  /** Son agent le plus installé, null s'il n'a rien publié. */
   topAgent: Agent | null
-  /** Catégories couvertes, la plus fournie d'abord. */
   categories: { id: CategoryId; count: number }[]
   types: { id: AgentType; count: number }[]
-  /** ISO 8601 : premier agent publié et dernière mise à jour. */
   firstPublishedAt?: string
   lastUpdatedAt?: string
 }

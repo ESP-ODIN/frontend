@@ -1,3 +1,5 @@
+// Page d'inscription.
+
 import type { Metadata } from "next"
 
 import { RegisterCard } from "@/components/auth/register/register-card"

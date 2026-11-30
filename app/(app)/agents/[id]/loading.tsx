@@ -1,3 +1,5 @@
+// Squelette de chargement de la fiche agent.
+
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 
@@ -44,13 +46,17 @@ export default function Loading() {
         <div className="flex min-w-0 flex-1 flex-col gap-8">
           <div className="flex gap-6 border-b border-border/60 pb-3">
             {[20, 24, 36, 18].map((width, i) => (
-              <Skeleton key={i} className="h-4" style={{ width: `${width * 4}px` }} />
+              <Skeleton
+                key={i}
+                className="h-4"
+                style={{ width: `${width * 4}px` }}
+              />
             ))}
           </div>
           {Array.from({ length: 3 }, (_, section) => (
             <div
               key={section}
-              className="flex animate-in flex-col gap-4 fade-in-0 slide-in-from-bottom-2 [animation-fill-mode:both]"
+              className="flex animate-in flex-col gap-4 fade-in-0 [animation-fill-mode:both] slide-in-from-bottom-2"
               style={{ animationDelay: `${section * 90}ms` }}
             >
               <Skeleton className="h-7 w-44" />
@@ -63,7 +69,10 @@ export default function Loading() {
 
         <div className="flex w-full flex-col gap-6 lg:w-72 lg:shrink-0">
           {[5, 3, 2].map((rows, panel) => (
-            <div key={panel} className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background-100 p-5">
+            <div
+              key={panel}
+              className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background-100 p-5"
+            >
               <Skeleton className="h-3 w-24" />
               {Array.from({ length: rows }, (_, row) => (
                 <div key={row} className="flex items-center gap-4">

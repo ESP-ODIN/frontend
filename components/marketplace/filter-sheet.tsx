@@ -1,12 +1,15 @@
+// Filtres de la marketplace en panneau, sur mobile.
+
 "use client"
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { SlidersHorizontal, X } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { FilterBar } from "@/components/marketplace/filter-bar"
 import type { Agent } from "@/lib/agents/types"
 import type { MarketplaceFilters } from "@/lib/agents/filters"
+
+import { Button } from "@/components/ui/button"
+import { FilterBar } from "@/components/marketplace/filter-bar"
 
 type FilterSheetProps = {
   agents: Agent[]
@@ -15,7 +18,12 @@ type FilterSheetProps = {
   activeCount: number
 }
 
-export function FilterSheet({ agents, filters, onChange, activeCount }: FilterSheetProps) {
+export function FilterSheet({
+  agents,
+  filters,
+  onChange,
+  activeCount,
+}: FilterSheetProps) {
   return (
     <DialogPrimitive.Root>
       <DialogPrimitive.Trigger
@@ -32,7 +40,7 @@ export function FilterSheet({ agents, filters, onChange, activeCount }: FilterSh
 
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-3xl border-t border-muted/40 bg-popover text-popover-foreground shadow-2xl outline-none data-open:animate-in data-open:slide-in-from-bottom data-open:fade-in-0 data-closed:animate-out data-closed:slide-out-to-bottom data-closed:fade-out-0 lg:hidden">
+        <DialogPrimitive.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-3xl border-t border-muted/40 bg-popover text-popover-foreground shadow-2xl outline-none lg:hidden data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom">
           <div className="flex shrink-0 items-center justify-between border-b border-muted/40 px-5 py-4">
             <DialogPrimitive.Title className="text-base font-bold text-foreground">
               Filter agents
@@ -54,11 +62,18 @@ export function FilterSheet({ agents, filters, onChange, activeCount }: FilterSh
           </DialogPrimitive.Description>
 
           <div className="flex-1 overflow-y-auto px-5 py-5">
-            <FilterBar className="w-full" agents={agents} filters={filters} onChange={onChange} />
+            <FilterBar
+              className="w-full"
+              agents={agents}
+              filters={filters}
+              onChange={onChange}
+            />
           </div>
 
           <div className="shrink-0 border-t border-muted/40 p-4">
-            <DialogPrimitive.Close render={<Button className="w-full rounded-lg" size="lg" />}>
+            <DialogPrimitive.Close
+              render={<Button className="w-full rounded-lg" size="lg" />}
+            >
               Show results
             </DialogPrimitive.Close>
           </div>

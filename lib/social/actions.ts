@@ -1,6 +1,6 @@
-"use server"
+// Actions serveur du feed : chargement, publication, suppression, likes.
 
-import { cookies } from "next/headers"
+"use server"
 
 import {
   createPost,
@@ -8,23 +8,22 @@ import {
   getPostLikes,
   getUserPosts,
   likePost,
-  SocialApiError,
-  SocialUnavailableError,
   unlikePost,
-} from "@/lib/api/social"
-import { getMarketplaceAgents } from "@/lib/api/agents"
+  type ApiPost,
+} from "@/lib/api/social/posts"
+import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
+import { getDemoPosts } from "@/lib/api/social/demo-posts"
+import { ApiError, ApiUnavailableError } from "@/lib/api/http"
 import {
   collectCreators,
   creatorDisplayName,
   shortCreatorId,
   type Creator,
 } from "@/lib/agents/creator"
-import { SESSION_COOKIE } from "@/lib/auth/constants"
 import { getCurrentUser } from "@/lib/auth/current-user"
-import { getDemoPosts } from "@/lib/social/demo"
+import { getSessionToken } from "@/lib/auth/session"
 import { isMediaUrlValid, MAX_POST_LENGTH } from "@/lib/social/content"
 import type {
-  ApiPost,
   FeedAuthor,
   FeedPost,
   FeedReason,
@@ -32,19 +31,14 @@ import type {
   SocialResult,
 } from "@/lib/social/types"
 
-/** Garde-fous : la timeline est reconstruite à partir d'un appel par auteur et par post. */
 const MAX_FOLLOWED = 30
 const MAX_RECOMMENDED = 8
 const MAX_POSTS = 60
 
-async function getToken(): Promise<string | null> {
-  return (await cookies()).get(SESSION_COOKIE)?.value ?? null
-}
-
 function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof SocialUnavailableError)
+  if (error instanceof ApiUnavailableError)
     return "The community service is unreachable right now."
-  if (error instanceof SocialApiError) {
+  if (error instanceof ApiError) {
     if (error.status === 401)
       return "Your session has expired. Please sign in again."
     if (error.status === 403) return "You can't do that on this post."
@@ -105,16 +99,10 @@ function toFeedPost(
   }
 }
 
-/**
- * Timeline personnalisée (ODIN-54). L'API social n'a pas de route de feed : on la reconstruit à
- * partir de GET /users/{id}/posts pour le compte connecté, les créateurs suivis (localStorage, passés
- * par le client) et des créateurs recommandés (les plus installés du catalogue marketplace), puis
- * GET /posts/{id}/likes pour chaque post.
- */
 export async function loadFeedAction(
   followedIds: string[]
 ): Promise<FeedResult> {
-  const [token, me] = await Promise.all([getToken(), getMe()])
+  const [token, me] = await Promise.all([getSessionToken(), getMe()])
   if (!token || !me) return { source: "signed-out", posts: [], meId: null }
 
   const creators = await getMarketplaceAgents()
@@ -144,7 +132,7 @@ export async function loadFeedAction(
 
   if (results.every((result) => result.status === "rejected")) {
     const reason = (results[0] as PromiseRejectedResult).reason
-    if (reason instanceof SocialUnavailableError) {
+    if (reason instanceof ApiUnavailableError) {
       return {
         source: "demo",
         posts: getDemoPosts(
@@ -207,7 +195,7 @@ export async function createPostAction(input: {
   if (mediaUrl && !isMediaUrlValid(mediaUrl))
     return { ok: false, error: "The image link must be an https:// URL." }
 
-  const [token, me] = await Promise.all([getToken(), getMe()])
+  const [token, me] = await Promise.all([getSessionToken(), getMe()])
   if (!token || !me) return { ok: false, error: "Sign in to post." }
 
   try {
@@ -224,7 +212,7 @@ export async function createPostAction(input: {
 export async function deletePostAction(
   postId: string
 ): Promise<SocialResult<null>> {
-  const token = await getToken()
+  const token = await getSessionToken()
   if (!token) return { ok: false, error: "Sign in to delete this post." }
   try {
     await deletePost(postId, token)
@@ -237,21 +225,17 @@ export async function deletePostAction(
   }
 }
 
-/** Like / unlike. Un 409 (déjà liké) ou un 404 (pas liké) veut dire que l'état voulu est atteint. */
 export async function setPostLikeAction(
   postId: string,
   liked: boolean
 ): Promise<SocialResult<null>> {
-  const token = await getToken()
+  const token = await getSessionToken()
   if (!token) return { ok: false, error: "Sign in to like posts." }
   try {
     await (liked ? likePost : unlikePost)(postId, token)
     return { ok: true, data: null }
   } catch (error) {
-    if (
-      error instanceof SocialApiError &&
-      error.status === (liked ? 409 : 404)
-    ) {
+    if (error instanceof ApiError && error.status === (liked ? 409 : 404)) {
       return { ok: true, data: null }
     }
     return {

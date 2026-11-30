@@ -1,14 +1,16 @@
+// Suivi d'un créateur, avec mise à jour immédiate.
+
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
-import { followCreator, isFollowingCreator, unfollowCreator } from "@/lib/api/creator-follows"
+import {
+  followCreator,
+  isFollowingCreator,
+  unfollowCreator,
+} from "@/lib/api/catalog/follows"
 
-/**
- * Suivi d'un créateur. Sans session, rien n'est chargé et le clic renvoie vers /login, avec retour
- * sur la page courante après connexion.
- */
 export function useCreatorFollow(creatorId: string, isLoggedIn: boolean) {
   const router = useRouter()
   const pathname = usePathname()

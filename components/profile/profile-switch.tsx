@@ -1,8 +1,10 @@
+// Bascule entre mon profil social et mon dashboard créateur.
+
 import Link from "next/link"
 import { LayoutDashboard, UserRound } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
 
 const SPACES = [
   {
@@ -24,7 +26,6 @@ type ProfileSwitchProps = {
   className?: string
 }
 
-/** Bascule, depuis son profil, entre son profil social et son dashboard créateur. */
 export function ProfileSwitch({ current, className }: ProfileSwitchProps) {
   return (
     <nav

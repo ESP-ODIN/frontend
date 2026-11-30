@@ -1,9 +1,12 @@
+// Graphique en courbes.
+
 "use client"
 
 import { useState, type KeyboardEvent, type PointerEvent } from "react"
 
 import { niceTicks } from "@/lib/dashboard/analytics"
 import { useElementWidth } from "@/hooks/use-element-width"
+
 import { ChartTooltip } from "@/components/dashboard/charts/chart-tooltip"
 import {
   CHART_GRID,
@@ -23,11 +26,12 @@ type LineChartProps = {
 
 const MARGIN = { top: 12, right: 12, bottom: 26, left: 44 }
 
-/**
- * Courbes dans le temps, une par série. Crosshair qui se cale sur le jour le plus proche, au
- * pointeur comme au clavier (flèches gauche/droite), avec toutes les séries dans le tooltip.
- */
-export function LineChart({ dates, series, height = 260, ariaLabel }: LineChartProps) {
+export function LineChart({
+  dates,
+  series,
+  height = 260,
+  ariaLabel,
+}: LineChartProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const [active, setActive] = useState<number | null>(null)
 
@@ -38,10 +42,13 @@ export function LineChart({ dates, series, height = 260, ariaLabel }: LineChartP
   const ticks = niceTicks(max)
   const top = ticks[ticks.length - 1]
 
-  const x = (i: number) => MARGIN.left + (count <= 1 ? innerWidth / 2 : (i / (count - 1)) * innerWidth)
-  const y = (value: number) => MARGIN.top + innerHeight - (value / top) * innerHeight
+  const x = (i: number) =>
+    MARGIN.left + (count <= 1 ? innerWidth / 2 : (i / (count - 1)) * innerWidth)
+  const y = (value: number) =>
+    MARGIN.top + innerHeight - (value / top) * innerHeight
 
-  const linePath = (values: number[]) => values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join("")
+  const linePath = (values: number[]) =>
+    values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join("")
   const single = series.length === 1
 
   function handlePointer(event: PointerEvent<SVGRectElement>) {
@@ -54,7 +61,9 @@ export function LineChart({ dates, series, height = 260, ariaLabel }: LineChartP
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
     event.preventDefault()
     const step = event.key === "ArrowRight" ? 1 : -1
-    setActive((current) => Math.min(count - 1, Math.max(0, (current ?? count - 1) + step)))
+    setActive((current) =>
+      Math.min(count - 1, Math.max(0, (current ?? count - 1) + step))
+    )
   }
 
   return (
@@ -69,10 +78,21 @@ export function LineChart({ dates, series, height = 260, ariaLabel }: LineChartP
       style={{ height }}
     >
       {width > 0 && count > 0 && (
-        <svg width={width} height={height} className="block overflow-visible" aria-hidden>
+        <svg
+          width={width}
+          height={height}
+          className="block overflow-visible"
+          aria-hidden
+        >
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={MARGIN.left} x2={width - MARGIN.right} y1={y(tick)} y2={y(tick)} stroke={CHART_GRID} />
+              <line
+                x1={MARGIN.left}
+                x2={width - MARGIN.right}
+                y1={y(tick)}
+                y2={y(tick)}
+                stroke={CHART_GRID}
+              />
               <text
                 x={MARGIN.left - 8}
                 y={y(tick)}
@@ -90,7 +110,13 @@ export function LineChart({ dates, series, height = 260, ariaLabel }: LineChartP
               key={i}
               x={x(i)}
               y={height - 6}
-              textAnchor={n === all.length - 1 && all.length > 1 ? "end" : n === 0 && i === 0 ? "start" : "middle"}
+              textAnchor={
+                n === all.length - 1 && all.length > 1
+                  ? "end"
+                  : n === 0 && i === 0
+                    ? "start"
+                    : "middle"
+              }
               className="fill-muted-foreground text-[11px]"
             >
               {formatDay(dates[i])}
@@ -160,7 +186,12 @@ export function LineChart({ dates, series, height = 260, ariaLabel }: LineChartP
           title={formatDay(dates[active])}
           x={x(active)}
           containerWidth={width}
-          rows={series.map((s) => ({ id: s.id, label: s.label, color: s.color, value: s.values[active] }))}
+          rows={series.map((s) => ({
+            id: s.id,
+            label: s.label,
+            color: s.color,
+            value: s.values[active],
+          }))}
           total={series.reduce((sum, s) => sum + s.values[active], 0)}
         />
       )}

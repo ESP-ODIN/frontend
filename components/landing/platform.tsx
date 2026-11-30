@@ -1,10 +1,14 @@
+// Section plateforme de la landing.
+
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
-import { AgentListItem } from "@/components/agent/agent-list-item"
-import { Badge } from "@/components/ui/badge"
 import type { Agent } from "@/lib/agents/types"
 import { pickRandomAgents } from "@/lib/agents/stats"
+import { API_GAPS } from "@/lib/api/gaps"
+
+import { AgentListItem } from "@/components/agent/agent-list-item"
+import { Badge } from "@/components/ui/badge"
 import { SectionHeader } from "@/components/landing/section-header"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
@@ -67,18 +71,30 @@ type SurfaceCardProps = {
   children: React.ReactNode
 }
 
-function SurfaceCard({ eyebrow, title, description, href, cta, children }: SurfaceCardProps) {
+function SurfaceCard({
+  eyebrow,
+  title,
+  description,
+  href,
+  cta,
+  children,
+}: SurfaceCardProps) {
   return (
     <SpotlightPanel className="group flex h-full flex-col gap-6 rounded-2xl border border-muted/40 bg-background-100 p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 sm:p-8">
       <div className="flex flex-col gap-3">
-        <p className="font-mono text-xs tracking-wider text-primary">{eyebrow}</p>
+        <p className="font-mono text-xs tracking-wider text-primary">
+          {eyebrow}
+        </p>
         <h3 className="text-2xl font-bold text-foreground">{title}</h3>
         <p className="text-muted-foreground">{description}</p>
       </div>
 
       {children}
 
-      <Link href={href} className="mt-auto flex items-center gap-1 text-sm font-bold text-primary group-hover:underline">
+      <Link
+        href={href}
+        className="mt-auto flex items-center gap-1 text-sm font-bold text-primary group-hover:underline"
+      >
         {cta} →
       </Link>
     </SpotlightPanel>
@@ -93,7 +109,10 @@ export function Platform({ agents }: PlatformProps) {
   const storeAgents = pickRandomAgents(agents, 3)
 
   return (
-    <div id="platform" className="flex scroll-mt-28 flex-col items-center gap-10">
+    <div
+      id="platform"
+      className="flex scroll-mt-28 flex-col items-center gap-10"
+    >
       <SectionHeader
         eyebrow="THE PLATFORM"
         title="Three surfaces, one ecosystem."
@@ -111,11 +130,22 @@ export function Platform({ agents }: PlatformProps) {
           >
             <div className="flex flex-col gap-1.5 rounded-xl bg-[#141210] p-4 font-mono text-[13px] leading-6">
               {cliLines.map((line) => (
-                <p key={line.text} className={cn(line.kind === "output" && "text-white/40")}>
-                  <span className={cn(line.kind === "command" ? "text-primary" : "text-white/40")}>
+                <p
+                  key={line.text}
+                  className={cn(line.kind === "output" && "text-white/40")}
+                >
+                  <span
+                    className={cn(
+                      line.kind === "command" ? "text-primary" : "text-white/40"
+                    )}
+                  >
                     {line.kind === "command" ? "$ " : "→ "}
                   </span>
-                  <span className={cn(line.kind === "command" && "text-white/80")}>{line.text}</span>
+                  <span
+                    className={cn(line.kind === "command" && "text-white/80")}
+                  >
+                    {line.text}
+                  </span>
                 </p>
               ))}
             </div>
@@ -132,7 +162,9 @@ export function Platform({ agents }: PlatformProps) {
           >
             <div className="flex flex-col gap-2 rounded-xl border border-muted/40 p-2">
               {storeAgents.length === 0 && (
-                <p className="p-2 text-sm text-muted-foreground">No agents published yet.</p>
+                <p className="p-2 text-sm text-muted-foreground">
+                  No agents published yet.
+                </p>
               )}
               {storeAgents.map((agent) => (
                 <AgentListItem key={agent.id} agent={agent} staticType />
@@ -150,9 +182,16 @@ export function Platform({ agents }: PlatformProps) {
             cta="Join the community"
           >
             <div className="relative flex flex-col divide-y divide-muted/40 rounded-xl border border-muted/40">
-              <DevMark kind="mock" note="hardcoded feed posts, not the social API" className="absolute -top-1 -right-1" />
+              <DevMark
+                kind="mock"
+                note={API_GAPS.social.landingFeed}
+                className="absolute -top-1 -right-1"
+              />
               {feed.map((post) => (
-                <div key={post.handle} className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/10">
+                <div
+                  key={post.handle}
+                  className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/10"
+                >
                   <div className="flex items-center gap-2">
                     <div
                       className={cn(
@@ -163,12 +202,18 @@ export function Platform({ agents }: PlatformProps) {
                       {post.initials}
                     </div>
                     <div className="flex flex-1 items-baseline gap-1.5 truncate">
-                      <p className="text-sm font-bold text-foreground">{post.name}</p>
+                      <p className="text-sm font-bold text-foreground">
+                        {post.name}
+                      </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {post.handle} · {post.time}
                       </p>
                     </div>
-                    <Badge variant={post.badgeVariant} size="sm" className="shrink-0">
+                    <Badge
+                      variant={post.badgeVariant}
+                      size="sm"
+                      className="shrink-0"
+                    >
                       {post.badge}
                     </Badge>
                   </div>

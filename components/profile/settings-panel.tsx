@@ -1,3 +1,5 @@
+// Réglages du compte : profil, email, mot de passe, suppression.
+
 "use client"
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react"
@@ -8,17 +10,19 @@ import { checkAvailabilityAction } from "@/lib/auth/actions"
 import {
   changePassword,
   deleteAccount,
+  EMPTY_PROFILE,
   getProfileValues,
-  isGithubUrlValid,
-  PROFILE_NOTES,
   updateProfile,
-  type CurrentUser,
   type ProfileValues,
-} from "@/lib/api/profile"
+} from "@/lib/api/auth/account-settings"
+import type { CurrentUser } from "@/lib/auth/current-user"
+import { isGithubUrlValid } from "@/lib/profiles/github"
 import { validateNewPassword } from "@/lib/auth/password"
-import { userHref } from "@/lib/profiles/user"
 import { cn } from "@/lib/utils"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { userHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PasswordStrength } from "@/components/auth/password-strength"
@@ -29,10 +33,15 @@ type SettingsPanelProps = {
 }
 
 const BIO_MAX = 280
-const EMPTY_PROFILE: ProfileValues = { firstName: "", lastName: "", username: "", bio: "", githubUrl: "" }
-const NOTES = PROFILE_NOTES
 
-function Card({ id, title, description, note, tone = "default", children }: {
+function Card({
+  id,
+  title,
+  description,
+  note,
+  tone = "default",
+  children,
+}: {
   id?: string
   title: string
   description: string
@@ -49,7 +58,12 @@ function Card({ id, title, description, note, tone = "default", children }: {
       )}
     >
       <div className="flex flex-col gap-1">
-        <h2 className={cn("flex items-center gap-2 font-semibold", tone === "danger" ? "text-destructive" : "text-foreground")}>
+        <h2
+          className={cn(
+            "flex items-center gap-2 font-semibold",
+            tone === "danger" ? "text-destructive" : "text-foreground"
+          )}
+        >
           {title} <DevMark kind="mock" note={note} />
         </h2>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -59,7 +73,19 @@ function Card({ id, title, description, note, tone = "default", children }: {
   )
 }
 
-function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: ReactNode; error?: string | null; children: ReactNode }) {
+function Field({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  hint?: ReactNode
+  error?: string | null
+  children: ReactNode
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
@@ -67,7 +93,9 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-destructive">{error}</p>
+        <p id={`${id}-error`} className="text-xs text-destructive">
+          {error}
+        </p>
       ) : (
         hint && <div className="text-xs text-muted-foreground">{hint}</div>
       )}
@@ -78,7 +106,10 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
 function Feedback({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="status" className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400">
+    <p
+      role="status"
+      className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400"
+    >
       <Check aria-hidden className="size-4" /> {message}
     </p>
   )
@@ -90,9 +121,13 @@ const textareaClass =
 function ProfileForm({ user }: { user: CurrentUser }) {
   const [saved, setSaved] = useState<ProfileValues>(EMPTY_PROFILE)
   const [values, setValues] = useState<ProfileValues>(EMPTY_PROFILE)
-  const [errors, setErrors] = useState<Partial<Record<keyof ProfileValues, string>>>({})
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ProfileValues, string>>
+  >({})
   const [feedback, setFeedback] = useState<string | null>(null)
-  const [availability, setAvailability] = useState<"idle" | "checking" | "available" | "taken" | "unknown">("idle")
+  const [availability, setAvailability] = useState<
+    "idle" | "checking" | "available" | "taken" | "unknown"
+  >("idle")
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -105,17 +140,26 @@ function ProfileForm({ user }: { user: CurrentUser }) {
 
   const username = values.username.trim()
   const debouncedUsername = useDebouncedValue(username, 400)
-  const usernameChanged = username !== "" && username.toLowerCase() !== saved.username.trim().toLowerCase()
+  const usernameChanged =
+    username !== "" &&
+    username.toLowerCase() !== saved.username.trim().toLowerCase()
 
   useEffect(() => {
-    if (!usernameChanged || debouncedUsername !== username || debouncedUsername.length < 3) {
+    if (
+      !usernameChanged ||
+      debouncedUsername !== username ||
+      debouncedUsername.length < 3
+    ) {
       setAvailability("idle")
       return
     }
     let cancelled = false
     setAvailability("checking")
     checkAvailabilityAction("username", debouncedUsername).then((available) => {
-      if (!cancelled) setAvailability(available === null ? "unknown" : available ? "available" : "taken")
+      if (!cancelled)
+        setAvailability(
+          available === null ? "unknown" : available ? "available" : "taken"
+        )
     })
     return () => {
       cancelled = true
@@ -132,12 +176,17 @@ function ProfileForm({ user }: { user: CurrentUser }) {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const next: typeof errors = {}
-    if (!values.firstName.trim()) next.firstName = "Your first name is required."
+    if (!values.firstName.trim())
+      next.firstName = "Your first name is required."
     if (!values.lastName.trim()) next.lastName = "Your last name is required."
-    if (username.length < 3 || username.length > 50) next.username = "Use between 3 and 50 characters."
-    else if (availability === "taken") next.username = "This username is already taken."
-    if (values.bio.length > BIO_MAX) next.bio = `Keep it under ${BIO_MAX} characters.`
-    if (!isGithubUrlValid(values.githubUrl.trim())) next.githubUrl = "Use a GitHub link, like https://github.com/username."
+    if (username.length < 3 || username.length > 50)
+      next.username = "Use between 3 and 50 characters."
+    else if (availability === "taken")
+      next.username = "This username is already taken."
+    if (values.bio.length > BIO_MAX)
+      next.bio = `Keep it under ${BIO_MAX} characters.`
+    if (!isGithubUrlValid(values.githubUrl.trim()))
+      next.githubUrl = "Use a GitHub link, like https://github.com/username."
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
@@ -152,7 +201,8 @@ function ProfileForm({ user }: { user: CurrentUser }) {
     const result = await updateProfile(clean)
     setSaving(false)
     if (!result.ok) {
-      if (result.field && result.field in clean) setErrors({ [result.field]: result.error })
+      if (result.field && result.field in clean)
+        setErrors({ [result.field]: result.error })
       else setFormError(result.error)
       return
     }
@@ -166,22 +216,49 @@ function ProfileForm({ user }: { user: CurrentUser }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="settings-first-name" label="First name" error={errors.firstName}>
-          <Input id="settings-first-name" autoComplete="given-name" value={values.firstName} aria-invalid={!!errors.firstName} onChange={(e) => update("firstName", e.target.value)} />
+        <Field
+          id="settings-first-name"
+          label="First name"
+          error={errors.firstName}
+        >
+          <Input
+            id="settings-first-name"
+            autoComplete="given-name"
+            value={values.firstName}
+            aria-invalid={!!errors.firstName}
+            onChange={(e) => update("firstName", e.target.value)}
+          />
         </Field>
-        <Field id="settings-last-name" label="Last name" error={errors.lastName}>
-          <Input id="settings-last-name" autoComplete="family-name" value={values.lastName} aria-invalid={!!errors.lastName} onChange={(e) => update("lastName", e.target.value)} />
+        <Field
+          id="settings-last-name"
+          label="Last name"
+          error={errors.lastName}
+        >
+          <Input
+            id="settings-last-name"
+            autoComplete="family-name"
+            value={values.lastName}
+            aria-invalid={!!errors.lastName}
+            onChange={(e) => update("lastName", e.target.value)}
+          />
         </Field>
       </div>
       <Field
         id="settings-username"
         label="Username"
-        error={errors.username ?? (availability === "taken" ? "This username is already taken." : null)}
+        error={
+          errors.username ??
+          (availability === "taken" ? "This username is already taken." : null)
+        }
         hint={
           availability === "checking" ? (
-            <span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Checking availability…</span>
+            <span className="flex items-center gap-1">
+              <Loader2 className="size-3 animate-spin" /> Checking availability…
+            </span>
           ) : availability === "available" ? (
-            <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><Check className="size-3" /> Available</span>
+            <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+              <Check className="size-3" /> Available
+            </span>
           ) : availability === "unknown" ? (
             "We couldn't check this username right now."
           ) : (
@@ -190,11 +267,28 @@ function ProfileForm({ user }: { user: CurrentUser }) {
         }
       >
         <div className="relative">
-          <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">@</span>
-          <Input id="settings-username" autoComplete="username" value={values.username} aria-invalid={!!errors.username || availability === "taken"} onChange={(e) => update("username", e.target.value)} className="pl-7" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
+          >
+            @
+          </span>
+          <Input
+            id="settings-username"
+            autoComplete="username"
+            value={values.username}
+            aria-invalid={!!errors.username || availability === "taken"}
+            onChange={(e) => update("username", e.target.value)}
+            className="pl-7"
+          />
         </div>
       </Field>
-      <Field id="settings-bio" label="Bio" error={errors.bio} hint={`${values.bio.length} / ${BIO_MAX}`}>
+      <Field
+        id="settings-bio"
+        label="Bio"
+        error={errors.bio}
+        hint={`${values.bio.length} / ${BIO_MAX}`}
+      >
         <textarea
           id="settings-bio"
           value={values.bio}
@@ -210,7 +304,8 @@ function ProfileForm({ user }: { user: CurrentUser }) {
         error={errors.githubUrl}
         hint={
           <span className="flex items-center gap-1.5">
-            Shown on your creator page. <DevMark kind="missing" note={NOTES.github} />
+            Shown on your creator page.{" "}
+            <DevMark kind="missing" note={API_GAPS.account.github} />
           </span>
         }
       >
@@ -225,13 +320,20 @@ function ProfileForm({ user }: { user: CurrentUser }) {
         />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={userHref(user.id)} className="flex items-center gap-1.5 text-sm text-primary hover:underline">
-          View your public profile <ExternalLink aria-hidden className="size-3.5" />
+        <Link
+          href={userHref(user.id)}
+          className="flex items-center gap-1.5 text-sm text-primary hover:underline"
+        >
+          View your public profile{" "}
+          <ExternalLink aria-hidden className="size-3.5" />
         </Link>
         <div className="flex items-center gap-3">
           {formError && <p className="text-sm text-destructive">{formError}</p>}
           <Feedback message={feedback} />
-          <Button type="submit" disabled={!dirty || availability === "checking" || saving}>
+          <Button
+            type="submit"
+            disabled={!dirty || availability === "checking" || saving}
+          >
             {saving ? "Saving…" : "Save profile"}
           </Button>
         </div>
@@ -244,7 +346,11 @@ function PasswordForm() {
   const [current, setCurrent] = useState("")
   const [next, setNext] = useState("")
   const [confirm, setConfirm] = useState("")
-  const [errors, setErrors] = useState<{ current?: string; next?: string; confirm?: string }>({})
+  const [errors, setErrors] = useState<{
+    current?: string
+    next?: string
+    confirm?: string
+  }>({})
   const [feedback, setFeedback] = useState<string | null>(null)
 
   const [saving, setSaving] = useState(false)
@@ -255,7 +361,8 @@ function PasswordForm() {
     if (!current) found.current = "Enter your current password."
     const rule = validateNewPassword(next)
     if (rule) found.next = rule
-    else if (next === current) found.next = "Pick a password different from the current one."
+    else if (next === current)
+      found.next = "Pick a password different from the current one."
     if (confirm !== next) found.confirm = "Passwords don't match."
     setErrors(found)
     if (Object.keys(found).length > 0) return
@@ -264,7 +371,11 @@ function PasswordForm() {
     const result = await changePassword(current, next)
     setSaving(false)
     if (!result.ok) {
-      setErrors(result.field === "next" ? { next: result.error } : { current: result.error })
+      setErrors(
+        result.field === "next"
+          ? { next: result.error }
+          : { current: result.error }
+      )
       return
     }
     setCurrent("")
@@ -277,21 +388,66 @@ function PasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <Field id="settings-current-password" label="Current password" error={errors.current}>
-        <Input id="settings-current-password" type="password" autoComplete="current-password" value={current} aria-invalid={!!errors.current} onChange={(e) => { setCurrent(e.target.value); reset() }} />
+      <Field
+        id="settings-current-password"
+        label="Current password"
+        error={errors.current}
+      >
+        <Input
+          id="settings-current-password"
+          type="password"
+          autoComplete="current-password"
+          value={current}
+          aria-invalid={!!errors.current}
+          onChange={(e) => {
+            setCurrent(e.target.value)
+            reset()
+          }}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="settings-new-password" label="New password" error={errors.next}>
-          <Input id="settings-new-password" type="password" autoComplete="new-password" value={next} aria-invalid={!!errors.next} onChange={(e) => { setNext(e.target.value); reset() }} />
+        <Field
+          id="settings-new-password"
+          label="New password"
+          error={errors.next}
+        >
+          <Input
+            id="settings-new-password"
+            type="password"
+            autoComplete="new-password"
+            value={next}
+            aria-invalid={!!errors.next}
+            onChange={(e) => {
+              setNext(e.target.value)
+              reset()
+            }}
+          />
         </Field>
-        <Field id="settings-confirm-password" label="Confirm new password" error={errors.confirm}>
-          <Input id="settings-confirm-password" type="password" autoComplete="new-password" value={confirm} aria-invalid={!!errors.confirm} onChange={(e) => { setConfirm(e.target.value); reset() }} />
+        <Field
+          id="settings-confirm-password"
+          label="Confirm new password"
+          error={errors.confirm}
+        >
+          <Input
+            id="settings-confirm-password"
+            type="password"
+            autoComplete="new-password"
+            value={confirm}
+            aria-invalid={!!errors.confirm}
+            onChange={(e) => {
+              setConfirm(e.target.value)
+              reset()
+            }}
+          />
         </Field>
       </div>
       {next && <PasswordStrength value={next} />}
       <div className="flex items-center justify-end gap-3">
         <Feedback message={feedback} />
-        <Button type="submit" disabled={!current || !next || !confirm || saving}>
+        <Button
+          type="submit"
+          disabled={!current || !next || !confirm || saving}
+        >
           {saving ? "Updating…" : "Update password"}
         </Button>
       </div>
@@ -308,9 +464,16 @@ function DeleteAccountForm({ email }: { email: string | null }) {
 
   if (requested) {
     return (
-      <p role="status" className="flex items-start gap-2 text-sm text-foreground">
-        <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-        Deletion requested. We sent a confirmation link to {email ?? "your email"}; your account is deleted once you open it.
+      <p
+        role="status"
+        className="flex items-start gap-2 text-sm text-foreground"
+      >
+        <Check
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0 text-emerald-600"
+        />
+        Deletion requested. We sent a confirmation link to{" "}
+        {email ?? "your email"}; your account is deleted once you open it.
       </p>
     )
   }
@@ -327,12 +490,24 @@ function DeleteAccountForm({ email }: { email: string | null }) {
       className="flex flex-col gap-4"
     >
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
-        Your account, your follows, likes and saves are deleted for good. Agents you published stay on the marketplace until you
-        unpublish them.
+        <TriangleAlert
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0 text-destructive"
+        />
+        Your account, your follows, likes and saves are deleted for good. Agents
+        you published stay on the marketplace until you unpublish them.
       </p>
-      <Field id="settings-delete-confirm" label={`Type ${email ? "your email" : "“delete my account”"} to confirm`} hint={<span className="font-mono">{expected}</span>}>
-        <Input id="settings-delete-confirm" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+      <Field
+        id="settings-delete-confirm"
+        label={`Type ${email ? "your email" : "“delete my account”"} to confirm`}
+        hint={<span className="font-mono">{expected}</span>}
+      >
+        <Input
+          id="settings-delete-confirm"
+          value={typed}
+          autoComplete="off"
+          onChange={(e) => setTyped(e.target.value)}
+        />
       </Field>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="flex justify-end">
@@ -344,23 +519,50 @@ function DeleteAccountForm({ email }: { email: string | null }) {
   )
 }
 
-/** Réglages du compte. Rien n'est relié à l'API auth pour l'instant (voir les DevMark). */
 export function SettingsPanel({ user }: SettingsPanelProps) {
   const email = user.email ?? null
   return (
     <div className="flex flex-col gap-6">
-      <Card id="profile" title="Public profile" description="Your name, username, bio and GitHub, shown on your profile, your creator page and your agents." note={NOTES.profile}>
+      <Card
+        id="profile"
+        title="Public profile"
+        description="Your name, username, bio and GitHub, shown on your profile, your creator page and your agents."
+        note={API_GAPS.account.profile}
+      >
         <ProfileForm user={user} />
       </Card>
-      <Card title="Email" description="Used to sign in and to receive review results." note={NOTES.email}>
-        <Field id="settings-email" label="Email address" hint="Changing your email isn't available yet.">
-          <Input id="settings-email" type="email" value={email ?? ""} readOnly disabled />
+      <Card
+        title="Email"
+        description="Used to sign in and to receive review results."
+        note={API_GAPS.account.email}
+      >
+        <Field
+          id="settings-email"
+          label="Email address"
+          hint="Changing your email isn't available yet."
+        >
+          <Input
+            id="settings-email"
+            type="email"
+            value={email ?? ""}
+            readOnly
+            disabled
+          />
         </Field>
       </Card>
-      <Card title="Password" description="Use at least 8 characters, with upper and lowercase letters, a number and a symbol." note={NOTES.password}>
+      <Card
+        title="Password"
+        description="Use at least 8 characters, with upper and lowercase letters, a number and a symbol."
+        note={API_GAPS.account.password}
+      >
         <PasswordForm />
       </Card>
-      <Card title="Delete account" description="This can't be undone." note={NOTES.delete} tone="danger">
+      <Card
+        title="Delete account"
+        description="This can't be undone."
+        note={API_GAPS.account.delete}
+        tone="danger"
+      >
         <DeleteAccountForm email={email} />
       </Card>
     </div>

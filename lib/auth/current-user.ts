@@ -1,59 +1,60 @@
+// Compte connecté et son affichage.
+
 import { cache } from "react"
-import { cookies } from "next/headers"
 
-import { SESSION_COOKIE } from "@/lib/auth/constants"
-import { getSessionAccount } from "@/lib/auth/session"
-import { accountDisplay, type AccountDisplay, type CurrentUser } from "@/lib/api/profile"
+import { fetchMe } from "@/lib/api/auth/me"
+import { getSessionAccount, getSessionToken } from "@/lib/auth/session"
 
-const AUTH_API_URL = process.env.AUTH_API_URL
-
-type ApiMe = {
+export type CurrentUser = {
   id: string
-  email: string
+  email?: string
   username?: string
-  first_name?: string
-  last_name?: string
-  bio?: string | null
-  github_url?: string | null
-  created_at?: string
+  firstName?: string
+  lastName?: string
+  bio?: string
+  githubUrl?: string
+  createdAt?: string
+  source: "api" | "jwt"
 }
 
-/**
- * Compte connecté. Essaie GET {AUTH_API_URL}/me avec le token de session ; tant que la route
- * n'existe pas (ou si elle échoue), retombe sur le JWT, qui ne contient que l'id et l'email.
- * `source` dit d'où viennent les données, pour afficher une DevMark quand c'est le JWT.
- * cache() : un seul appel par rendu, même si la nav et la page le demandent toutes les deux.
- */
+export type AccountDisplay = {
+  title: string
+  handle?: string
+  complete: boolean
+}
+
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const account = await getSessionAccount()
   if (!account) return null
 
-  const token = (await cookies()).get(SESSION_COOKIE)?.value
-  try {
-    const res = await fetch(`${AUTH_API_URL}/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    })
-    if (res.ok) {
-      const { data } = (await res.json()) as { data: ApiMe }
-      return {
-        id: data.id,
-        email: data.email,
-        username: data.username || undefined,
-        firstName: data.first_name || undefined,
-        lastName: data.last_name || undefined,
-        bio: data.bio || undefined,
-        githubUrl: data.github_url || undefined,
-        createdAt: data.created_at,
-        source: "api",
-      }
-    }
-  } catch {}
+  const token = await getSessionToken()
+  const me = token ? await fetchMe(token) : null
+  if (!me)
+    return { id: account.id, email: account.email ?? undefined, source: "jwt" }
 
-  return { id: account.id, email: account.email ?? undefined, source: "jwt" }
+  return {
+    id: me.id,
+    email: me.email,
+    username: me.username || undefined,
+    firstName: me.first_name || undefined,
+    lastName: me.last_name || undefined,
+    bio: me.bio || undefined,
+    githubUrl: me.github_url || undefined,
+    createdAt: me.created_at,
+    source: "api",
+  }
 })
 
-/** Ce que la nav affiche du compte connecté, ou null sans session. */
+function accountDisplay(user: CurrentUser): AccountDisplay {
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ")
+  const handle = user.username ? `@${user.username}` : undefined
+  return {
+    title: fullName || handle || user.email || "My account",
+    handle: fullName ? handle : undefined,
+    complete: user.source === "api",
+  }
+}
+
 export async function getAccountDisplay(): Promise<AccountDisplay | null> {
   const user = await getCurrentUser()
   return user ? accountDisplay(user) : null

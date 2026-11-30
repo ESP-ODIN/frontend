@@ -1,3 +1,5 @@
+// Avatar généré d'un utilisateur.
+
 import { getAgentAvatar } from "@/lib/agents/avatar"
 import { cn } from "@/lib/utils"
 
@@ -9,7 +11,6 @@ function initials(label: string): string {
 }
 
 type UserAvatarProps = {
-  /** Sert à la couleur : toujours la même pour une même personne. */
   seed: string
   label: string
   size?: "sm" | "md" | "lg" | "xl"
@@ -23,7 +24,6 @@ const SIZES = {
   xl: "size-20 text-xl",
 }
 
-/** Pastille aux initiales, dégradé dérivé de l'id (pas de photo de profil dans l'API). */
 export function UserAvatar({
   seed,
   label,

@@ -1,11 +1,14 @@
+// Portfolio d'un créateur : ses agents, filtrables et triables.
+
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 
 import type { Agent, AgentType } from "@/lib/agents/types"
-import { getCategoryLabel, type CategoryId } from "@/lib/data/categories"
+import { getCategoryLabel, type CategoryId } from "@/lib/agents/categories"
 import { AGENT_TYPE_OPTIONS } from "@/lib/publish/constants"
 import { cn } from "@/lib/utils"
+
 import { AgentCard } from "@/components/agent/agent-card"
 
 type SortId = "installs" | "recent" | "name"
@@ -34,29 +37,23 @@ const chipClass = (active: boolean) =>
       : "border-muted/40 text-muted-foreground hover:border-muted/70 hover:text-foreground"
   )
 
-/** Portfolio d'un créateur : tous ses agents, filtrables par type et catégorie, et triables. */
 export function Portfolio({ agents }: PortfolioProps) {
   const [type, setType] = useState<AgentType | null>(null)
   const [category, setCategory] = useState<CategoryId | null>(null)
   const [sort, setSort] = useState<SortId>("installs")
 
-  // Seuls les types et catégories présents chez ce créateur sont proposés.
   const types = AGENT_TYPE_OPTIONS.filter((option) =>
     agents.some((agent) => agent.agent_type === option.id)
   )
   const categories = [...new Set(agents.map((agent) => agent.category))]
 
-  const visible = useMemo(
-    () =>
-      agents
-        .filter(
-          (agent) =>
-            (!type || agent.agent_type === type) &&
-            (!category || agent.category === category)
-        )
-        .sort(SORTERS[sort]),
-    [agents, type, category, sort]
-  )
+  const visible = agents
+    .filter(
+      (agent) =>
+        (!type || agent.agent_type === type) &&
+        (!category || agent.category === category)
+    )
+    .sort(SORTERS[sort])
 
   return (
     <div className="flex flex-col gap-5">

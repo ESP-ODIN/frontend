@@ -1,4 +1,15 @@
-import { Code2, Database, Headphones, FlaskConical, Megaphone, Palette, ShieldCheck, Zap } from "lucide-react"
+// Catégories d'agents et périodes de mise à jour.
+
+import {
+  Code2,
+  Database,
+  Headphones,
+  FlaskConical,
+  Megaphone,
+  Palette,
+  ShieldCheck,
+  Zap,
+} from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 export type CategoryId =
@@ -11,7 +22,7 @@ export type CategoryId =
   | "research"
   | "marketing"
 
-export type MarketplaceCategory = {
+type MarketplaceCategory = {
   slug: CategoryId
   label: string
   icon: LucideIcon
@@ -28,7 +39,10 @@ export const categories: MarketplaceCategory[] = [
   { slug: "marketing", label: "Marketing", icon: Megaphone },
 ]
 
-export const updates: { slug: "last-24h" | "last-week" | "last-month"; label: string }[] = [
+export const updates: {
+  slug: "last-24h" | "last-week" | "last-month"
+  label: string
+}[] = [
   { slug: "last-24h", label: "Last 24 hours" },
   { slug: "last-week", label: "Last week" },
   { slug: "last-month", label: "Last month" },

@@ -1,3 +1,5 @@
+// Pages et actions proposées dans la palette ⌘K.
+
 import {
   LayoutDashboard,
   PenLine,
@@ -10,23 +12,17 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
 
 export type CommandPage = {
   href: string
   label: string
   description: string
   icon: LucideIcon
-  /** Mots-clés en plus du libellé et de la description. */
   keywords?: string
-  /** Seulement pour un compte connecté. */
   auth?: boolean
 }
 
-/**
- * Destinations du ⌘K, choisies à la main : les pages utiles au quotidien, pas les écrans de
- * parcours (connexion, mot de passe oublié, réinitialisation…).
- */
 export const COMMAND_PAGES: CommandPage[] = [
   {
     href: "/marketplace",
@@ -75,7 +71,6 @@ export const COMMAND_PAGES: CommandPage[] = [
   },
 ]
 
-/** Actions rapides, en tête du ⌘K quand rien n'est tapé. */
 export const COMMAND_ACTIONS: CommandPage[] = [
   {
     href: "/publish",

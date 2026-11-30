@@ -1,13 +1,15 @@
+// En-tête d'un profil social : identité, compteurs, bio, badges.
+
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { Boxes, CalendarDays, ChevronRight } from "lucide-react"
 
-import { creatorHref } from "@/lib/agents/creator"
-import { CREATOR_FOLLOW_NOTE } from "@/lib/api/creator-follows"
-import { PROFILE_NOTES } from "@/lib/api/profile"
 import { formatCompactCount } from "@/lib/format/count"
 import { identityTitle, type ProfileIdentity } from "@/lib/profiles/identity"
-import type { UserProfileData } from "@/lib/profiles/load-user-profile"
+import type { UserProfileData } from "@/lib/profiles/user-profile"
+import { creatorHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { UserAvatar } from "@/components/community/user-avatar"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
@@ -23,7 +25,6 @@ const monthFormatter = new Intl.DateTimeFormat("en-US", {
 
 type ProfileHeaderProps = {
   profile: UserProfileData
-  /** Boutons à droite : Follow pour les autres, Edit profile pour soi. */
   actions?: ReactNode
 }
 
@@ -51,10 +52,6 @@ function followingValue(identity: ProfileIdentity): ReactNode {
   return identity.isMe ? <FollowingCount /> : "—"
 }
 
-/**
- * En-tête du profil utilisateur, façon réseau social : identité, compteurs (posts, followers,
- * suivis), badges et, s'il publie des agents, le lien vers sa page créateur.
- */
 export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
   const { identity, posts, badges, agentsCount, installs } = profile
   const title = identity.fullName ?? identityTitle(identity)
@@ -72,7 +69,7 @@ export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
               <h1 className="flex items-center justify-center gap-2 font-heading text-2xl font-bold text-foreground sm:justify-start sm:text-3xl">
                 <span className="truncate">{title}</span>
                 {!identity.known && (
-                  <DevMark kind="missing" note={PROFILE_NOTES.identity} />
+                  <DevMark kind="missing" note={API_GAPS.account.identity} />
                 )}
               </h1>
               {handle && (
@@ -102,14 +99,14 @@ export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
               label="Followers"
               note={
                 identity.followersCount === undefined
-                  ? CREATOR_FOLLOW_NOTE
+                  ? API_GAPS.catalog.follows
                   : undefined
               }
             />
             <Counter
               value={followingValue(identity)}
               label="Following"
-              note={identity.isMe ? undefined : CREATOR_FOLLOW_NOTE}
+              note={identity.isMe ? undefined : API_GAPS.catalog.follows}
             />
             <InlineProfileField
               field="githubUrl"

@@ -1,3 +1,5 @@
+// Squelette de chargement de la page créateur.
+
 import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Loading() {

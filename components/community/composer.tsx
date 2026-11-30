@@ -1,3 +1,5 @@
+// Éditeur de post du feed.
+
 "use client"
 
 import Link from "next/link"
@@ -22,6 +24,7 @@ import {
   toTag,
 } from "@/lib/social/content"
 import type { PostKind } from "@/lib/social/types"
+
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
 
@@ -90,7 +93,6 @@ function CharRing({ used, max }: { used: number; max: number }) {
   )
 }
 
-/** Rédaction d'un post. Titre, genre, tags et agents sont encodés dans `content` (lib/social/content). */
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(
   function Composer({ me, agents, suggestedTags, onSubmit }, ref) {
     const [open, setOpen] = useState(false)
@@ -116,7 +118,6 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
       },
     }))
 
-    // Le textarea grandit avec le texte.
     useEffect(() => {
       const node = bodyRef.current
       if (!node) return

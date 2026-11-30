@@ -1,12 +1,15 @@
+// Résultat de la publication.
+
 "use client"
 
 import Link from "next/link"
 import { AlertCircle, Loader2, ShieldCheck } from "lucide-react"
 
+import { SECURITY_REVIEW } from "@/lib/publish/constants"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+
 import { Button } from "@/components/ui/button"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { SECURITY_REVIEW } from "@/lib/publish/constants"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
 
 export function PublishResult() {
   const { submission, setSubmission } = usePublishWizard()
@@ -34,13 +37,24 @@ export function PublishResult() {
           as it&apos;s published, or if an issue is found.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button render={<Link href={ACCOUNT_ROUTES.dashboard} />} className="rounded-lg">
+          <Button
+            render={<Link href={ACCOUNT_ROUTES.dashboard} />}
+            className="rounded-lg"
+          >
             Track the review
           </Button>
-          <Button variant="outline" render={<Link href={`/agents/${submission.id}`} />} className="rounded-lg">
+          <Button
+            variant="outline"
+            render={<Link href={`/agents/${submission.id}`} />}
+            className="rounded-lg"
+          >
             View the agent page
           </Button>
-          <Button variant="outline" render={<Link href="/marketplace" />} className="rounded-lg">
+          <Button
+            variant="outline"
+            render={<Link href="/marketplace" />}
+            className="rounded-lg"
+          >
             Back to the marketplace
           </Button>
         </div>

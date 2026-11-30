@@ -1,5 +1,7 @@
+// Données du profil social d'une personne.
+
 import type { Agent } from "@/lib/agents/types"
-import { getMarketplaceAgents } from "@/lib/api/agents"
+import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { parsePost, toTag } from "@/lib/social/content"
 import { loadUserPosts, type UserPostsResult } from "@/lib/social/user-posts"
 import type { FeedAuthor } from "@/lib/social/types"
@@ -8,16 +10,14 @@ import {
   identityTitle,
   type ProfileIdentity,
 } from "@/lib/profiles/identity"
-import { earnedBadges, type CommunityBadge } from "@/lib/profiles/user"
+import { earnedBadges, type CommunityBadge } from "@/lib/profiles/badges"
 
 export type UserProfileData = {
   identity: ProfileIdentity
-  /** Agents publiés : le profil affiche un lien vers sa page créateur s'il y en a. */
   agentsCount: number
   installs: number
   posts: UserPostsResult
   badges: CommunityBadge[]
-  /** Agents du catalogue cités en hashtag dans ses posts (liens « re: agent » des cartes). */
   mentionedAgents: Agent[]
 }
 
@@ -40,7 +40,6 @@ async function findMentionedAgents(posts: UserPostsResult): Promise<Agent[]> {
   return catalog.filter((agent) => tags.has(toTag(agent.name)))
 }
 
-/** Tout ce qu'affiche le profil utilisateur (/profile pour soi, /users/[id] pour les autres). */
 export async function loadUserProfile(id: string): Promise<UserProfileData> {
   const { identity, agents } = await getProfileContext(id)
   const posts = await loadUserPosts(id, toAuthor(identity), identity.viewerId)

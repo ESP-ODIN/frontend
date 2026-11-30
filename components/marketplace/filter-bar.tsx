@@ -1,9 +1,16 @@
+// Filtres de la marketplace sur grand écran.
+
 import { Check } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
-import { updates } from "@/lib/data/categories"
+import { updates } from "@/lib/agents/categories"
 import { AGENT_TYPE_OPTIONS, getRuntimeLabel } from "@/lib/publish/constants"
-import { emptyFilters, getRecency, hasActiveFilters, type MarketplaceFilters } from "@/lib/agents/filters"
+import {
+  emptyFilters,
+  getRecency,
+  hasActiveFilters,
+  type MarketplaceFilters,
+} from "@/lib/agents/filters"
 import { cn } from "@/lib/utils"
 
 type FilterBarProps = {
@@ -76,7 +83,12 @@ function FilterSection({
   )
 }
 
-export function FilterBar({ agents, className, filters, onChange }: FilterBarProps) {
+export function FilterBar({
+  agents,
+  className,
+  filters,
+  onChange,
+}: FilterBarProps) {
   const agentTypeCounts = countBy(agents, (agent) => agent.agent_type)
   const runtimeCounts = countBy(agents, (agent) => agent.runtime)
   const runtimeOptions = [...runtimeCounts.keys()].sort().map((runtime) => ({
@@ -89,7 +101,9 @@ export function FilterBar({ agents, className, filters, onChange }: FilterBarPro
     const list = filters[key]
     onChange({
       ...filters,
-      [key]: list.includes(value) ? list.filter((item) => item !== value) : [...list, value],
+      [key]: list.includes(value)
+        ? list.filter((item) => item !== value)
+        : [...list, value],
     })
   }
 

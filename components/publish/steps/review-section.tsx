@@ -1,3 +1,5 @@
+// Bloc récapitulatif de l'étape de revue.
+
 import type { ReactNode } from "react"
 
 type ReviewRow = { label: string; value: ReactNode }

@@ -1,9 +1,13 @@
+// Chiffres clés de la landing.
+
 import type { LucideIcon } from "lucide-react"
 import { Boxes, Download, ShieldCheck, Users } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { countAuthors, secureRate, SECURE_MISSING_NOTE } from "@/lib/agents/stats"
+import { countAuthors, secureRate } from "@/lib/agents/stats"
 import type { Agent } from "@/lib/agents/types"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { StatCounter } from "@/components/motion/stat-counter"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
@@ -31,7 +35,7 @@ export function Stats({ agents }: StatsProps) {
       decimals: 1,
       suffix: "M",
       label: "INSTALLS / MONTH",
-      mock: "no monthly installs endpoint in the API",
+      mock: API_GAPS.catalog.monthlyInstalls,
     },
     { icon: Users, target: countAuthors(agents), label: "AUTHORS" },
     {
@@ -39,7 +43,7 @@ export function Stats({ agents }: StatsProps) {
       target: secureRate(agents),
       suffix: "%",
       label: "SECURITY VERIFIED",
-      missing: SECURE_MISSING_NOTE,
+      missing: API_GAPS.catalog.secure,
     },
   ]
 
@@ -58,8 +62,12 @@ export function Stats({ agents }: StatsProps) {
           )}
         >
           <stat.icon className="mb-1 size-5 text-primary opacity-70 transition-transform group-hover:scale-110" />
-          <p className="text-3xl font-bold tabular-nums text-foreground">
-            <StatCounter target={stat.target} decimals={stat.decimals} suffix={stat.suffix} />
+          <p className="text-3xl font-bold text-foreground tabular-nums">
+            <StatCounter
+              target={stat.target}
+              decimals={stat.decimals}
+              suffix={stat.suffix}
+            />
           </p>
           <p className="font-mono text-xs tracking-wider text-muted-foreground">
             {stat.label} {stat.mock && <DevMark kind="mock" note={stat.mock} />}

@@ -1,3 +1,5 @@
+// Effet magnétique qui attire un élément vers le curseur.
+
 "use client"
 
 import { useRef, type MouseEvent, type ReactNode } from "react"
@@ -10,7 +12,11 @@ type MagneticProps = {
   strength?: number
 }
 
-export function Magnetic({ children, className, strength = 12 }: MagneticProps) {
+export function Magnetic({
+  children,
+  className,
+  strength = 12,
+}: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
@@ -35,7 +41,10 @@ export function Magnetic({ children, className, strength = 12 }: MagneticProps) 
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={cn("inline-flex transition-transform duration-200 ease-out", className)}
+      className={cn(
+        "inline-flex transition-transform duration-200 ease-out",
+        className
+      )}
     >
       {children}
     </div>

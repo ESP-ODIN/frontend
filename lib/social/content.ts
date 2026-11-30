@@ -1,22 +1,15 @@
-import type { PostKind } from "@/lib/social/types"
+// Analyse du texte d'un post : titre, hashtags, liens, genre.
 
-/**
- * L'API social ne stocke qu'un `content` texte. Le front y encode le reste avec des conventions
- * lisibles telles quelles par un humain :
- * - 1re ligne seule suivie d'une ligne vide = titre ;
- * - hashtags (#rag, #ci…) = tags, dont #report / #tutorial / #question / #showcase = genre ;
- * - hashtag égal au nom d'un agent du catalogue = agent cité (« re: code-reviewer »).
- */
+import type { PostKind } from "@/lib/social/types"
 
 export const MAX_POST_LENGTH = 2000
 export const MAX_TITLE_LENGTH = 140
-export const MAX_MEDIA_URL_LENGTH = 255
+const MAX_MEDIA_URL_LENGTH = 255
 
 export const POST_KINDS: {
   id: PostKind
   label: string
   filterLabel: string
-  /** Hashtag qui encode le genre, null pour « General » (aucun hashtag). */
   tag: string | null
 }[] = [
   { id: "general", label: "General", filterLabel: "General", tag: null },
@@ -40,7 +33,6 @@ const KIND_BY_TAG: Record<string, PostKind> = {
   report: "rex",
 }
 
-/** Genre encodé par un hashtag (#faq, #question…), null si c'est un tag ordinaire. */
 export function kindFromTag(tag: string): PostKind | null {
   return KIND_BY_TAG[tag] ?? null
 }
@@ -48,7 +40,6 @@ export function kindFromTag(tag: string): PostKind | null {
 const HASHTAG_RE = /(^|[\s(])#([\p{L}\p{N}][\p{L}\p{N}_-]{0,39})/gu
 const TAGS_LINE_RE = /^(?:\s*#[\p{L}\p{N}][\p{L}\p{N}_-]{0,39})+\s*$/u
 
-/** "Mon Premier Agent" -> "mon-premier-agent" : forme d'un nom d'agent en hashtag. */
 export function toTag(value: string): string {
   return value
     .trim()
@@ -62,9 +53,7 @@ export function toTag(value: string): string {
 
 export type ParsedPost = {
   title: string | null
-  /** Texte sans le titre ni la ligne finale de hashtags. */
   body: string
-  /** Hashtags en minuscules, sans doublon, dans l'ordre d'apparition. */
   tags: string[]
   kind: PostKind
 }
@@ -77,14 +66,12 @@ export function parsePost(content: string): ParsedPost {
   const kind = tags.map((tag) => KIND_BY_TAG[tag]).find(Boolean) ?? "general"
 
   const paragraphs = text.split(/\n{2,}/)
-  // La ligne de hashtags ajoutée par le composer est affichée en chips, pas dans le texte.
   if (
     paragraphs.length > 1 &&
     TAGS_LINE_RE.test(paragraphs[paragraphs.length - 1])
   ) {
     paragraphs.pop()
   }
-  // Un titre n'a de sens qu'avec un texte en dessous : un post d'une ligne reste du texte.
   let title: string | null = null
   if (
     paragraphs.length > 1 &&
@@ -98,7 +85,7 @@ export function parsePost(content: string): ParsedPost {
   return { title, body: paragraphs.join("\n\n").trim(), tags, kind }
 }
 
-export type ComposeInput = {
+type ComposeInput = {
   title: string
   body: string
   kind: PostKind | null
@@ -106,7 +93,6 @@ export type ComposeInput = {
   agents: string[]
 }
 
-/** Inverse de parsePost : ce que le composer envoie dans `content`. */
 export function composePost({
   title,
   body,
@@ -120,7 +106,6 @@ export function composePost({
       [kindTag, ...agents.map(toTag), ...tags.map(toTag)].filter(Boolean)
     ),
   ]
-  // Pas de doublon avec les hashtags déjà écrits dans le texte.
   const inline = new Set(parsePost(body).tags)
   const trailing = allTags.filter((tag) => !inline.has(tag!))
 
@@ -129,8 +114,7 @@ export function composePost({
     .join("\n\n")
 }
 
-/** Découpe un texte en morceaux texte / hashtag / lien, pour le rendu. */
-export type ContentToken =
+type ContentToken =
   | { type: "text"; value: string }
   | { type: "tag"; value: string }
   | { type: "link"; value: string }

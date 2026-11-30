@@ -1,3 +1,5 @@
+// Rendu Markdown du README d'un agent.
+
 "use client"
 
 import {
@@ -13,7 +15,6 @@ import { BookOpen, Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-/** Texte brut d'un nœud React, pour les ancres des titres et le bouton copier. */
 function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node)
   if (Array.isArray(node)) return node.map(textOf).join("")
@@ -159,7 +160,6 @@ const components: Components = {
   ),
   hr: () => <hr className="my-8 border-border/60" />,
   pre: ({ children }) => {
-    // react-markdown met un <code class="language-xxx"> dans le <pre>.
     const child = Children.toArray(children)[0]
     if (isValidElement<{ className?: string; children?: ReactNode }>(child)) {
       const language = child.props.className?.match(/language-([\w-]+)/)?.[1]
@@ -169,7 +169,6 @@ const components: Components = {
     return <pre>{children}</pre>
   },
   code: ({ children, className }) => (
-    // Seul le code en ligne arrive ici : les blocs sont rendus par `pre`.
     <code
       className={cn(
         "rounded-md border border-border/60 bg-muted/15 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground",
@@ -211,17 +210,12 @@ const components: Components = {
         className="my-2 inline-block max-w-full rounded-lg align-middle"
       />
     ) : (
-      // Chemin relatif au repo : on n'a pas l'URL du repo pour le résoudre.
       <span className="text-sm text-muted-foreground italic">
         [{alt || "image"}]
       </span>
     ),
 }
 
-/**
- * README de l'agent (readme_markdown de l'API marketplace), en GitHub Flavored Markdown. Le HTML
- * brut n'est pas interprété (pas de rehype-raw) : il est affiché en texte, pas de risque d'injection.
- */
 export function AgentReadme({ markdown }: { markdown: string }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border/60">

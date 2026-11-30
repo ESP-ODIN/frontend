@@ -1,3 +1,5 @@
+// Cadre commun d'un champ : libellé, aide, erreur.
+
 import type { ReactNode } from "react"
 
 type FieldShellProps = {

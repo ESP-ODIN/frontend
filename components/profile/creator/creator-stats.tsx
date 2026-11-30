@@ -1,7 +1,9 @@
+// Statistiques globales d'un créateur.
+
 import { BadgeCheck, Boxes, Download, TrendingUp } from "lucide-react"
 
-import type { CreatorStats as Stats } from "@/lib/profiles/creator"
-import { getCategoryLabel } from "@/lib/data/categories"
+import type { CreatorStats as Stats } from "@/lib/profiles/creator-stats"
+import { getCategoryLabel } from "@/lib/agents/categories"
 import { AGENT_TYPE_OPTIONS } from "@/lib/publish/constants"
 import { formatCompactCount } from "@/lib/format/count"
 
@@ -9,7 +11,6 @@ type CreatorStatsProps = {
   stats: Stats
 }
 
-/** Statistiques globales d'un créateur : chiffres clés, puis répartition par type et catégorie. */
 export function CreatorStats({ stats }: CreatorStatsProps) {
   const tiles = [
     {

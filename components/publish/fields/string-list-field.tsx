@@ -1,9 +1,12 @@
+// Champ qui gère une liste de valeurs.
+
 "use client"
 
 import { useState, type ReactNode } from "react"
 import { Plus, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { FieldShell } from "@/components/publish/fields/field-shell"

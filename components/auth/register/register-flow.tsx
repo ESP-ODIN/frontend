@@ -1,9 +1,6 @@
-"use client"
+// Inscription en plusieurs étapes.
 
-/**
- * Inscription conversationnelle : une question à la fois, avec une carte de profil qui se remplit
- * en direct et permet de revenir corriger une réponse.
- */
+"use client"
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
@@ -22,13 +19,15 @@ import {
   X,
 } from "lucide-react"
 
+import { checkAvailabilityAction, registerAction } from "@/lib/auth/actions"
+import type { AvailabilityField } from "@/lib/api/auth/auth"
+import { cn } from "@/lib/utils"
+import { validateNewPassword } from "@/lib/auth/password"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { StepTransition } from "@/components/publish/step-transition"
-import { checkAvailabilityAction, registerAction } from "@/lib/auth/actions"
-import type { AvailabilityField } from "@/lib/api/auth"
-import { cn } from "@/lib/utils"
-import { validateNewPassword } from "@/lib/auth/password"
 import { PasswordStrength } from "@/components/auth/password-strength"
 import { DevMark } from "@/components/dev/dev-mark"
 
@@ -139,7 +138,6 @@ const STEPS: Step[] = [
   },
 ]
 
-/** "1990-03-14" -> "March 14, 1990", sans passer par UTC (sinon décalage d'un jour selon le fuseau). */
 function formatBirthDate(value: string) {
   const [y, m, d] = value.split("-").map(Number)
   if (!y || !m || !d) return ""
@@ -152,7 +150,6 @@ function formatBirthDate(value: string) {
 
 const stepIndex = (id: StepId) => STEPS.findIndex((s) => s.id === id)
 
-/** Étapes dont la valeur doit être libre côté API. */
 const AVAILABILITY_FIELDS: Partial<Record<StepId, AvailabilityField>> = {
   email: "email",
   username: "username",
@@ -168,11 +165,11 @@ type Availability = "idle" | "checking" | "available" | "taken" | "unknown"
 const availabilityKey = (field: AvailabilityField, value: string) =>
   `${field}:${value.trim().toLowerCase()}`
 
-/**
- * Vérifie en direct (avec un délai après la frappe) si l'email / le username est libre. Les réponses
- * sont gardées en cache : revenir sur une valeur déjà vérifiée ne relance pas d'appel.
- */
-function useAvailability(field: AvailabilityField | undefined, value: string, formatOk: boolean) {
+function useAvailability(
+  field: AvailabilityField | undefined,
+  value: string,
+  formatOk: boolean
+) {
   const [results, setResults] = useState<Record<string, boolean | null>>({})
   const key = field ? availabilityKey(field, value) : ""
   const shouldCheck = Boolean(field) && formatOk && !(key in results)
@@ -190,10 +187,15 @@ function useAvailability(field: AvailabilityField | undefined, value: string, fo
   if (field && formatOk) {
     const result = results[key]
     status =
-      result === undefined ? "checking" : result === null ? "unknown" : result ? "available" : "taken"
+      result === undefined
+        ? "checking"
+        : result === null
+          ? "unknown"
+          : result
+            ? "available"
+            : "taken"
   }
 
-  /** Vérification immédiate, pour la validation de l'étape. */
   async function checkNow(): Promise<boolean | null> {
     if (!field) return true
     if (key in results) return results[key]
@@ -205,14 +207,17 @@ function useAvailability(field: AvailabilityField | undefined, value: string, fo
   return { status, checkNow }
 }
 
-const AVAILABILITY_MISSING_NOTE =
-  "GET /auth/availability doesn't exist in the auth API (404): a taken email or username is only caught on submit (409)"
-
-function AvailabilityStatus({ status, field }: { status: Availability; field: AvailabilityField }) {
+function AvailabilityStatus({
+  status,
+  field,
+}: {
+  status: Availability
+  field: AvailabilityField
+}) {
   if (status === "unknown") {
     return (
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <DevMark kind="missing" note={AVAILABILITY_MISSING_NOTE} />
+        <DevMark kind="missing" note={API_GAPS.account.availability} />
         Availability will be checked when you create the account.
       </p>
     )
@@ -265,7 +270,6 @@ type FieldProps = Omit<ProfilePreviewProps, "values"> & {
   className?: string
 }
 
-/** Info du profil : cliquable seulement si son étape est déjà passée. */
 function Field({
   id,
   current,
@@ -293,7 +297,6 @@ function Field({
   )
 }
 
-/** Bloc gris à la place d'une info pas encore renseignée. */
 function Placeholder({ className }: { className: string }) {
   return (
     <span
@@ -305,7 +308,6 @@ function Placeholder({ className }: { className: string }) {
   )
 }
 
-/** Carte de profil qui se construit en direct pendant la saisie. */
 function ProfilePreview({ values, ...fieldProps }: ProfilePreviewProps) {
   const initials =
     `${values.firstName.trim().charAt(0)}${values.name.trim().charAt(0)}`.toUpperCase()
@@ -425,7 +427,6 @@ export function RegisterFlow() {
       return
     }
     if (availabilityField) {
-      // Si l'API ne répond pas (null), on laisse passer : le register tranchera.
       setIsSubmitting(true)
       const available = await availability.checkNow()
       setIsSubmitting(false)
@@ -451,8 +452,9 @@ export function RegisterFlow() {
     setIsSubmitting(false)
 
     if (!result.ok) {
-      // On retourne sur le champ en cause : username si l'API le dit (409), sinon l'email.
-      const errorStep = STEPS.findIndex((s) => s.id === (result.field ?? "email"))
+      const errorStep = STEPS.findIndex(
+        (s) => s.id === (result.field ?? "email")
+      )
       setIndex(errorStep)
       setShowPassword(false)
       setError(result.error)
@@ -483,7 +485,6 @@ export function RegisterFlow() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Progression : chaque segment déjà franchi est cliquable pour revenir en arrière. */}
       <div className="flex flex-col gap-2">
         <div className="flex gap-1.5">
           {STEPS.map((s, i) => (
@@ -574,7 +575,10 @@ export function RegisterFlow() {
           {step.id === "password" && <PasswordStrength value={value} />}
 
           {availabilityField && !error && (
-            <AvailabilityStatus status={availability.status} field={availabilityField} />
+            <AvailabilityStatus
+              status={availability.status}
+              field={availabilityField}
+            />
           )}
 
           {suggestion && value !== suggestion && (

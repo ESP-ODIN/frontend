@@ -1,12 +1,15 @@
+// Mon dashboard créateur : soumissions et statistiques de mes agents.
+
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Plus, Rocket } from "lucide-react"
 
-import { getCreatorAgents } from "@/lib/api/agents"
+import { getCreatorAgents } from "@/lib/api/catalog/agents"
 import { getSessionAccount } from "@/lib/auth/session"
-import { buildMockDashboard } from "@/lib/dashboard/mock"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { getCreatorDashboard } from "@/lib/api/catalog/analytics"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+
 import { Button } from "@/components/ui/button"
 import { IconTile } from "@/components/shared/icon-tile"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
@@ -20,13 +23,8 @@ export const metadata: Metadata = {
     "Submissions, installs, likes and errors of the agents you published.",
 }
 
-/**
- * Dashboard créateur, l'autre face de mon profil : mes soumissions en cours et les analytics de mes
- * agents publiés.
- */
 export default async function Page() {
   const account = await getSessionAccount()
-  // Le proxy redirige déjà sans cookie ; ici on couvre un cookie présent mais illisible.
   if (!account) redirect(`/login?next=${ACCOUNT_ROUTES.dashboard}`)
 
   const published = await getCreatorAgents(account.id)
@@ -73,8 +71,7 @@ export default async function Page() {
           </Button>
         </div>
       ) : (
-        // Pas de ScrollReveal ici : sur mobile, un bloc aussi haut n'atteint jamais son seuil de visibilité.
-        <DashboardView data={buildMockDashboard(published)} />
+        <DashboardView data={getCreatorDashboard(published)} />
       )}
     </div>
   )

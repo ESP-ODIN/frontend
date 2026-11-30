@@ -1,8 +1,11 @@
+// Bouton pour afficher ou masquer les DevMarks.
+
 "use client"
 
 import { useEffect, useState } from "react"
 
 import { cn } from "@/lib/utils"
+
 import {
   DEV_MARK_KINDS,
   DEV_MARKS_HIDDEN_CLASS,
@@ -10,12 +13,13 @@ import {
   devMarksEnabled,
 } from "@/components/dev/dev-mark"
 
-/** Bouton du Cmd+K qui affiche ou masque les pastilles de dev, et retient le choix. */
 export function DevMarksToggle() {
   const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
-    setHidden(document.documentElement.classList.contains(DEV_MARKS_HIDDEN_CLASS))
+    setHidden(
+      document.documentElement.classList.contains(DEV_MARKS_HIDDEN_CLASS)
+    )
   }, [])
 
   if (!devMarksEnabled) return null

@@ -1,3 +1,5 @@
+// Zone de texte commune aux champs.
+
 import type { ComponentProps } from "react"
 
 import { cn } from "@/lib/utils"

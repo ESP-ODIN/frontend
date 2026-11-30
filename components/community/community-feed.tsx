@@ -1,3 +1,5 @@
+// Feed Community : posts, filtres, rédaction et barre latérale.
+
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -7,9 +9,8 @@ import { Inbox, PenLine, Search, X } from "lucide-react"
 import type { Agent } from "@/lib/agents/types"
 import type { Creator } from "@/lib/agents/creator"
 import { cn } from "@/lib/utils"
-import { getFollowedCreators } from "@/lib/api/creator-follows"
+import { getFollowedCreatorIds } from "@/lib/api/catalog/follows"
 import { kindFromTag, POST_KINDS, toTag } from "@/lib/social/content"
-import { DEMO_NOTE } from "@/lib/social/demo"
 import {
   FEED_TABS,
   filterFeed,
@@ -19,7 +20,7 @@ import {
   type FeedTab,
   type ParsedFeedPost,
 } from "@/lib/social/feed"
-import { readSavedPosts, writeSavedPosts } from "@/lib/social/saved"
+import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
 import {
   createPostAction,
   deletePostAction,
@@ -27,6 +28,8 @@ import {
   setPostLikeAction,
 } from "@/lib/social/actions"
 import type { FeedPost, FeedResult, PostKind } from "@/lib/social/types"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Composer, type ComposerHandle } from "@/components/community/composer"
 import { FeedNav } from "@/components/community/feed-nav"
 import { FeedSidebar } from "@/components/community/feed-sidebar"
@@ -55,7 +58,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const [tag, setTag] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [error, setError] = useState<string | null>(null)
-  /** Posts publiés depuis cette page : épinglés en tête pour voir tout de suite le sien. */
   const [pinnedIds, setPinnedIds] = useState<string[]>([])
   const composerRef = useRef<ComposerHandle>(null)
   const toolbarSentinel = useRef<HTMLDivElement>(null)
@@ -67,7 +69,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
 
   const load = useCallback(async () => {
     const id = ++loadId.current
-    const followed = Object.keys(await getFollowedCreators())
+    const followed = await getFollowedCreatorIds()
     const next = await loadFeedAction(followed).catch((): FeedResult => ({
       source: "api",
       posts: [],
@@ -80,7 +82,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     setPosts(next.posts)
   }, [me?.id])
 
-  // La barre de recherche se détache (ombre, flou) quand elle colle en haut de l'écran.
   useEffect(() => {
     const node = toolbarSentinel.current
     if (!node) return
@@ -97,13 +98,11 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     void load()
   }, [load])
 
-  // ?compose=1 (depuis le ⌘K « Write a post ») : ouvre directement l'éditeur.
   const compose = searchParams.get("compose") === "1"
   useEffect(() => {
     if (compose) composerRef.current?.focus()
   }, [compose])
 
-  // Raccourcis : "n" écrit un post, "/" cherche, Échap vide les filtres.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement
@@ -141,7 +140,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     () => new Map(agents.map((agent) => [toTag(agent.name), agent])),
     [agents]
   )
-  // Classements de la sidebar : les hashtags d'agents ont leur propre section, les genres (#faq…) aucune.
   const trendingTags = useMemo(
     () =>
       tagStats(parsed, {
@@ -291,7 +289,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const activeFilters = Boolean(kind || tag || query)
   const tabInfo = FEED_TABS.find((item) => item.id === tab)!
 
-  // Colonnes latérales de même largeur (1fr) : le feed reste dans l'axe de la navbar.
   return (
     <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] lg:gap-8">
       <div className="lg:sticky lg:top-28 lg:w-full lg:max-w-52 lg:self-start lg:justify-self-end">
@@ -407,7 +404,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
                 : "bg-amber-400/10 text-amber-800 dark:text-amber-300"
             )}
           >
-            {isDemo && <DevMark kind="mock" note={DEMO_NOTE} />}
+            {isDemo && <DevMark kind="mock" note={API_GAPS.social.demoPosts} />}
             <span className="flex-1">{error ?? result?.notice}</span>
             {error && (
               <button

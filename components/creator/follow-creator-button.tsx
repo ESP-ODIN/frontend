@@ -1,18 +1,20 @@
+// Bouton pour suivre un créateur.
+
 "use client"
 
 import { useRef } from "react"
 import { Check, UserPlus } from "lucide-react"
 
-import { CREATOR_FOLLOW_NOTE } from "@/lib/api/creator-follows"
 import { cn } from "@/lib/utils"
 import { useCreatorFollow } from "@/hooks/use-creator-follow"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type FollowCreatorButtonProps = {
   creatorId: string
   isLoggedIn: boolean
-  /** "compact" : à côté d'un nom de créateur (en-tête d'une fiche agent). */
   size?: "default" | "compact"
   className?: string
 }
@@ -25,7 +27,6 @@ const SIZES = {
   default: "h-8 gap-1.5 px-3 text-sm [&_svg]:size-3.5",
 }
 
-/** Suivre un créateur : ses nouveaux agents et versions arrivent dans le profil de l'utilisateur. */
 export function FollowCreatorButton({
   creatorId,
   isLoggedIn,
@@ -38,7 +39,6 @@ export function FollowCreatorButton({
   const iconRef = useRef<HTMLSpanElement>(null)
 
   function handleClick() {
-    // Relance l'animation de l'icône même si la classe est déjà là.
     const icon = iconRef.current
     if (icon) {
       icon.classList.remove(ICON_ANIMATION)
@@ -70,7 +70,7 @@ export function FollowCreatorButton({
           {following ? "Following" : "Follow"}
         </button>
       </span>
-      <DevMark kind="mock" note={CREATOR_FOLLOW_NOTE} />
+      <DevMark kind="mock" note={API_GAPS.catalog.follows} />
     </span>
   )
 }

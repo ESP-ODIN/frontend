@@ -1,3 +1,5 @@
+// Liste des posts d'un profil.
+
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
@@ -8,21 +10,19 @@ import { LogIn, MessageSquare, PenLine, TriangleAlert } from "lucide-react"
 import type { Agent } from "@/lib/agents/types"
 import { toTag } from "@/lib/social/content"
 import { withParsed, type ParsedFeedPost } from "@/lib/social/feed"
-import { readSavedPosts, writeSavedPosts } from "@/lib/social/saved"
+import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
 import { deletePostAction, setPostLikeAction } from "@/lib/social/actions"
 import type { FeedPost } from "@/lib/social/types"
 import type { UserPostsResult } from "@/lib/social/user-posts"
+
 import { Button } from "@/components/ui/button"
 import { PostCard } from "@/components/community/post-card"
 
 type UserPostsProps = {
   result: UserPostsResult
   isMe: boolean
-  /** Agents cités en hashtag dans ces posts. */
   mentionedAgents: Agent[]
-  /** Page courante, pour revenir après connexion. */
   loginNext: string
-  /** Remplace l'état vide par défaut (« No post yet. »), pour les posts likés ou enregistrés. */
   empty?: { icon: typeof MessageSquare; message: string }
 }
 
@@ -41,7 +41,6 @@ function EmptyState({
   )
 }
 
-/** Historique des posts d'un profil, avec les mêmes cartes (likes, save, suppression) que le feed. */
 export function UserPosts({
   result,
   isMe,

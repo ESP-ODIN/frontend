@@ -1,24 +1,40 @@
+// Palette de recherche ⌘K.
+
 "use client"
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { ArrowRight, Clock, CornerDownLeft, Download, Hash, Search, User, X } from "lucide-react"
+import {
+  ArrowRight,
+  Clock,
+  CornerDownLeft,
+  Download,
+  Hash,
+  Search,
+  User,
+  X,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
   collectCreators,
-  CREATOR_NAME_NOTE,
   creatorDisplayName,
-  creatorHref,
   creatorLabel,
   searchCreators,
   type Creator,
 } from "@/lib/agents/creator"
 import { searchAgents } from "@/lib/agents/search"
 import { formatCompactCount } from "@/lib/format/count"
-import { COMMAND_ACTIONS, COMMAND_PAGES, type CommandPage } from "@/lib/navigation/command-pages"
+import {
+  COMMAND_ACTIONS,
+  COMMAND_PAGES,
+  type CommandPage,
+} from "@/lib/navigation/command-pages"
 import type { Agent } from "@/lib/agents/types"
+import { creatorHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { DevMark } from "@/components/dev/dev-mark"
@@ -26,18 +42,30 @@ import { DevMarksToggle } from "@/components/dev/dev-marks-toggle"
 
 export const commandMenuHandle = DialogPrimitive.createHandle()
 
-type Group = "Recent" | "Quick actions" | "Popular agents" | "Agents" | "Creators" | "Go to" | "Marketplace"
+type Group =
+  | "Recent"
+  | "Quick actions"
+  | "Popular agents"
+  | "Agents"
+  | "Creators"
+  | "Go to"
+  | "Marketplace"
 
 type ResultItem = {
   id: string
   href: string
   group: Group
-  /** Ce qu'on garde dans les recherches récentes. */
   recent?: RecentEntry
   render: () => React.ReactNode
 }
 
-type RecentEntry = { id: string; href: string; kind: "agent" | "creator"; label: string; hint: string }
+type RecentEntry = {
+  id: string
+  href: string
+  kind: "agent" | "creator"
+  label: string
+  hint: string
+}
 
 const RECENT_KEY = "odin:cmdk-recent:v1"
 const MAX_RECENT = 4
@@ -46,7 +74,9 @@ const MAX_CREATORS = 4
 
 function readRecent(): RecentEntry[] {
   try {
-    return JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]") as RecentEntry[]
+    return JSON.parse(
+      window.localStorage.getItem(RECENT_KEY) ?? "[]"
+    ) as RecentEntry[]
   } catch {
     return []
   }
@@ -54,20 +84,42 @@ function readRecent(): RecentEntry[] {
 
 function writeRecent(entries: RecentEntry[]) {
   try {
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(entries.slice(0, MAX_RECENT)))
+    window.localStorage.setItem(
+      RECENT_KEY,
+      JSON.stringify(entries.slice(0, MAX_RECENT))
+    )
   } catch {}
 }
 
-function Row({ icon, title, subtitle, aside }: { icon: React.ReactNode; title: React.ReactNode; subtitle?: React.ReactNode; aside?: React.ReactNode }) {
+function Row({
+  icon,
+  title,
+  subtitle,
+  aside,
+}: {
+  icon: React.ReactNode
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  aside?: React.ReactNode
+}) {
   return (
     <>
       {icon}
       <div className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">{title}</span>
-        {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
+        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
+          {title}
+        </span>
+        {subtitle && (
+          <span className="truncate text-xs text-muted-foreground">
+            {subtitle}
+          </span>
+        )}
       </div>
       {aside}
-      <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-muted-foreground opacity-0 group-data-active/item:opacity-100" />
+      <CornerDownLeft
+        aria-hidden
+        className="size-3.5 shrink-0 text-muted-foreground opacity-0 group-data-active/item:opacity-100"
+      />
     </>
   )
 }
@@ -93,10 +145,18 @@ function toAgentItem(agent: Agent, group: Group): ResultItem {
     id: `${group}-agent-${agent.id}`,
     href: `/agents/${agent.id}`,
     group,
-    recent: { id: `agent-${agent.id}`, href: `/agents/${agent.id}`, kind: "agent", label: agent.name, hint: `by ${creatorLabel(agent)}` },
+    recent: {
+      id: `agent-${agent.id}`,
+      href: `/agents/${agent.id}`,
+      kind: "agent",
+      label: agent.name,
+      hint: `by ${creatorLabel(agent)}`,
+    },
     render: () => (
       <Row
-        icon={<AgentIcon icon={agent.icon} name={agent.name} className="size-8 rounded-lg text-xs" />}
+        icon={
+          <AgentIcon name={agent.name} className="size-8 rounded-lg text-xs" />
+        }
         title={
           <>
             <span className="truncate font-mono font-bold">{agent.name}</span>
@@ -105,7 +165,10 @@ function toAgentItem(agent: Agent, group: Group): ResultItem {
         }
         subtitle={
           <>
-            by {creatorLabel(agent)} {!agent.creator_username && <DevMark kind="missing" note={CREATOR_NAME_NOTE} />}
+            by {creatorLabel(agent)}{" "}
+            {!agent.creator_username && (
+              <DevMark kind="missing" note={API_GAPS.catalog.creatorUsername} />
+            )}
             {agent.description && <> · {agent.description}</>}
           </>
         }
@@ -127,14 +190,22 @@ function toCreatorItem(creator: Creator): ResultItem {
     id: `creator-${creator.id}`,
     href: creatorHref(creator.id),
     group: "Creators",
-    recent: { id: `creator-${creator.id}`, href: creatorHref(creator.id), kind: "creator", label, hint },
+    recent: {
+      id: `creator-${creator.id}`,
+      href: creatorHref(creator.id),
+      kind: "creator",
+      label,
+      hint,
+    },
     render: () => (
       <Row
         icon={<CreatorAvatar />}
         title={
           <span className="flex items-center gap-1.5 truncate font-mono font-bold">
             {label}
-            {!creator.username && <DevMark kind="missing" note={CREATOR_NAME_NOTE} />}
+            {!creator.username && (
+              <DevMark kind="missing" note={API_GAPS.catalog.creatorUsername} />
+            )}
           </span>
         }
         subtitle={creator.name ? `${creator.name} · ${hint}` : hint}
@@ -172,22 +243,33 @@ function toRecentItem(entry: RecentEntry): ResultItem {
       <Row
         icon={
           entry.kind === "agent" ? (
-            <AgentIcon name={entry.label} className="size-8 rounded-lg text-xs" />
+            <AgentIcon
+              name={entry.label}
+              className="size-8 rounded-lg text-xs"
+            />
           ) : (
             <CreatorAvatar />
           )
         }
-        title={<span className="truncate font-mono font-bold">{entry.label}</span>}
+        title={
+          <span className="truncate font-mono font-bold">{entry.label}</span>
+        }
         subtitle={entry.hint}
-        aside={<Clock aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />}
+        aside={
+          <Clock
+            aria-hidden
+            className="size-3.5 shrink-0 text-muted-foreground"
+          />
+        }
       />
     ),
   }
 }
 
-/** Lien « tout voir dans la Marketplace » en bas des résultats. */
 function toMarketplaceItem(query: string, tag: string | null): ResultItem {
-  const href = tag ? `/marketplace?tag=${encodeURIComponent(tag)}` : `/marketplace?q=${encodeURIComponent(query)}`
+  const href = tag
+    ? `/marketplace?tag=${encodeURIComponent(tag)}`
+    : `/marketplace?q=${encodeURIComponent(query)}`
   return {
     id: `marketplace-${href}`,
     href,
@@ -195,15 +277,24 @@ function toMarketplaceItem(query: string, tag: string | null): ResultItem {
     render: () => (
       <Row
         icon={<IconBox>{tag ? <Hash /> : <Search />}</IconBox>}
-        title={tag ? `Browse #${tag} agents` : `Search “${query}” in the marketplace`}
-        aside={<ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+        title={
+          tag ? `Browse #${tag} agents` : `Search “${query}” in the marketplace`
+        }
+        aside={
+          <ArrowRight
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+        }
       />
     ),
   }
 }
 
 function matchesPage(page: CommandPage, query: string) {
-  return `${page.label} ${page.description} ${page.keywords ?? ""} ${page.href}`.toLowerCase().includes(query)
+  return `${page.label} ${page.description} ${page.keywords ?? ""} ${page.href}`
+    .toLowerCase()
+    .includes(query)
 }
 
 async function fetchAgents(): Promise<Agent[]> {
@@ -217,14 +308,9 @@ async function fetchAgents(): Promise<Agent[]> {
 }
 
 type CommandMenuProps = {
-  /** Les pages du compte (profil, dashboard, réglages) ne sont proposées qu'une fois connecté. */
   isLoggedIn: boolean
 }
 
-/**
- * Palette ⌘K : agents, créateurs et pages utiles. Sans recherche : récents, actions rapides,
- * pages et agents populaires. Préfixes : « @ » créateurs, « # » tags, « / » pages.
- */
 export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
   const router = useRouter()
   const [query, setQuery] = React.useState("")
@@ -246,15 +332,23 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
-  const pages = React.useMemo(() => COMMAND_PAGES.filter((page) => isLoggedIn || !page.auth), [isLoggedIn])
-  const actions = React.useMemo(() => COMMAND_ACTIONS.filter((action) => isLoggedIn || !action.auth), [isLoggedIn])
+  const pages = React.useMemo(
+    () => COMMAND_PAGES.filter((page) => isLoggedIn || !page.auth),
+    [isLoggedIn]
+  )
+  const actions = React.useMemo(
+    () => COMMAND_ACTIONS.filter((action) => isLoggedIn || !action.auth),
+    [isLoggedIn]
+  )
   const creators = React.useMemo(() => collectCreators(agents), [agents])
 
   const results = React.useMemo((): ResultItem[] => {
     const q = query.trim().toLowerCase()
 
     if (!q) {
-      const popular = [...agents].sort((a, b) => b.downloads_count - a.downloads_count).slice(0, 3)
+      const popular = [...agents]
+        .sort((a, b) => b.downloads_count - a.downloads_count)
+        .slice(0, 3)
       return [
         ...recent.map(toRecentItem),
         ...actions.map((action) => toPageItem(action, "Quick actions")),
@@ -265,7 +359,9 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
 
     if (q.startsWith("/")) {
       const pageQuery = q.slice(1)
-      return [...actions, ...pages].filter((page) => matchesPage(page, pageQuery)).map((page) => toPageItem(page, "Go to"))
+      return [...actions, ...pages]
+        .filter((page) => matchesPage(page, pageQuery))
+        .map((page) => toPageItem(page, "Go to"))
     }
 
     if (q.startsWith("@")) {
@@ -278,9 +374,13 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
 
     if (q.startsWith("#")) {
       const tag = q.slice(1)
-      const tagged = agents.filter((agent) => agent.tags?.some((t) => t.toLowerCase().startsWith(tag)))
+      const tagged = agents.filter((agent) =>
+        agent.tags?.some((t) => t.toLowerCase().startsWith(tag))
+      )
       return [
-        ...tagged.slice(0, MAX_AGENTS).map((agent) => toAgentItem(agent, "Agents")),
+        ...tagged
+          .slice(0, MAX_AGENTS)
+          .map((agent) => toAgentItem(agent, "Agents")),
         ...(tag ? [toMarketplaceItem(q, tag)] : []),
       ]
     }
@@ -289,26 +389,35 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
     return [
       ...foundAgents.map((agent) => toAgentItem(agent, "Agents")),
       ...searchCreators(creators, q, MAX_CREATORS).map(toCreatorItem),
-      ...[...actions, ...pages].filter((page) => matchesPage(page, q)).map((page) => toPageItem(page, "Go to")),
-      ...(foundAgents.length > 0 ? [toMarketplaceItem(query.trim(), null)] : []),
+      ...[...actions, ...pages]
+        .filter((page) => matchesPage(page, q))
+        .map((page) => toPageItem(page, "Go to")),
+      ...(foundAgents.length > 0
+        ? [toMarketplaceItem(query.trim(), null)]
+        : []),
     ]
   }, [agents, creators, pages, actions, recent, query])
 
   const groups = React.useMemo(() => {
     const map = new Map<Group, ResultItem[]>()
-    for (const item of results) map.set(item.group, [...(map.get(item.group) ?? []), item])
+    for (const item of results)
+      map.set(item.group, [...(map.get(item.group) ?? []), item])
     return Array.from(map.entries())
   }, [results])
 
-  // Garde l'élément actif visible quand on navigue au clavier.
   React.useEffect(() => {
-    listRef.current?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" })
+    listRef.current
+      ?.querySelector("[data-active]")
+      ?.scrollIntoView({ block: "nearest" })
   }, [activeIndex])
 
   function navigate(item: ResultItem) {
     if (item.recent) {
       const entry = item.recent
-      const next = [entry, ...readRecent().filter((other) => other.id !== entry.id)]
+      const next = [
+        entry,
+        ...readRecent().filter((other) => other.id !== entry.id),
+      ]
       writeRecent(next)
       setRecent(next.slice(0, MAX_RECENT))
     }
@@ -326,10 +435,14 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
   function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault()
-      setActiveIndex((index) => (results.length ? (index + 1) % results.length : 0))
+      setActiveIndex((index) =>
+        results.length ? (index + 1) % results.length : 0
+      )
     } else if (event.key === "ArrowUp") {
       event.preventDefault()
-      setActiveIndex((index) => (results.length ? (index - 1 + results.length) % results.length : 0))
+      setActiveIndex((index) =>
+        results.length ? (index - 1 + results.length) % results.length : 0
+      )
     } else if (event.key === "Enter") {
       event.preventDefault()
       const item = results[activeIndex]
@@ -356,8 +469,12 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
           initialFocus={inputRef}
           className="fixed top-[15%] left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-muted/40 bg-popover text-popover-foreground shadow-2xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
         >
-          <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
-          <DialogPrimitive.Description className="sr-only">Search agents, creators and pages</DialogPrimitive.Description>
+          <DialogPrimitive.Title className="sr-only">
+            Search
+          </DialogPrimitive.Title>
+          <DialogPrimitive.Description className="sr-only">
+            Search agents, creators and pages
+          </DialogPrimitive.Description>
 
           <div className="flex items-center gap-3 border-b border-muted/40 px-4">
             <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -393,19 +510,27 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
             )}
           </div>
 
-          <div ref={listRef} className="max-h-[min(26rem,60vh)] overflow-y-auto p-2">
+          <div
+            ref={listRef}
+            className="max-h-[min(26rem,60vh)] overflow-y-auto p-2"
+          >
             {groups.length === 0 && (
               <div className="flex flex-col items-center gap-1 p-8 text-center">
-                <p className="text-sm text-foreground">No results for “{query.trim()}”</p>
+                <p className="text-sm text-foreground">
+                  No results for “{query.trim()}”
+                </p>
                 <p className="text-xs text-muted-foreground">
-                  Try <span className="font-mono">@</span> for creators or <span className="font-mono">#</span> for tags.
+                  Try <span className="font-mono">@</span> for creators or{" "}
+                  <span className="font-mono">#</span> for tags.
                 </p>
               </div>
             )}
             {groups.map(([group, groupItems]) => (
               <div key={group} className="mb-2 last:mb-0">
                 <div className="flex items-center justify-between px-2 py-1.5">
-                  <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{group}</p>
+                  <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                    {group}
+                  </p>
                   {group === "Recent" && (
                     <button
                       type="button"
@@ -422,7 +547,9 @@ export function CommandMenu({ isLoggedIn }: CommandMenuProps) {
                     <button
                       key={item.id}
                       type="button"
-                      onMouseMove={() => index !== activeIndex && setActiveIndex(index)}
+                      onMouseMove={() =>
+                        index !== activeIndex && setActiveIndex(index)
+                      }
                       onClick={() => navigate(item)}
                       data-active={index === activeIndex || undefined}
                       className={cn(

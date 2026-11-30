@@ -1,9 +1,12 @@
+// Page Community : le feed social.
+
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { getMarketplaceAgents } from "@/lib/api/agents"
+import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { collectCreators } from "@/lib/agents/creator"
 import { getCurrentUser } from "@/lib/auth/current-user"
+
 import { CommunityHero } from "@/components/community/community-hero"
 import { CommunityFeed } from "@/components/community/community-feed"
 import { FeedSkeleton } from "@/components/community/feed-skeleton"
@@ -34,8 +37,6 @@ export default async function Page() {
   return (
     <div className="flex w-full flex-col gap-8 pb-16">
       <CommunityHero />
-      {/* Le layout racine plafonne à max-w-7xl : le feed en sort pour que ses trois colonnes tiennent,
-          centré sur l'écran comme la navbar. */}
       <div className="relative left-1/2 w-[min(calc(100vw-2rem),1400px)] -translate-x-1/2 sm:w-[min(calc(100vw-3rem),1400px)]">
         <Suspense fallback={<FeedSkeleton />}>
           <CommunityFeed me={me} agents={agents} creators={creators} />

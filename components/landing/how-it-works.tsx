@@ -1,4 +1,14 @@
-import { Code, GitBranch, Package, Shield, Users, Zap, type LucideIcon } from "lucide-react"
+// Section « comment ça marche » de la landing.
+
+import {
+  Code,
+  GitBranch,
+  Package,
+  Shield,
+  Users,
+  Zap,
+  type LucideIcon,
+} from "lucide-react"
 
 import { IconTile } from "@/components/shared/icon-tile"
 import { SectionHeader } from "@/components/landing/section-header"
@@ -52,7 +62,10 @@ const features: FeatureItem[] = [
 
 export function HowItWorks() {
   return (
-    <div id="how-it-works" className="flex scroll-mt-28 flex-col items-center gap-10">
+    <div
+      id="how-it-works"
+      className="flex scroll-mt-28 flex-col items-center gap-10"
+    >
       <SectionHeader
         eyebrow="HOW IT WORKS"
         title="Think of agents as packages."
@@ -64,13 +77,18 @@ export function HowItWorks() {
           <ScrollReveal key={title} delay={index * 80}>
             <SpotlightPanel className="group flex h-full flex-col gap-5 rounded-2xl border border-muted/40 bg-background-100 p-6 transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 sm:p-8">
               <div className="flex items-center gap-3">
-                <IconTile icon={Icon} className="transition-transform group-hover:scale-105" />
+                <IconTile
+                  icon={Icon}
+                  className="transition-transform group-hover:scale-105"
+                />
                 <span className="font-mono text-xs text-muted-foreground/60">
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
               <div className="flex flex-col gap-2">
-                <h3 className="text-xl font-bold text-foreground sm:text-2xl">{title}</h3>
+                <h3 className="text-xl font-bold text-foreground sm:text-2xl">
+                  {title}
+                </h3>
                 <p className="text-muted-foreground">{description}</p>
               </div>
             </SpotlightPanel>

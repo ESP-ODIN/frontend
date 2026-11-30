@@ -1,6 +1,7 @@
-import type { CategoryId } from "@/lib/data/categories"
+// Construction du manifest et export en TOML.
 
-import type { Manifest, PublishFormData, RuntimeId } from "./types"
+import type { CategoryId } from "@/lib/agents/categories"
+import type { Manifest, PublishFormData, RuntimeId } from "@/lib/publish/types"
 
 export function buildManifest(data: PublishFormData): Manifest {
   const { package: pkg, run, permissions, source } = data

@@ -1,3 +1,5 @@
+// Page publique d'un créateur : ses agents et ses statistiques.
+
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
@@ -9,12 +11,12 @@ import {
   UserRound,
 } from "lucide-react"
 
-import { CREATOR_PROFILE_NOTE } from "@/lib/api/creators"
 import { UUID_RE } from "@/lib/agents/creator"
 import { getProfileContext, identityTitle } from "@/lib/profiles/identity"
-import { getCreatorStats } from "@/lib/profiles/creator"
-import { userHref } from "@/lib/profiles/user"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { getCreatorStats } from "@/lib/profiles/creator-stats"
+import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Button } from "@/components/ui/button"
 import { AgentCard } from "@/components/agent/agent-card"
 import { UserAvatar } from "@/components/community/user-avatar"
@@ -63,10 +65,6 @@ function SectionTitle({
   )
 }
 
-/**
- * Profil créateur, tourné vers ses agents : identité et GitHub, statistiques globales, agent phare
- * et portfolio. Le côté social (posts, badges) est sur /users/[id].
- */
 export default async function Page({ params }: PageProps) {
   const { id } = await params
   if (!UUID_RE.test(id)) notFound()
@@ -116,7 +114,10 @@ export default async function Page({ params }: PageProps) {
               <h1 className="flex items-center gap-2 font-heading text-2xl font-bold text-foreground sm:text-3xl">
                 <span className="truncate font-mono">{title}</span>
                 {!identity.known && (
-                  <DevMark kind="missing" note={CREATOR_PROFILE_NOTE} />
+                  <DevMark
+                    kind="missing"
+                    note={API_GAPS.catalog.creatorProfile}
+                  />
                 )}
               </h1>
               {identity.fullName && identity.username && (

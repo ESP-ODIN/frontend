@@ -1,16 +1,13 @@
+// Identité d'une personne, assemblée depuis le compte, son profil et ses agents.
+
 import { cache } from "react"
 
 import type { Agent } from "@/lib/agents/types"
 import { shortCreatorId } from "@/lib/agents/creator"
-import { getCreatorAgents } from "@/lib/api/agents"
-import { getCreatorProfile } from "@/lib/api/creators"
+import { getCreatorAgents } from "@/lib/api/catalog/agents"
+import { getCreatorProfile } from "@/lib/api/catalog/creators"
 import { getCurrentUser } from "@/lib/auth/current-user"
 
-/**
- * Ce qu'on sait d'une personne, commun au profil utilisateur et au profil créateur. Il n'y a pas
- * de route publique « utilisateur » : on assemble GET /me (si c'est le compte connecté), le profil
- * créateur (GET /catalog/creators/:id, pas encore en place) et ce que ses agents renvoient.
- */
 export type ProfileIdentity = {
   id: string
   username?: string
@@ -18,17 +15,12 @@ export type ProfileIdentity = {
   bio?: string
   githubUrl?: string
   followersCount?: number
-  /** ISO 8601, date d'inscription. */
   joinedAt?: string
-  /** C'est le compte connecté. */
   isMe: boolean
-  /** Id du compte connecté, quel que soit le profil affiché (Follow, likes), null sans session. */
   viewerId: string | null
-  /** false tant qu'aucune source ne donne ni pseudo ni nom (DevMark). */
   known: boolean
 }
 
-/** "@pseudo", sinon le nom, sinon le début de l'id. */
 export function identityTitle(
   identity: Pick<ProfileIdentity, "id" | "username" | "fullName">
 ): string {
@@ -37,16 +29,11 @@ export function identityTitle(
     : (identity.fullName ?? shortCreatorId(identity.id))
 }
 
-export type ProfileContext = {
+type ProfileContext = {
   identity: ProfileIdentity
-  /** Agents publiés par la personne (vide si elle n'en a pas). */
   agents: Agent[]
 }
 
-/**
- * Identité et agents d'une personne. cache() : generateMetadata et la page partagent les mêmes
- * appels.
- */
 export const getProfileContext = cache(
   async (id: string): Promise<ProfileContext> => {
     const [agents, profile, account] = await Promise.all([

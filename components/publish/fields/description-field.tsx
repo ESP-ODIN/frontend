@@ -1,9 +1,12 @@
+// Champ de description de l'agent.
+
 "use client"
+
+import { cn } from "@/lib/utils"
 
 import { FieldShell } from "@/components/publish/fields/field-shell"
 import { TextAreaBase } from "@/components/publish/fields/text-area-base"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { cn } from "@/lib/utils"
 
 const MAX_LENGTH = 120
 

@@ -1,5 +1,9 @@
-import { BADGES_NOTE, type CommunityBadge } from "@/lib/profiles/user"
+// Badges communautaires d'un profil.
+
+import { type CommunityBadge } from "@/lib/profiles/badges"
 import { cn } from "@/lib/utils"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { DevMark } from "@/components/dev/dev-mark"
 
 type BadgeListProps = {
@@ -7,7 +11,6 @@ type BadgeListProps = {
   className?: string
 }
 
-/** Badges communautaires d'un profil, avec leur description au survol. */
 export function BadgeList({ badges, className }: BadgeListProps) {
   if (badges.length === 0) return null
 
@@ -28,7 +31,7 @@ export function BadgeList({ badges, className }: BadgeListProps) {
         </li>
       ))}
       <li className="flex">
-        <DevMark kind="mock" note={BADGES_NOTE} />
+        <DevMark kind="mock" note={API_GAPS.social.badges} />
       </li>
     </ul>
   )

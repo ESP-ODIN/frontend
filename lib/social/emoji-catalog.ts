@@ -1,10 +1,8 @@
-/**
- * Catalogue du sélecteur d'emojis : une sélection par catégorie avec des mots-clés (anglais) pour
- * la recherche. N'importe quel autre emoji reste possible en le tapant ou le collant dans le champ.
- */
-export type EmojiEntry = { emoji: string; keywords: string }
+// Catalogue d'emojis du sélecteur.
 
-export type EmojiCategory = {
+type EmojiEntry = { emoji: string; keywords: string }
+
+type EmojiCategory = {
   id: string
   label: string
   icon: string

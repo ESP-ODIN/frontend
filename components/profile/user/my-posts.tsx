@@ -1,3 +1,5 @@
+// Mes posts, likés et enregistrés.
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -5,12 +7,14 @@ import { Bookmark, Heart, MessageSquare, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import type { Agent } from "@/lib/agents/types"
-import { getFollowedCreators } from "@/lib/api/creator-follows"
+import { getFollowedCreatorIds } from "@/lib/api/catalog/follows"
 import { loadFeedAction } from "@/lib/social/actions"
-import { readSavedPosts, SAVED_POSTS_NOTE } from "@/lib/social/saved"
+import { readSavedPosts } from "@/lib/api/social/saved-posts"
 import type { FeedResult } from "@/lib/social/types"
 import type { UserPostsResult } from "@/lib/social/user-posts"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { DevMark } from "@/components/dev/dev-mark"
 import { FeedSkeleton } from "@/components/community/feed-skeleton"
 import { UserPosts } from "@/components/profile/user/user-posts"
@@ -33,18 +37,11 @@ const VIEWS: { id: View; label: string; icon: LucideIcon; empty: string }[] = [
   },
 ]
 
-const LIKED_POSTS_NOTE =
-  "liked posts: no GET /users/{id}/likes route in the social API, they are picked from your feed (your posts, followed and recommended creators)"
-
 type MyPostsProps = {
   posts: UserPostsResult
   mentionedAgents: Agent[]
 }
 
-/**
- * Mes posts, et d'un clic ceux que j'ai likés ou enregistrés. L'API n'a pas de route pour ces deux
- * listes : on les tire du feed (chargé seulement au premier passage sur Liked ou Saved).
- */
 export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
   const [view, setView] = useState<View>("posts")
   const [feed, setFeed] = useState<FeedResult | null>(null)
@@ -54,7 +51,7 @@ export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
     if (view === "posts" || feed) return
     let cancelled = false
     ;(async () => {
-      const followed = Object.keys(await getFollowedCreators())
+      const followed = await getFollowedCreatorIds()
       const result = await loadFeedAction(followed).catch((): FeedResult => ({
         source: "api",
         posts: [],
@@ -134,7 +131,11 @@ export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
         {view !== "posts" && (
           <DevMark
             kind="mock"
-            note={view === "liked" ? LIKED_POSTS_NOTE : SAVED_POSTS_NOTE}
+            note={
+              view === "liked"
+                ? API_GAPS.social.likedPosts
+                : API_GAPS.social.savedPosts
+            }
           />
         )}
       </div>

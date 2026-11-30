@@ -1,9 +1,12 @@
+// Champ des arguments de lancement.
+
 "use client"
+
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { StringListField } from "@/components/publish/fields/string-list-field"
 import { usePublishWizard } from "@/components/publish/wizard-context"
 import { DevMark } from "@/components/dev/dev-mark"
-import { PUBLISH_MISSING_NOTES } from "@/lib/publish/dev-notes"
 
 export function ArgsField() {
   const { data, updateSection } = usePublishWizard()
@@ -12,7 +15,7 @@ export function ArgsField() {
     <StringListField
       id="args"
       label="Expected arguments"
-      trailing={<DevMark kind="missing" note={PUBLISH_MISSING_NOTES.args} />}
+      trailing={<DevMark kind="missing" note={API_GAPS.publish.args} />}
       hint="One argument per line, e.g. --config."
       placeholder="--config"
       items={data.run.args}

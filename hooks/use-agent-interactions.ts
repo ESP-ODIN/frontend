@@ -1,10 +1,13 @@
+// Like, dislike et save d'un agent, avec mise à jour immédiate.
+
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import {
-  type AgentInteractionState,
+  NO_INTERACTIONS,
+  type AgentInteractions,
   dislikeAgent,
   getAgentInteractions,
   likeAgent,
@@ -12,22 +15,12 @@ import {
   undislikeAgent,
   unlikeAgent,
   unsaveAgent,
-} from "@/lib/api/agent-interactions"
+} from "@/lib/api/catalog/agent-interactions"
 
-const defaultState: AgentInteractionState = {
-  liked: false,
-  disliked: false,
-  saved: false,
-}
-
-/**
- * Sans session, les interactions ne sont pas chargées et tout clic renvoie vers /login, avec
- * retour sur la page courante après connexion.
- */
 export function useAgentInteractions(id: string, isLoggedIn: boolean) {
   const router = useRouter()
   const pathname = usePathname()
-  const [state, setState] = useState<AgentInteractionState>(defaultState)
+  const [state, setState] = useState<AgentInteractions>(NO_INTERACTIONS)
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -44,15 +37,15 @@ export function useAgentInteractions(id: string, isLoggedIn: boolean) {
 
   const mutate = useCallback(
     (
-      optimistic: (prev: AgentInteractionState) => AgentInteractionState,
-      call: (id: string) => Promise<AgentInteractionState>
+      optimistic: (prev: AgentInteractions) => AgentInteractions,
+      call: (id: string) => Promise<AgentInteractions>
     ) => {
       if (!isLoggedIn) {
         router.push(`/login?next=${encodeURIComponent(pathname)}`)
         return
       }
 
-      let rollbackTo = defaultState
+      let rollbackTo = NO_INTERACTIONS
       setState((prev) => {
         rollbackTo = prev
         return optimistic(prev)
@@ -81,6 +74,9 @@ export function useAgentInteractions(id: string, isLoggedIn: boolean) {
         state.disliked ? undislikeAgent : dislikeAgent
       ),
     toggleSave: () =>
-      mutate((prev) => ({ ...prev, saved: !prev.saved }), state.saved ? unsaveAgent : saveAgent),
+      mutate(
+        (prev) => ({ ...prev, saved: !prev.saved }),
+        state.saved ? unsaveAgent : saveAgent
+      ),
   }
 }

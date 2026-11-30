@@ -1,9 +1,12 @@
+// Commande à copier en un clic.
+
 "use client"
 
 import { useRef, useState } from "react"
 import { Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+
 import { useExplosion } from "@/components/motion/explosion-burst"
 
 type CopyCommandProps = {
@@ -42,7 +45,11 @@ export function CopyCommand({ command, className }: CopyCommandProps) {
         ref={containerRef}
         className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/60 transition-colors group-hover:bg-white/20 group-hover:text-white"
       >
-        {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+        {copied ? (
+          <Check className="size-3.5 text-emerald-400" />
+        ) : (
+          <Copy className="size-3.5" />
+        )}
       </span>
     </button>
   )

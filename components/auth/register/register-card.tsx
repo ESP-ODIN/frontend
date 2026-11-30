@@ -1,3 +1,5 @@
+// Carte de la page d'inscription.
+
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
 
@@ -30,7 +32,9 @@ export function RegisterCard() {
 
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-muted/30" />
-            <span className="text-xs tracking-wider text-muted-foreground uppercase">or</span>
+            <span className="text-xs tracking-wider text-muted-foreground uppercase">
+              or
+            </span>
             <span className="h-px flex-1 bg-muted/30" />
           </div>
 
@@ -38,7 +42,10 @@ export function RegisterCard() {
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link href="/login" className="font-medium text-primary hover:underline">
+            <Link
+              href="/login"
+              className="font-medium text-primary hover:underline"
+            >
               Log in
             </Link>
           </p>

@@ -1,3 +1,5 @@
+// Carte de la page de réinitialisation.
+
 import Link from "next/link"
 import { KeyRound } from "lucide-react"
 
@@ -32,7 +34,10 @@ export function ResetPasswordCard({ token }: ResetPasswordCardProps) {
           <ResetPasswordForm token={token} />
 
           <p className="text-center text-sm text-muted-foreground">
-            <Link href="/login" className="font-medium text-primary hover:underline">
+            <Link
+              href="/login"
+              className="font-medium text-primary hover:underline"
+            >
               Back to login
             </Link>
           </p>

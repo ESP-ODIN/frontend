@@ -1,3 +1,5 @@
+// Page de réinitialisation du mot de passe.
+
 import type { Metadata } from "next"
 
 import { ResetPasswordCard } from "@/components/auth/reset-password/reset-password-card"

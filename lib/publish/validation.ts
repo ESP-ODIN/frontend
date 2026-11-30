@@ -1,4 +1,6 @@
-import { MAX_TAGS } from "./constants"
+// Validation des champs du formulaire de publication.
+
+import { MAX_TAGS } from "@/lib/publish/constants"
 import type {
   NameCheckStatus,
   PackageSection,
@@ -7,15 +9,14 @@ import type {
   RunSection,
   SourceSection,
   TerminalSection,
-} from "./types"
+} from "@/lib/publish/types"
 
 export const PACKAGE_NAME_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/
-export const SEMVER_REGEX =
-  /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
-export const GITHUB_REPO_URL_REGEX =
+const SEMVER_REGEX = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+const GITHUB_REPO_URL_REGEX =
   /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+?(?:\.git)?\/?$/
-export const COMMAND_NAME_REGEX = /^[\w.+-]+$/
-export const ENV_VAR_NAME_REGEX = /^[A-Z][A-Z0-9_]*$/
+const COMMAND_NAME_REGEX = /^[\w.+-]+$/
+const ENV_VAR_NAME_REGEX = /^[A-Z][A-Z0-9_]*$/
 
 export function isPackageNameFormatValid(name: string): boolean {
   return PACKAGE_NAME_REGEX.test(name)
@@ -37,8 +38,7 @@ export function isEnvVarNameValid(name: string): boolean {
   return ENV_VAR_NAME_REGEX.test(name)
 }
 
-/** Le repo a été importé (scanné) avec le lien actuel : on sait s'il a un manifest ou non. */
-export function isManifestSourceReady(source: SourceSection): boolean {
+function isManifestSourceReady(source: SourceSection): boolean {
   return source.kind !== "" && source.scannedRepoUrl === source.repoUrl
 }
 
@@ -46,7 +46,7 @@ export function isSourceStepValid(source: SourceSection): boolean {
   return isGithubRepoUrlValid(source.repoUrl) && isManifestSourceReady(source)
 }
 
-export function isDescriptionValid(description: string): boolean {
+function isDescriptionValid(description: string): boolean {
   return description.trim().length > 0 && description.length <= 120
 }
 
@@ -70,7 +70,7 @@ export function isRunStepValid(run: RunSection): boolean {
   return run.runtime.length > 0 && run.entrypoint.trim().length > 0
 }
 
-export function isTerminalAccessValid(terminal: TerminalSection): boolean {
+function isTerminalAccessValid(terminal: TerminalSection): boolean {
   return terminal.access !== "restricted" || terminal.commands.length > 0
 }
 
@@ -85,7 +85,7 @@ export function isPermissionsStepValid(
   return declaresSomething && isTerminalAccessValid(permissions.terminal)
 }
 
-export type ChecklistItem = { id: string; label: string; done: boolean }
+type ChecklistItem = { id: string; label: string; done: boolean }
 
 export function getChecklistItems(
   data: PublishFormData,

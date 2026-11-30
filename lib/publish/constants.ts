@@ -1,3 +1,5 @@
+// Options et textes du formulaire de publication.
+
 import {
   Bot,
   FilePen,
@@ -14,21 +16,19 @@ import type {
   RuntimeId,
   TerminalAccess,
   WizardStepId,
-} from "./types"
+} from "@/lib/publish/types"
 
 export const AGENT_TYPE_OPTIONS: AgentTypeOption[] = [
   {
     id: "workflow",
     label: "Workflow",
-    description:
-      "A sequence of deterministic steps the agent runs in order.",
+    description: "A sequence of deterministic steps the agent runs in order.",
     icon: Workflow,
   },
   {
     id: "autonomous",
     label: "Autonomous",
-    description:
-      "The agent builds and adapts its own plan to reach the goal.",
+    description: "The agent builds and adapts its own plan to reach the goal.",
     icon: Bot,
   },
 ]
@@ -41,7 +41,9 @@ export const RUNTIME_OPTIONS: { id: RuntimeId; label: string }[] = [
 ]
 
 export function getRuntimeLabel(runtime: string): string {
-  return RUNTIME_OPTIONS.find((option) => option.id === runtime)?.label ?? runtime
+  return (
+    RUNTIME_OPTIONS.find((option) => option.id === runtime)?.label ?? runtime
+  )
 }
 
 export const FILESYSTEM_ACCESS_OPTIONS: {
@@ -84,13 +86,15 @@ export const MANIFEST_SOURCE_OPTIONS: {
   {
     id: "repository",
     label: "Imported from the repository",
-    description: "The manifest.toml found in the repository prefilled the form.",
+    description:
+      "The manifest.toml found in the repository prefilled the form.",
     icon: FolderGit2,
   },
   {
     id: "form",
     label: "Created with the form",
-    description: "No manifest.toml in the repository: it is generated from the form and stored on Odin's side.",
+    description:
+      "No manifest.toml in the repository: it is generated from the form and stored on Odin's side.",
     icon: FilePen,
   },
 ]

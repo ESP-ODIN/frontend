@@ -1,12 +1,7 @@
+// Mock : posts de démonstration quand l'API social est injoignable.
+
 import { toTag } from "@/lib/social/content"
 import type { FeedAuthor, FeedPost } from "@/lib/social/types"
-
-/**
- * Posts de démonstration, affichés quand l'API social n'est pas joignable (SOCIAL_API_URL absent ou
- * service arrêté). Jamais envoyés à l'API.
- */
-export const DEMO_NOTE =
-  "demo posts: the social API is unreachable (SOCIAL_API_URL), nothing here is stored and likes stay in this tab"
 
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
@@ -115,17 +110,12 @@ const raw: (Omit<FeedPost, "createdAt" | "likedByMe"> & {
   },
 ]
 
-/**
- * Posts qui citent les agents du vrai catalogue (hashtag = nom de l'agent), pour que « Most
- * mentioned agents » et le badge « re: agent » aient quelque chose à montrer en démo. Ancienneté
- * en jours, répartie sur deux semaines : la tendance compare les 7 derniers jours aux 7 d'avant.
- */
 const AGENT_MENTION_PLAN: number[][] = [
-  [0.2, 1.5, 2.5, 4, 9], // 4 posts cette semaine, 1 avant : en hausse
-  [3, 8, 9.5, 11], // 1 contre 3 : en baisse
-  [1, 10], // 1 contre 1 : stable
-  [0.6, 5], // 2 contre 0 : en hausse
-  [12], // 0 contre 1 : en baisse
+  [0.2, 1.5, 2.5, 4, 9],
+  [3, 8, 9.5, 11],
+  [1, 10],
+  [0.6, 5],
+  [12],
 ]
 
 const AGENT_POST_TEMPLATES: ((name: string, tag: string) => string)[] = [
@@ -166,7 +156,6 @@ function agentMentionPosts(
   )
 }
 
-/** `agentNames` : catalogue marketplace, classé comme on veut le voir dans la sidebar. */
 export function getDemoPosts(agentNames: string[] = []): FeedPost[] {
   const now = Date.now()
   return [...raw, ...agentMentionPosts(agentNames)].map(

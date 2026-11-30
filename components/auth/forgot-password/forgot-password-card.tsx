@@ -1,3 +1,5 @@
+// Carte de la page « mot de passe oublié ».
+
 import Link from "next/link"
 import { Mail } from "lucide-react"
 
@@ -28,7 +30,10 @@ export function ForgotPasswordCard() {
           <ForgotPasswordForm />
 
           <p className="text-center text-sm text-muted-foreground">
-            <Link href="/login" className="font-medium text-primary hover:underline">
+            <Link
+              href="/login"
+              className="font-medium text-primary hover:underline"
+            >
               Back to login
             </Link>
           </p>

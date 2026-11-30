@@ -1,9 +1,12 @@
+// Graphique en colonnes empilées.
+
 "use client"
 
 import { useState } from "react"
 
 import { niceTicks } from "@/lib/dashboard/analytics"
 import { useElementWidth } from "@/hooks/use-element-width"
+
 import { ChartTooltip } from "@/components/dashboard/charts/chart-tooltip"
 import {
   CHART_GRID,
@@ -25,24 +28,26 @@ const MAX_BAR = 24
 const GAP = 2
 const RADIUS = 4
 
-/** Rectangle aux coins supérieurs arrondis (bout de la donnée), carré sur la ligne de base. */
 function topRoundedPath(x: number, y: number, w: number, h: number) {
   const r = Math.min(RADIUS, w / 2, h)
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`
 }
 
-/**
- * Colonnes empilées par jour, une couleur par série, séparées par un espace de 2px. Chaque colonne
- * est sa propre zone de survol / focus, avec le détail par série dans le tooltip.
- */
-export function StackedColumns({ dates, series, height = 220, ariaLabel }: StackedColumnsProps) {
+export function StackedColumns({
+  dates,
+  series,
+  height = 220,
+  ariaLabel,
+}: StackedColumnsProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const [active, setActive] = useState<number | null>(null)
 
   const count = dates.length
   const innerWidth = Math.max(0, width - MARGIN.left - MARGIN.right)
   const innerHeight = height - MARGIN.top - MARGIN.bottom
-  const totals = dates.map((_, i) => series.reduce((sum, s) => sum + s.values[i], 0))
+  const totals = dates.map((_, i) =>
+    series.reduce((sum, s) => sum + s.values[i], 0)
+  )
   const ticks = niceTicks(Math.max(0, ...totals))
   const top = ticks[ticks.length - 1]
 
@@ -64,7 +69,13 @@ export function StackedColumns({ dates, series, height = 220, ariaLabel }: Stack
         <svg width={width} height={height} className="block overflow-visible">
           {ticks.map((tick) => (
             <g key={tick} aria-hidden>
-              <line x1={MARGIN.left} x2={width - MARGIN.right} y1={baseline - scale(tick)} y2={baseline - scale(tick)} stroke={CHART_GRID} />
+              <line
+                x1={MARGIN.left}
+                x2={width - MARGIN.right}
+                y1={baseline - scale(tick)}
+                y2={baseline - scale(tick)}
+                stroke={CHART_GRID}
+              />
               <text
                 x={MARGIN.left - 8}
                 y={baseline - scale(tick)}
@@ -83,7 +94,13 @@ export function StackedColumns({ dates, series, height = 220, ariaLabel }: Stack
               aria-hidden
               x={MARGIN.left + band * i + band / 2}
               y={height - 6}
-              textAnchor={n === all.length - 1 && all.length > 1 ? "end" : n === 0 && i === 0 ? "start" : "middle"}
+              textAnchor={
+                n === all.length - 1 && all.length > 1
+                  ? "end"
+                  : n === 0 && i === 0
+                    ? "start"
+                    : "middle"
+              }
               className="fill-muted-foreground text-[11px]"
             >
               {formatDay(dates[i])}
@@ -107,7 +124,13 @@ export function StackedColumns({ dates, series, height = 220, ariaLabel }: Stack
                 className="outline-none"
                 opacity={active === null || active === i ? 1 : 0.55}
               >
-                <rect x={MARGIN.left + band * i} y={MARGIN.top} width={band} height={innerHeight} fill="transparent" />
+                <rect
+                  x={MARGIN.left + band * i}
+                  y={MARGIN.top}
+                  width={band}
+                  height={innerHeight}
+                  fill="transparent"
+                />
                 {visible.map((s, n) => {
                   const h = scale(s.values[i])
                   const gap = n === 0 ? 0 : GAP
@@ -115,9 +138,20 @@ export function StackedColumns({ dates, series, height = 220, ariaLabel }: Stack
                   cursor -= h
                   const sy = cursor
                   return n === visible.length - 1 ? (
-                    <path key={s.id} d={topRoundedPath(bx, sy, barWidth, segment)} fill={s.color} />
+                    <path
+                      key={s.id}
+                      d={topRoundedPath(bx, sy, barWidth, segment)}
+                      fill={s.color}
+                    />
                   ) : (
-                    <rect key={s.id} x={bx} y={sy} width={barWidth} height={segment} fill={s.color} />
+                    <rect
+                      key={s.id}
+                      x={bx}
+                      y={sy}
+                      width={barWidth}
+                      height={segment}
+                      fill={s.color}
+                    />
                   )
                 })}
               </g>
@@ -131,7 +165,12 @@ export function StackedColumns({ dates, series, height = 220, ariaLabel }: Stack
           title={formatDay(dates[active])}
           x={MARGIN.left + band * active + band / 2}
           containerWidth={width}
-          rows={series.map((s) => ({ id: s.id, label: s.label, color: s.color, value: s.values[active] }))}
+          rows={series.map((s) => ({
+            id: s.id,
+            label: s.label,
+            color: s.color,
+            value: s.values[active],
+          }))}
           total={totals[active]}
         />
       )}

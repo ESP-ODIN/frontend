@@ -1,3 +1,5 @@
+// Jauge de robustesse du mot de passe.
+
 "use client"
 
 import { Check, X } from "lucide-react"
@@ -13,7 +15,6 @@ const STRENGTH_LEVELS = [
   { label: "Strong", bar: "bg-emerald-500", text: "text-emerald-600" },
 ] as const
 
-/** Jauge de force et liste des règles, mise à jour à chaque frappe. */
 export function PasswordStrength({ value }: { value: string }) {
   const { score } = passwordStrength(value)
   const level = STRENGTH_LEVELS[score]

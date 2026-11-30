@@ -1,10 +1,13 @@
+// Boutons de connexion avec Google et GitHub.
+
 "use client"
 
 import { useState } from "react"
 
+import { signInWithOAuth, type OAuthProvider } from "@/lib/api/auth/auth"
+
 import { Button } from "@/components/ui/button"
-import { signInWithOAuth, type OAuthProvider } from "@/lib/api/auth"
-import { GithubIcon, GoogleIcon } from "@/components/auth/oauth-icons"
+import { GithubIcon, GoogleIcon } from "@/components/shared/brand-icons"
 
 export function OAuthButtons() {
   const [pending, setPending] = useState<OAuthProvider | null>(null)

@@ -1,16 +1,20 @@
+// Onglets de la fiche agent (Overview, Changelog).
+
 "use client"
 
 import { useState } from "react"
 import { History, type LucideIcon } from "lucide-react"
 
-import type { AgentDetail } from "@/lib/api/agents"
+import type { AgentDetail } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { AgentOverview } from "@/components/agent/detail/overview"
 import { IconTile } from "@/components/shared/icon-tile"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentTabsSectionProps = {
-  detail: AgentDetail
+  agent: AgentDetail
 }
 
 type UpcomingTab = {
@@ -30,8 +34,9 @@ const tabs: Tab[] = [
     upcoming: {
       icon: History,
       title: "Version history is on its way",
-      description: "Every release of this agent, with its changelog and what changed between versions.",
-      missing: "changelog: agent_version exists in the DB but no endpoint exposes it",
+      description:
+        "Every release of this agent, with its changelog and what changed between versions.",
+      missing: API_GAPS.catalog.changelog,
     },
   },
 ]
@@ -40,7 +45,10 @@ function UpcomingPanel({ upcoming }: { upcoming: UpcomingTab }) {
   return (
     <div className="relative flex animate-in flex-col items-center gap-4 overflow-hidden rounded-2xl border border-dashed border-border/70 bg-gradient-to-b from-primary/5 to-transparent px-6 py-14 text-center duration-500 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
       <span className="relative flex">
-        <span aria-hidden className="fx-pulse-ring absolute inset-0 rounded-xl bg-primary/20" />
+        <span
+          aria-hidden
+          className="fx-pulse-ring absolute inset-0 rounded-xl bg-primary/20"
+        />
         <IconTile icon={upcoming.icon} className="relative" />
       </span>
       <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 font-mono text-[11px] tracking-wider text-primary uppercase">
@@ -55,14 +63,14 @@ function UpcomingPanel({ upcoming }: { upcoming: UpcomingTab }) {
   )
 }
 
-export function AgentTabsSection({ detail }: AgentTabsSectionProps) {
+export function AgentTabsSection({ agent }: AgentTabsSectionProps) {
   const [activeId, setActiveId] = useState(tabs[0].id)
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
 
   return (
     <div className="flex flex-col gap-8">
       <div className="relative">
-        <div className="flex gap-6 overflow-x-auto border-b border-border/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex [scrollbar-width:none] gap-6 overflow-x-auto border-b border-border/60 [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -89,7 +97,7 @@ export function AgentTabsSection({ detail }: AgentTabsSectionProps) {
       {active.upcoming ? (
         <UpcomingPanel key={active.id} upcoming={active.upcoming} />
       ) : (
-        <AgentOverview detail={detail} />
+        <AgentOverview agent={agent} />
       )}
     </div>
   )

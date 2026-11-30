@@ -1,7 +1,18 @@
+// Étape de revue et envoi de la publication.
+
 "use client"
 
 import { useMemo, useState } from "react"
 import { Rocket } from "lucide-react"
+
+import { publishAgentAction } from "@/lib/publish/actions"
+import { addSubmission } from "@/lib/api/catalog/submissions"
+import { MANIFEST_SOURCE_OPTIONS, WIZARD_STEPS } from "@/lib/publish/constants"
+import {
+  buildManifest,
+  stringifyManifestToml,
+} from "@/lib/publish/manifest-toml"
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { Button } from "@/components/ui/button"
 import { StepShell } from "@/components/publish/step-shell"
@@ -10,23 +21,14 @@ import { ManifestPreview } from "@/components/publish/steps/manifest-preview"
 import { PublishResult } from "@/components/publish/steps/publish-result"
 import { SecurityReviewDialog } from "@/components/publish/steps/security-review-dialog"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { publishAgentAction } from "@/lib/publish/actions"
-import { addSubmission } from "@/lib/publish/submissions"
 import { DevMark } from "@/components/dev/dev-mark"
-import { PUBLISH_MISSING_NOTES } from "@/lib/publish/dev-notes"
-import { buildPublishPayload } from "@/lib/publish/build-payload"
-import { MANIFEST_SOURCE_OPTIONS, WIZARD_STEPS } from "@/lib/publish/constants"
-import { stringifyManifestToml } from "@/lib/publish/manifest-toml"
 
 export function StepReview() {
   const { data, stepValidity, submission, setSubmission } = usePublishWizard()
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false)
 
-  const payload = useMemo(() => buildPublishPayload(data), [data])
-  const toml = useMemo(
-    () => stringifyManifestToml(payload.manifest),
-    [payload.manifest]
-  )
+  const manifest = useMemo(() => buildManifest(data), [data])
+  const toml = useMemo(() => stringifyManifestToml(manifest), [manifest])
 
   const sourceLabel =
     MANIFEST_SOURCE_OPTIONS.find((option) => option.id === data.source.kind)
@@ -36,11 +38,16 @@ export function StepReview() {
   async function handlePublish() {
     setSubmission({ status: "loading" })
     try {
-      const result = await publishAgentAction(payload)
+      const result = await publishAgentAction(manifest)
       if (result.ok) {
-        const { name, version, type, category } = payload.manifest.package
-        // Suivi de la revue dans /me/dashboard, en attendant un statut côté API.
-        addSubmission({ name, version, type, category, runtime: payload.manifest.run.runtime })
+        const { name, version, type, category } = manifest.package
+        addSubmission({
+          name,
+          version,
+          type,
+          category,
+          runtime: manifest.run.runtime,
+        })
         setIsReviewDialogOpen(true)
       }
       setSubmission(
@@ -49,7 +56,10 @@ export function StepReview() {
           : { status: "error", message: result.error }
       )
     } catch {
-      setSubmission({ status: "error", message: "Network error. Please try again later." })
+      setSubmission({
+        status: "error",
+        message: "Network error. Please try again later.",
+      })
     }
   }
 
@@ -83,7 +93,7 @@ export function StepReview() {
             value: (
               <span className="inline-flex items-center gap-2">
                 {sourceLabel}
-                <DevMark kind="missing" note={PUBLISH_MISSING_NOTES.repository} />
+                <DevMark kind="missing" note={API_GAPS.publish.repository} />
               </span>
             ),
           },
@@ -92,12 +102,10 @@ export function StepReview() {
             value: (
               <span className="inline-flex items-center gap-2">
                 <span>
-                  <span className="font-mono">
-                    {payload.manifest.package.readme}
-                  </span>{" "}
+                  <span className="font-mono">{manifest.package.readme}</span>{" "}
                   read from the repository
                 </span>
-                <DevMark kind="mock" note={PUBLISH_MISSING_NOTES.readme} />
+                <DevMark kind="mock" note={API_GAPS.publish.readme} />
               </span>
             ),
           },

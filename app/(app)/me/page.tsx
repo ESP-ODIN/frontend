@@ -1,11 +1,14 @@
+// Mon profil social : en-tête, posts, likés et enregistrés.
+
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Pencil } from "lucide-react"
 
 import { getCurrentUser } from "@/lib/auth/current-user"
-import { loadUserProfile } from "@/lib/profiles/load-user-profile"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { loadUserProfile } from "@/lib/profiles/user-profile"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+
 import { Button } from "@/components/ui/button"
 import { ProfileSwitch } from "@/components/profile/profile-switch"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
@@ -21,16 +24,10 @@ type PageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-/**
- * Mon profil social, tout sur une page : en-tête (bio et GitHub modifiables sur place), puis mes
- * posts, likés ou enregistrés. Le sélecteur du haut bascule vers mon dashboard créateur.
- */
 export default async function Page({ searchParams }: PageProps) {
   const account = await getCurrentUser()
-  // Le proxy redirige déjà sans cookie ; ici on couvre un cookie présent mais illisible.
   if (!account) redirect(`/login?next=${ACCOUNT_ROUTES.profile}`)
 
-  // Anciens onglets de /profile, devenus des pages.
   const { tab } = await searchParams
   if (tab === "settings") redirect(ACCOUNT_ROUTES.settings)
   if (tab === "creator") redirect(ACCOUNT_ROUTES.dashboard)

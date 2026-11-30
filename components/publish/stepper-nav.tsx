@@ -1,9 +1,12 @@
+// Navigation entre les étapes du formulaire.
+
 "use client"
 
 import { Check } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { WIZARD_STEPS } from "@/lib/publish/constants"
+
 import { usePublishWizard } from "@/components/publish/wizard-context"
 
 export function StepperNav() {

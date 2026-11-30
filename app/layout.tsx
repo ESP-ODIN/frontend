@@ -1,9 +1,11 @@
-import { Fira_Code, Inter, Roboto, Space_Grotesk } from "next/font/google"
+// Layout racine : polices, thème, métadonnées globales.
 
 import "./globals.css"
+import { Fira_Code, Inter, Roboto, Space_Grotesk } from "next/font/google"
+
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { ConditionalFooter } from "@/components/layout/conditional-footer"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 import { DevMarksScript } from "@/components/dev/dev-marks-script"
 
 const inter = Inter({
@@ -47,7 +49,7 @@ export default function RootLayout({
         "font-sans",
         inter.variable,
         roboto.variable,
-        spaceGrotesk.variable,
+        spaceGrotesk.variable
       )}
     >
       <body>

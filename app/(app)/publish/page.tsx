@@ -1,8 +1,11 @@
+// Formulaire de publication d'un agent.
+
 import type { Metadata } from "next"
 
-import { PublishWizard } from "@/components/publish/publish-wizard"
 import { getCurrentUser } from "@/lib/auth/current-user"
 import { DRAFT_PARAM, parseDraft } from "@/lib/publish/url-state"
+
+import { PublishWizard } from "@/components/publish/publish-wizard"
 
 export const metadata: Metadata = {
   title: "Publish an agent — Odin",
