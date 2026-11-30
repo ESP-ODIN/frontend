@@ -118,7 +118,6 @@ export async function resetPassword({ token, password }: ResetPasswordPayload): 
     })
     if (response.ok) return { ok: true }
     if (response.status === 400) {
-      // 400 couvre le token invalide/expiré/déjà utilisé et un mot de passe hors 8–72 caractères.
       const { message } = (await response.json().catch(() => ({}))) as { message?: string }
       if (message?.includes("token")) {
         return { ok: false, error: "This reset link is invalid or has expired. Please request a new one." }

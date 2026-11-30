@@ -147,7 +147,11 @@ export async function loadFeedAction(
     if (reason instanceof SocialUnavailableError) {
       return {
         source: "demo",
-        posts: getDemoPosts(),
+        posts: getDemoPosts(
+          await getMarketplaceAgents()
+            .then((agents) => agents.map((agent) => agent.name))
+            .catch(() => [])
+        ),
         meId: me.id,
         notice: "The community service is unreachable: showing demo posts.",
       }

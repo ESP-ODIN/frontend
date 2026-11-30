@@ -14,6 +14,7 @@ import {
   FEED_TABS,
   filterFeed,
   popularTags,
+  tagStats,
   withParsed,
   type FeedTab,
   type ParsedFeedPost,
@@ -134,6 +135,24 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     () => new Map(agents.map((agent) => [toTag(agent.name), agent])),
     [agents]
   )
+  // Classements de la sidebar : les hashtags d'agents ont leur propre section, les genres (#faq…) aucune.
+  const trendingTags = useMemo(
+    () =>
+      tagStats(parsed, {
+        limit: 20,
+        include: (value) => !kindFromTag(value) && !agentsByTag.has(value),
+      }),
+    [parsed, agentsByTag]
+  )
+  const discussedAgents = useMemo(
+    () =>
+      tagStats(parsed, {
+        limit: 5,
+        include: (value) => agentsByTag.has(value),
+      }).map((stat) => ({ ...stat, agent: agentsByTag.get(stat.tag)! })),
+    [parsed, agentsByTag]
+  )
+
   const creatorsById = useMemo(
     () => new Map(creators.map((creator) => [creator.id, creator])),
     [creators]
@@ -158,13 +177,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     }
   })
 
-  const popularAgents = useMemo(
-    () =>
-      [...agents]
-        .sort((a, b) => b.downloads_count - a.downloads_count)
-        .slice(0, 5),
-    [agents]
-  )
   const newAgents = useMemo(() => {
     const weekAgo = Date.now() - WEEK_MS
     return agents
@@ -469,12 +481,12 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         )}
       </main>
 
-      <div className="hidden [scrollbar-width:none] overscroll-contain xl:sticky xl:top-28 xl:block xl:max-h-[calc(100dvh-8rem)] xl:w-full xl:max-w-[300px] xl:self-start xl:justify-self-start xl:overflow-y-auto xl:pb-4 [&::-webkit-scrollbar]:hidden">
+      <div className="hidden xl:block xl:w-full xl:max-w-[300px] xl:self-start xl:justify-self-start xl:pb-4">
         <FeedSidebar
-          popularAgents={popularAgents}
           newAgents={newAgents}
           suggestedCreators={suggestedCreators}
-          tags={tags}
+          trendingTags={trendingTags}
+          discussedAgents={discussedAgents}
           activeTag={tag}
           onTagClick={selectTag}
           isLoggedIn={Boolean(me)}

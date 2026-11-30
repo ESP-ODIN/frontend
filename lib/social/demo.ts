@@ -1,4 +1,5 @@
-import type { FeedPost } from "@/lib/social/types"
+import { toTag } from "@/lib/social/content"
+import type { FeedAuthor, FeedPost } from "@/lib/social/types"
 
 /**
  * Posts de démonstration, affichés quand l'API social n'est pas joignable (SOCIAL_API_URL absent ou
@@ -8,6 +9,7 @@ export const DEMO_NOTE =
   "demo posts: the social API is unreachable (SOCIAL_API_URL), nothing here is stored and likes stay in this tab"
 
 const HOUR = 60 * 60 * 1000
+const DAY = 24 * HOUR
 
 const authors = {
   maelys: {
@@ -113,11 +115,65 @@ const raw: (Omit<FeedPost, "createdAt" | "likedByMe"> & {
   },
 ]
 
-export function getDemoPosts(): FeedPost[] {
+/**
+ * Posts qui citent les agents du vrai catalogue (hashtag = nom de l'agent), pour que « Most
+ * mentioned agents » et le badge « re: agent » aient quelque chose à montrer en démo. Ancienneté
+ * en jours, répartie sur deux semaines : la tendance compare les 7 derniers jours aux 7 d'avant.
+ */
+const AGENT_MENTION_PLAN: number[][] = [
+  [0.2, 1.5, 2.5, 4, 9], // 4 posts cette semaine, 1 avant : en hausse
+  [3, 8, 9.5, 11], // 1 contre 3 : en baisse
+  [1, 10], // 1 contre 1 : stable
+  [0.6, 5], // 2 contre 0 : en hausse
+  [12], // 0 contre 1 : en baisse
+]
+
+const AGENT_POST_TEMPLATES: ((name: string, tag: string) => string)[] = [
+  (name, tag) =>
+    `Shipped ${name} to our whole team this week\n\nSetup took ten minutes and it already saved us a couple of hours of manual triage. Happy to share the config if anyone wants it.\n\n#rex #${tag} #automation`,
+  (name, tag) =>
+    `Anyone using ${name} with a private registry?\n\nIt works locally but the CI runner can't pull it. Did you have to configure a token somewhere?\n\n#faq #${tag} #ci`,
+  (name, tag) =>
+    `Getting started with ${name} in 5 steps\n\nInstall it with the CLI, point it at your repo, tweak the prompt, add it to a workspace and schedule it. Walkthrough below.\n\n#tutorial #${tag} #cli`,
+  (name, tag) =>
+    `${name} + webhooks = instant alerts\n\nWired it to our Slack through a webhook: every run posts a summary in the channel. Small thing, big quality-of-life win.\n\n#${tag} #productivity #integrations`,
+  (name, tag) =>
+    `Pinging the ${name} maintainers 👋\n\nWould love a dry-run mode before it touches anything. Is it on the roadmap?\n\n#${tag} #feature-request`,
+]
+
+function agentMentionPosts(
+  agentNames: string[]
+): (FeedPost & { hoursAgo: number })[] {
+  const pool: FeedAuthor[] = Object.values(authors)
+  return agentNames.slice(0, AGENT_MENTION_PLAN.length).flatMap((name, rank) =>
+    AGENT_MENTION_PLAN[rank].map((daysAgo, i) => {
+      const n = rank * 7 + i
+      return {
+        id: `demo-agent-${rank}-${i}`,
+        author: pool[n % pool.length],
+        hoursAgo: (daysAgo * DAY) / HOUR,
+        likeCount: 4 + ((n * 37) % 60),
+        likedByMe: false,
+        reason: n % 2 ? "recommended" : "following",
+        mediaUrl: null,
+        createdAt: "",
+        content: AGENT_POST_TEMPLATES[n % AGENT_POST_TEMPLATES.length](
+          name,
+          toTag(name)
+        ),
+      }
+    })
+  )
+}
+
+/** `agentNames` : catalogue marketplace, classé comme on veut le voir dans la sidebar. */
+export function getDemoPosts(agentNames: string[] = []): FeedPost[] {
   const now = Date.now()
-  return raw.map(({ hoursAgo, ...post }) => ({
-    ...post,
-    likedByMe: false,
-    createdAt: new Date(now - hoursAgo * HOUR).toISOString(),
-  }))
+  return [...raw, ...agentMentionPosts(agentNames)].map(
+    ({ hoursAgo, ...post }) => ({
+      ...post,
+      likedByMe: false,
+      createdAt: new Date(now - hoursAgo * HOUR).toISOString(),
+    })
+  )
 }
