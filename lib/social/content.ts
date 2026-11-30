@@ -58,14 +58,45 @@ export type ParsedPost = {
   kind: PostKind
 }
 
+const CODE_BLOCK_RE = /```([\w+-]*)[^\S\n]*\n?([\s\S]*?)```/g
+
+type BodySegment =
+  | { type: "text"; value: string }
+  | { type: "code"; language: string; value: string }
+
+export function splitCodeBlocks(body: string): BodySegment[] {
+  const segments: BodySegment[] = []
+  let last = 0
+  for (const match of body.matchAll(CODE_BLOCK_RE)) {
+    const start = match.index ?? 0
+    const before = body.slice(last, start).trim()
+    if (before) segments.push({ type: "text", value: before })
+    segments.push({
+      type: "code",
+      language: match[1],
+      value: match[2].replace(/\n$/, ""),
+    })
+    last = start + match[0].length
+  }
+  const rest = body.slice(last).trim()
+  if (rest) segments.push({ type: "text", value: rest })
+  return segments
+}
+
+function withoutCode(text: string): string {
+  return text.replace(CODE_BLOCK_RE, " ").replace(/`[^`\n]+`/g, " ")
+}
+
 export function parsePost(content: string): ParsedPost {
   const text = content.replace(/\r\n/g, "\n").trim()
   const tags = [
-    ...new Set([...text.matchAll(HASHTAG_RE)].map((m) => m[2].toLowerCase())),
+    ...new Set(
+      [...withoutCode(text).matchAll(HASHTAG_RE)].map((m) => m[2].toLowerCase())
+    ),
   ]
   const kind = tags.map((tag) => KIND_BY_TAG[tag]).find(Boolean) ?? "general"
 
-  const paragraphs = text.split(/\n{2,}/)
+  const paragraphs = text.startsWith("```") ? [text] : text.split(/\n{2,}/)
   if (
     paragraphs.length > 1 &&
     TAGS_LINE_RE.test(paragraphs[paragraphs.length - 1])
@@ -117,31 +148,41 @@ export function composePost({
 type ContentToken =
   | { type: "text"; value: string }
   | { type: "tag"; value: string }
+  | { type: "mention"; value: string }
   | { type: "link"; value: string }
+  | { type: "code"; value: string }
 
 const TOKEN_RE =
-  /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|(^|[\s(])#([\p{L}\p{N}][\p{L}\p{N}_-]{0,39})/gu
+  /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|`([^`\n]+)`|(^|[\s(])([#@])([\p{L}\p{N}][\p{L}\p{N}_.-]{0,39})/gu
 
 export function tokenize(text: string): ContentToken[] {
   const tokens: ContentToken[] = []
   let last = 0
+  const pushText = (end: number) => {
+    if (end > last) tokens.push({ type: "text", value: text.slice(last, end) })
+  }
+
   for (const match of text.matchAll(TOKEN_RE)) {
     const start = match.index ?? 0
-    if (match[1]) {
-      if (start > last)
-        tokens.push({ type: "text", value: text.slice(last, start) })
-      tokens.push({ type: "link", value: match[1] })
-      last = start + match[1].length
-    } else {
-      const lead = match[2] ?? ""
-      const tagStart = start + lead.length
-      if (tagStart > last)
-        tokens.push({ type: "text", value: text.slice(last, tagStart) })
-      tokens.push({ type: "tag", value: match[3].toLowerCase() })
-      last = tagStart + 1 + match[3].length
+    const [whole, link, code, lead = "", sigil, word] = match
+    if (link || code !== undefined) {
+      pushText(start)
+      tokens.push(
+        link ? { type: "link", value: link } : { type: "code", value: code }
+      )
+      last = start + whole.length
+      continue
     }
+    const tokenStart = start + lead.length
+    const value =
+      sigil === "#"
+        ? word.split(".")[0].toLowerCase()
+        : word.replace(/\.+$/, "")
+    pushText(tokenStart)
+    tokens.push({ type: sigil === "#" ? "tag" : "mention", value })
+    last = tokenStart + 1 + value.length
   }
-  if (last < text.length) tokens.push({ type: "text", value: text.slice(last) })
+  pushText(text.length)
   return tokens
 }
 

@@ -22,7 +22,12 @@ import {
 } from "@/lib/agents/creator"
 import { getCurrentUser } from "@/lib/auth/current-user"
 import { getSessionToken } from "@/lib/auth/session"
-import { isMediaUrlValid, MAX_POST_LENGTH } from "@/lib/social/content"
+import {
+  isMediaUrlValid,
+  MAX_POST_LENGTH,
+  parsePost,
+  toTag,
+} from "@/lib/social/content"
 import type {
   FeedAuthor,
   FeedPost,
@@ -34,6 +39,7 @@ import type {
 const MAX_FOLLOWED = 30
 const MAX_RECOMMENDED = 8
 const MAX_POSTS = 60
+const MAX_DISCUSSION_SOURCES = 30
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiUnavailableError)
@@ -99,33 +105,22 @@ function toFeedPost(
   }
 }
 
-export async function loadFeedAction(
-  followedIds: string[]
-): Promise<FeedResult> {
-  const [token, me] = await Promise.all([getSessionToken(), getMe()])
-  if (!token || !me) return { source: "signed-out", posts: [], meId: null }
+type Source = { id: string; reason: FeedReason }
 
-  const creators = await getMarketplaceAgents()
+async function getCatalogCreators(): Promise<Creator[]> {
+  return getMarketplaceAgents()
     .then(collectCreators)
     .catch(() => [] as Creator[])
+}
+
+async function buildTimeline(
+  me: Me,
+  token: string,
+  sources: Source[],
+  creators: Creator[],
+  keep: (post: FeedPost) => boolean = () => true
+): Promise<FeedResult> {
   const creatorsById = new Map(creators.map((creator) => [creator.id, creator]))
-
-  const followed = [...new Set(followedIds)]
-    .filter((id) => id !== me.id)
-    .slice(0, MAX_FOLLOWED)
-  const followedSet = new Set(followed)
-  const recommended = creators
-    .filter((creator) => creator.id !== me.id && !followedSet.has(creator.id))
-    .sort((a, b) => b.installs - a.installs || b.agentCount - a.agentCount)
-    .slice(0, MAX_RECOMMENDED)
-    .map((creator) => creator.id)
-
-  const sources: { id: string; reason: FeedReason }[] = [
-    { id: me.id, reason: "mine" },
-    ...followed.map((id) => ({ id, reason: "following" as const })),
-    ...recommended.map((id) => ({ id, reason: "recommended" as const })),
-  ]
-
   const results = await Promise.allSettled(
     sources.map(({ id }) => getUserPosts(id, token))
   )
@@ -133,13 +128,12 @@ export async function loadFeedAction(
   if (results.every((result) => result.status === "rejected")) {
     const reason = (results[0] as PromiseRejectedResult).reason
     if (reason instanceof ApiUnavailableError) {
+      const agentNames = await getMarketplaceAgents()
+        .then((agents) => agents.map((agent) => agent.name))
+        .catch(() => [])
       return {
         source: "demo",
-        posts: getDemoPosts(
-          await getMarketplaceAgents()
-            .then((agents) => agents.map((agent) => agent.name))
-            .catch(() => [])
-        ),
+        posts: getDemoPosts(agentNames).filter(keep),
         meId: me.id,
         notice: "The community service is unreachable: showing demo posts.",
       }
@@ -165,6 +159,7 @@ export async function loadFeedAction(
             : unknownAuthor(id)
       return result.value.map((post) => toFeedPost(post, author, reason))
     })
+    .filter(keep)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, MAX_POSTS)
 
@@ -178,6 +173,65 @@ export async function loadFeedAction(
   })
 
   return { source: "api", posts, meId: me.id }
+}
+
+export async function loadFeedAction(
+  followedIds: string[]
+): Promise<FeedResult> {
+  const [token, me] = await Promise.all([getSessionToken(), getMe()])
+  if (!token || !me) return { source: "signed-out", posts: [], meId: null }
+
+  const creators = await getCatalogCreators()
+  const followed = [...new Set(followedIds)]
+    .filter((id) => id !== me.id)
+    .slice(0, MAX_FOLLOWED)
+  const followedSet = new Set(followed)
+  const recommended = creators
+    .filter((creator) => creator.id !== me.id && !followedSet.has(creator.id))
+    .sort((a, b) => b.installs - a.installs || b.agentCount - a.agentCount)
+    .slice(0, MAX_RECOMMENDED)
+
+  return buildTimeline(
+    me,
+    token,
+    [
+      { id: me.id, reason: "mine" },
+      ...followed.map((id) => ({ id, reason: "following" as const })),
+      ...recommended.map(({ id }) => ({ id, reason: "recommended" as const })),
+    ],
+    creators
+  )
+}
+
+export async function loadAgentDiscussionsAction(
+  agentName: string,
+  followedIds: string[]
+): Promise<FeedResult> {
+  const [token, me] = await Promise.all([getSessionToken(), getMe()])
+  if (!token || !me) return { source: "signed-out", posts: [], meId: null }
+
+  const creators = await getCatalogCreators()
+  const followed = new Set(followedIds)
+  const others = [...new Set([...followedIds, ...creators.map(({ id }) => id)])]
+    .filter((id) => id !== me.id)
+    .slice(0, MAX_DISCUSSION_SOURCES)
+  const tag = toTag(agentName)
+
+  return buildTimeline(
+    me,
+    token,
+    [
+      { id: me.id, reason: "mine" },
+      ...others.map((id) => ({
+        id,
+        reason: followed.has(id)
+          ? ("following" as const)
+          : ("recommended" as const),
+      })),
+    ],
+    creators,
+    (post) => parsePost(post.content).tags.includes(tag)
+  )
 }
 
 export async function createPostAction(input: {

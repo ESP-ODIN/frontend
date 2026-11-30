@@ -11,7 +11,7 @@ import { loadUserProfile } from "@/lib/profiles/user-profile"
 import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
-import { FollowCreatorButton } from "@/components/creator/follow-creator-button"
+import { FollowButton } from "@/components/community/follow-button"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
 import { UserPosts } from "@/components/profile/user/user-posts"
 
@@ -60,10 +60,7 @@ export default async function Page({ params }: PageProps) {
         profile={profile}
         actions={
           !identity.isMe && (
-            <FollowCreatorButton
-              creatorId={id}
-              isLoggedIn={identity.viewerId !== null}
-            />
+            <FollowButton userId={id} isLoggedIn={identity.viewerId !== null} />
           )
         }
       />
@@ -78,6 +75,7 @@ export default async function Page({ params }: PageProps) {
         <UserPosts
           result={profile.posts}
           isMe={identity.isMe}
+          viewerId={identity.viewerId}
           mentionedAgents={profile.mentionedAgents}
           loginNext={userHref(id)}
         />

@@ -7,7 +7,7 @@ import { Bookmark, Sparkles, Users, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { FEED_TABS, type FeedTab } from "@/lib/social/feed"
-import { creatorHref } from "@/lib/navigation/routes"
+import { userHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { UserAvatar } from "@/components/community/user-avatar"
@@ -81,7 +81,7 @@ export function FeedNav({ tab, counts, onTabChange, followed }: FeedNavProps) {
 
       <div className="hidden flex-col gap-2 lg:flex">
         <p className="flex items-center gap-1.5 px-3 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-          You follow <DevMark kind="mock" note={API_GAPS.catalog.follows} />
+          You follow <DevMark kind="mock" note={API_GAPS.social.follows} />
         </p>
         {followed.length === 0 ? (
           <p className="px-3 text-xs text-muted-foreground">
@@ -93,7 +93,7 @@ export function FeedNav({ tab, counts, onTabChange, followed }: FeedNavProps) {
             {followed.slice(0, 8).map((creator) => (
               <li key={creator.id}>
                 <Link
-                  href={creatorHref(creator.id)}
+                  href={userHref(creator.id)}
                   className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground"
                 >
                   <UserAvatar

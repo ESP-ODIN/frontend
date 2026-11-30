@@ -5,15 +5,16 @@
 import {
   Children,
   isValidElement,
-  useState,
   type ComponentProps,
   type ReactNode,
 } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { BookOpen, Check, Copy } from "lucide-react"
+import { BookOpen } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+
+import { CodeBlock } from "@/components/shared/code-block"
 
 function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node)
@@ -48,43 +49,6 @@ function heading(level: 1 | 2 | 3 | 4, className: string) {
       </Tag>
     )
   }
-}
-
-function CodeBlock({ language, code }: { language?: string; code: string }) {
-  const [copied, setCopied] = useState(false)
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {}
-  }
-
-  return (
-    <div className="group/code relative overflow-hidden rounded-xl bg-[#14110C]">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-1.5">
-        <span className="font-mono text-[11px] tracking-wider text-[#F6F1E6]/40 uppercase">
-          {language ?? "text"}
-        </span>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copy the code"
-          className="rounded-md p-1 text-[#F6F1E6]/50 transition-colors hover:bg-white/10 hover:text-[#F6F1E6]"
-        >
-          {copied ? (
-            <Check className="size-3.5" />
-          ) : (
-            <Copy className="size-3.5" />
-          )}
-        </button>
-      </div>
-      <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-[#F6F1E6]">
-        <code>{code}</code>
-      </pre>
-    </div>
-  )
 }
 
 const components: Components = {
@@ -164,7 +128,7 @@ const components: Components = {
     if (isValidElement<{ className?: string; children?: ReactNode }>(child)) {
       const language = child.props.className?.match(/language-([\w-]+)/)?.[1]
       const code = textOf(child.props.children).replace(/\n$/, "")
-      return <CodeBlock language={language} code={code} />
+      return <CodeBlock language={language} code={code} className="my-4" />
     }
     return <pre>{children}</pre>
   },

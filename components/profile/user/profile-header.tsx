@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 import { Boxes, CalendarDays, ChevronRight } from "lucide-react"
 
 import { formatCompactCount } from "@/lib/format/count"
-import { identityTitle, type ProfileIdentity } from "@/lib/profiles/identity"
+import { identityTitle } from "@/lib/profiles/identity"
 import type { UserProfileData } from "@/lib/profiles/user-profile"
 import { creatorHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
@@ -14,7 +14,7 @@ import { UserAvatar } from "@/components/community/user-avatar"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
 import { BadgeList } from "@/components/profile/user/badge-list"
-import { FollowingCount } from "@/components/profile/user/following-count"
+import { FollowingCounter } from "@/components/profile/user/following-list"
 import { InlineProfileField } from "@/components/profile/user/inline-profile-field"
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
@@ -46,10 +46,6 @@ function Counter({
       <span className="text-xs text-muted-foreground">{label}</span>
     </div>
   )
-}
-
-function followingValue(identity: ProfileIdentity): ReactNode {
-  return identity.isMe ? <FollowingCount /> : "—"
 }
 
 export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
@@ -99,15 +95,19 @@ export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
               label="Followers"
               note={
                 identity.followersCount === undefined
-                  ? API_GAPS.catalog.follows
+                  ? API_GAPS.social.follows
                   : undefined
               }
             />
-            <Counter
-              value={followingValue(identity)}
-              label="Following"
-              note={identity.isMe ? undefined : API_GAPS.catalog.follows}
-            />
+            {identity.isMe ? (
+              <FollowingCounter />
+            ) : (
+              <Counter
+                value="—"
+                label="Following"
+                note={API_GAPS.social.follows}
+              />
+            )}
             <InlineProfileField
               field="githubUrl"
               value={identity.githubUrl}

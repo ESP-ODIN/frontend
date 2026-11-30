@@ -7,7 +7,7 @@ import { Bookmark, Heart, MessageSquare, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import type { Agent } from "@/lib/agents/types"
-import { getFollowedCreatorIds } from "@/lib/api/catalog/follows"
+import { getFollowingIds } from "@/lib/api/social/follows"
 import { loadFeedAction } from "@/lib/social/actions"
 import { readSavedPosts } from "@/lib/api/social/saved-posts"
 import type { FeedResult } from "@/lib/social/types"
@@ -38,11 +38,12 @@ const VIEWS: { id: View; label: string; icon: LucideIcon; empty: string }[] = [
 ]
 
 type MyPostsProps = {
+  viewerId: string
   posts: UserPostsResult
   mentionedAgents: Agent[]
 }
 
-export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
+export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
   const [view, setView] = useState<View>("posts")
   const [feed, setFeed] = useState<FeedResult | null>(null)
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
@@ -51,7 +52,7 @@ export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
     if (view === "posts" || feed) return
     let cancelled = false
     ;(async () => {
-      const followed = await getFollowedCreatorIds()
+      const followed = await getFollowingIds()
       const result = await loadFeedAction(followed).catch((): FeedResult => ({
         source: "api",
         posts: [],
@@ -144,6 +145,7 @@ export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
         <UserPosts
           result={posts}
           isMe
+          viewerId={viewerId}
           mentionedAgents={mentionedAgents}
           loginNext={ACCOUNT_ROUTES.profile}
         />
@@ -154,6 +156,7 @@ export function MyPosts({ posts, mentionedAgents }: MyPostsProps) {
           key={view}
           result={listFor(view)}
           isMe
+          viewerId={viewerId}
           mentionedAgents={mentionedAgents}
           loginNext={ACCOUNT_ROUTES.profile}
           empty={{ icon: active.icon, message: active.empty }}

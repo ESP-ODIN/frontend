@@ -20,11 +20,17 @@ import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
 import { formatCompactCount } from "@/lib/format/count"
 import { formatTimeAgo } from "@/lib/format/time-ago"
-import { kindFromTag, POST_KINDS, tokenize } from "@/lib/social/content"
+import {
+  kindFromTag,
+  POST_KINDS,
+  splitCodeBlocks,
+  tokenize,
+} from "@/lib/social/content"
 import type { ParsedFeedPost } from "@/lib/social/feed"
 import type { PostKind } from "@/lib/social/types"
-import { userHref } from "@/lib/navigation/routes"
+import { agentHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
+import { usePeople } from "@/hooks/use-people"
 
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
@@ -35,6 +41,9 @@ import {
   usePostReactions,
 } from "@/components/community/post-reactions"
 import { DevMark } from "@/components/dev/dev-mark"
+import { CodeBlock } from "@/components/shared/code-block"
+import { AgentEmbed } from "@/components/community/agent-embed"
+import { ProfileHoverCard } from "@/components/community/profile-hover-card"
 
 const KIND_STYLES: Record<Exclude<PostKind, "general">, string> = {
   rex: "bg-primary/10 text-primary ring-primary/20",
@@ -54,11 +63,15 @@ function replay(node: HTMLElement | null, className: string) {
 
 function RichText({
   text,
+  viewerId,
   onTagClick,
 }: {
   text: string
+  viewerId: string | null
   onTagClick: (tag: string) => void
 }) {
+  const people = usePeople()
+
   return (
     <>
       {tokenize(text).map((token, i) => {
@@ -72,6 +85,36 @@ function RichText({
             >
               #{token.value}
             </button>
+          )
+        if (token.type === "mention") {
+          const person = people.byUsername.get(token.value.toLowerCase())
+          if (!person)
+            return (
+              <span key={i} className="font-medium text-primary">
+                @{token.value}
+              </span>
+            )
+          return (
+            <ProfileHoverCard
+              key={i}
+              userId={person.id}
+              label={person.name || `@${person.username}`}
+              handle={person.username}
+              viewerId={viewerId}
+              className="font-medium text-primary hover:underline"
+            >
+              @{token.value}
+            </ProfileHoverCard>
+          )
+        }
+        if (token.type === "code")
+          return (
+            <code
+              key={i}
+              className="rounded-md border border-muted/30 bg-muted/10 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
+            >
+              {token.value}
+            </code>
           )
         if (token.type === "link")
           return (
@@ -88,6 +131,37 @@ function RichText({
         return <span key={i}>{token.value}</span>
       })}
     </>
+  )
+}
+
+function PostBody({
+  body,
+  viewerId,
+  onTagClick,
+}: {
+  body: string
+  viewerId: string | null
+  onTagClick: (tag: string) => void
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {splitCodeBlocks(body).map((segment, i) =>
+        segment.type === "code" ? (
+          <CodeBlock key={i} code={segment.value} language={segment.language} />
+        ) : (
+          <p
+            key={i}
+            className="text-[15px] leading-relaxed wrap-break-word whitespace-pre-line text-foreground/75"
+          >
+            <RichText
+              text={segment.value}
+              viewerId={viewerId}
+              onTagClick={onTagClick}
+            />
+          </p>
+        )
+      )}
+    </div>
   )
 }
 
@@ -129,6 +203,7 @@ function ActionButton({
 
 type PostCardProps = {
   post: ParsedFeedPost
+  viewerId: string | null
   isMine: boolean
   saved: boolean
   highlighted: boolean
@@ -143,6 +218,7 @@ const CLAMP_LENGTH = 320
 
 export function PostCard({
   post,
+  viewerId,
   isMine,
   saved,
   highlighted,
@@ -177,9 +253,8 @@ export function PostCard({
     (tag) => !kindFromTag(tag) && !agentsByTag.has(tag) && !inlineTags.has(tag)
   )
   const isLong = parsed.body.length > CLAMP_LENGTH
-  const authorHref = post.author.id.startsWith("demo-")
-    ? undefined
-    : userHref(post.author.id)
+  const isDemoAuthor = post.author.id.startsWith("demo-")
+  const [embeddedAgent, ...otherAgents] = agents
 
   useEffect(() => {
     if (highlighted)
@@ -285,14 +360,17 @@ export function PostCard({
         )}
 
         <header className="flex items-start gap-3">
-          {authorHref ? (
-            <Link
-              href={authorHref}
+          {!isDemoAuthor ? (
+            <ProfileHoverCard
+              userId={post.author.id}
+              label={post.author.label}
+              handle={post.author.handle}
+              viewerId={viewerId}
               className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <UserAvatar seed={post.author.id} label={post.author.label} />
               {author}
-            </Link>
+            </ProfileHoverCard>
           ) : (
             <span className="flex min-w-0 items-center gap-3">
               <UserAvatar seed={post.author.id} label={post.author.label} />
@@ -351,14 +429,19 @@ export function PostCard({
           )}
           {parsed.body && (
             <div className="relative">
-              <p
+              <div
                 className={cn(
-                  "text-[15px] leading-relaxed wrap-break-word whitespace-pre-line text-foreground/75",
-                  isLong && !expanded && "line-clamp-4"
+                  isLong &&
+                    !expanded &&
+                    "max-h-36 overflow-hidden mask-b-from-60% mask-b-to-100%"
                 )}
               >
-                <RichText text={parsed.body} onTagClick={onTagClick} />
-              </p>
+                <PostBody
+                  body={parsed.body}
+                  viewerId={viewerId}
+                  onTagClick={onTagClick}
+                />
+              </div>
               {isLong && (
                 <button
                   type="button"
@@ -389,12 +472,14 @@ export function PostCard({
           </a>
         )}
 
-        {(agents.length > 0 || chipTags.length > 0) && (
+        {embeddedAgent && <AgentEmbed agent={embeddedAgent} />}
+
+        {(otherAgents.length > 0 || chipTags.length > 0) && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {agents.map((agent) => (
+            {otherAgents.map((agent) => (
               <Link
                 key={agent.id}
-                href={`/agents/${agent.id}`}
+                href={agentHref(agent.id)}
                 className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 font-mono text-[11px] text-primary transition-colors hover:border-primary/50 hover:bg-primary/10"
               >
                 <span className="text-primary/60">re:</span> {agent.name}

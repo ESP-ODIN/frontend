@@ -52,6 +52,7 @@ export default async function Page({ searchParams }: PageProps) {
       />
 
       <MyPosts
+        viewerId={account.id}
         posts={profile.posts}
         mentionedAgents={profile.mentionedAgents}
       />

@@ -22,7 +22,7 @@ import { AgentCard } from "@/components/agent/agent-card"
 import { UserAvatar } from "@/components/community/user-avatar"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
-import { FollowCreatorButton } from "@/components/creator/follow-creator-button"
+import { FollowButton } from "@/components/community/follow-button"
 import { CreatorStats } from "@/components/profile/creator/creator-stats"
 import { GithubLink } from "@/components/profile/creator/github-link"
 import { Portfolio } from "@/components/profile/creator/portfolio"
@@ -125,8 +125,8 @@ export default async function Page({ params }: PageProps) {
               )}
             </div>
             {!identity.isMe && (
-              <FollowCreatorButton
-                creatorId={id}
+              <FollowButton
+                userId={id}
                 isLoggedIn={identity.viewerId !== null}
               />
             )}

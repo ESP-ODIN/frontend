@@ -4,12 +4,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Inbox, PenLine, Search, X } from "lucide-react"
+import { ArrowUp, Inbox, PenLine, Search, X } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
 import type { Creator } from "@/lib/agents/creator"
 import { cn } from "@/lib/utils"
-import { getFollowedCreatorIds } from "@/lib/api/catalog/follows"
+import { getFollowingIds } from "@/lib/api/social/follows"
 import { kindFromTag, POST_KINDS, toTag } from "@/lib/social/content"
 import {
   FEED_TABS,
@@ -38,6 +38,8 @@ import { PostCard } from "@/components/community/post-card"
 import { DevMark } from "@/components/dev/dev-mark"
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const PAGE_SIZE = 10
+const REFRESH_MS = 60_000
 
 type CommunityFeedProps = {
   me: { id: string; label: string } | null
@@ -69,7 +71,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
 
   const load = useCallback(async () => {
     const id = ++loadId.current
-    const followed = await getFollowedCreatorIds()
+    const followed = await getFollowingIds()
     const next = await loadFeedAction(followed).catch((): FeedResult => ({
       source: "api",
       posts: [],
@@ -99,9 +101,23 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   }, [load])
 
   const compose = searchParams.get("compose") === "1"
+  const sharedAgent = searchParams.get("agent") ?? undefined
   useEffect(() => {
-    if (compose) composerRef.current?.focus()
-  }, [compose])
+    if (compose) composerRef.current?.focus({ agent: sharedAgent })
+  }, [compose, sharedAgent])
+
+  const [incoming, setIncoming] = useState<FeedPost[]>([])
+  useEffect(() => {
+    if (result?.source !== "api") return
+    const timer = setInterval(async () => {
+      if (document.hidden) return
+      const next = await loadFeedAction(await getFollowingIds()).catch(
+        () => null
+      )
+      if (next?.source === "api") setIncoming(next.posts)
+    }, REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [result?.source])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -135,6 +151,26 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     ]
   }, [parsed, tab, kind, tag, query, savedIds, pinnedIds])
   const tags = useMemo(() => popularTags(parsed), [parsed])
+
+  const filterKey = `${tab}|${kind}|${tag}|${query}`
+  const [paging, setPaging] = useState({ key: filterKey, limit: PAGE_SIZE })
+  const limit = paging.key === filterKey ? paging.limit : PAGE_SIZE
+  const shown = visible.slice(0, limit)
+  const showMore = useCallback(
+    () => setPaging({ key: filterKey, limit: limit + PAGE_SIZE }),
+    [filterKey, limit]
+  )
+
+  const newCount = useMemo(() => {
+    const known = new Set(posts.map((post) => post.id))
+    return incoming.filter((post) => !known.has(post.id)).length
+  }, [incoming, posts])
+
+  function showIncoming() {
+    setPosts(incoming)
+    setIncoming([])
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   const agentsByTag = useMemo(
     () => new Map(agents.map((agent) => [toTag(agent.name), agent])),
@@ -455,13 +491,26 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
           />
         ) : (
           <ul className="flex flex-col gap-4">
-            {visible.map((post, i) => (
+            {newCount > 0 && (
+              <li className="sticky top-40 z-30 -mb-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={showIncoming}
+                  className="inline-flex animate-in items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/30 duration-300 fade-in-0 slide-in-from-top-2 hover:bg-primary/90"
+                >
+                  <ArrowUp className="size-4" />
+                  {newCount} new post{newCount === 1 ? "" : "s"}
+                </button>
+              </li>
+            )}
+            {shown.map((post, i) => (
               <li
                 key={post.id}
                 className="animate-in duration-500 fade-in-0 fill-mode-both slide-in-from-bottom-3"
                 style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
               >
                 <PostCard
+                  viewerId={me?.id ?? null}
                   post={post}
                   isMine={
                     Boolean(me && post.author.id === me.id) ||
@@ -477,9 +526,13 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
                 />
               </li>
             ))}
-            <li className="py-6 text-center font-mono text-xs text-muted-foreground">
-              You&apos;re all caught up ✦
-            </li>
+            {shown.length < visible.length ? (
+              <LoadMore onVisible={showMore} />
+            ) : (
+              <li className="py-6 text-center font-mono text-xs text-muted-foreground">
+                You&apos;re all caught up ✦
+              </li>
+            )}
           </ul>
         )}
       </main>
@@ -497,6 +550,27 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         />
       </div>
     </div>
+  )
+}
+
+function LoadMore({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && onVisible(),
+      { rootMargin: "400px 0px" }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [onVisible])
+
+  return (
+    <li ref={ref}>
+      <FeedSkeleton count={1} />
+    </li>
   )
 }
 

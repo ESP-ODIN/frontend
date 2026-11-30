@@ -20,10 +20,10 @@ export const API_GAPS = {
     agentInteractions:
       "like / dislike / save are stored in localStorage, counts are not in the API",
     monthlyInstalls: "no monthly installs endpoint in the API",
-    follows:
-      "creator follows: stored in this browser's localStorage, no API yet (followers count not available)",
     submissions:
       "review status: the API has no publication status yet, submissions are kept in this browser's localStorage",
+    reviews:
+      "reviews: no review route in the marketplace API, they are kept in this browser's localStorage and only you see them",
     securityReview: "review steps and duration hardcoded in SECURITY_REVIEW",
     manifestScan: "manifest scan is faked, no API endpoint",
   },
@@ -69,6 +69,8 @@ export const API_GAPS = {
       "GET /auth/availability doesn't exist in the auth API (404): a taken email or username is only caught on submit (409)",
   },
   social: {
+    follows:
+      "follows: stored in this browser's localStorage, no follow API yet (followers are unknown)",
     author:
       "author: the social API only returns author_id, the start of the id is shown",
     comments:
@@ -83,6 +85,8 @@ export const API_GAPS = {
       "badges: no badge API, they are computed in the front from agents, installs and posts",
     demoPosts:
       "demo posts: the social API is unreachable (SOCIAL_API_URL), nothing here is stored and likes stay in this tab",
+    agentDiscussions:
+      "agent discussions: no GET /posts?tag= route in the social API, they are gathered from the posts of catalog creators and people you follow",
     landingFeed: "hardcoded feed posts, not the social API",
   },
 } as const

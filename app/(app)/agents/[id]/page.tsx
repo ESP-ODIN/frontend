@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 
 import { getAgent } from "@/lib/api/catalog/agents"
-import { getSessionAccount, isAuthenticated } from "@/lib/auth/session"
+import { accountDisplay, getCurrentUser } from "@/lib/auth/current-user"
 
 import { Separator } from "@/components/ui/separator"
 import { AgentBreadcrumb } from "@/components/agent/detail/breadcrumb"
@@ -33,13 +33,13 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps) {
   const { id } = await params
-  const [agent, isLoggedIn, account] = await Promise.all([
-    getAgent(id),
-    isAuthenticated(),
-    getSessionAccount(),
-  ])
-
+  const [agent, user] = await Promise.all([getAgent(id), getCurrentUser()])
   if (!agent) notFound()
+
+  const isLoggedIn = user !== null
+  const viewer = user
+    ? { id: user.id, label: accountDisplay(user).title }
+    : null
 
   return (
     <div className="flex flex-col gap-8 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
@@ -50,7 +50,7 @@ export default async function Page({ params }: PageProps) {
         <AgentHeader
           agent={agent}
           isLoggedIn={isLoggedIn}
-          viewerId={account?.id}
+          viewerId={user?.id}
         />
       </ScrollReveal>
       <ScrollReveal delay={120} className="flex flex-col gap-8">
@@ -61,7 +61,7 @@ export default async function Page({ params }: PageProps) {
 
       <div className="flex flex-col gap-10 lg:flex-row">
         <ScrollReveal delay={160} className="min-w-0 flex-1">
-          <AgentTabsSection agent={agent} />
+          <AgentTabsSection agent={agent} viewer={viewer} />
         </ScrollReveal>
         <AgentSidebar agent={agent} />
       </div>

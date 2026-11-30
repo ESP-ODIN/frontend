@@ -24,7 +24,7 @@ import {
 import { creatorHref } from "@/lib/navigation/routes"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
-import { FollowCreatorButton } from "@/components/creator/follow-creator-button"
+import { FollowButton } from "@/components/community/follow-button"
 import { UserAvatar } from "@/components/community/user-avatar"
 
 const TRENDS: Record<
@@ -258,8 +258,8 @@ export function FeedSidebar({
                       </span>
                     </span>
                   </Link>
-                  <FollowCreatorButton
-                    creatorId={creator.id}
+                  <FollowButton
+                    userId={creator.id}
                     isLoggedIn={isLoggedIn}
                     size="compact"
                   />

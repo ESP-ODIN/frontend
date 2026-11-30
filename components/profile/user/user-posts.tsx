@@ -21,6 +21,7 @@ import { PostCard } from "@/components/community/post-card"
 type UserPostsProps = {
   result: UserPostsResult
   isMe: boolean
+  viewerId: string | null
   mentionedAgents: Agent[]
   loginNext: string
   empty?: { icon: typeof MessageSquare; message: string }
@@ -44,6 +45,7 @@ function EmptyState({
 export function UserPosts({
   result,
   isMe,
+  viewerId,
   mentionedAgents,
   loginNext,
   empty,
@@ -168,6 +170,7 @@ export function UserPosts({
         {parsed.map((post) => (
           <li key={post.id}>
             <PostCard
+              viewerId={viewerId}
               post={post}
               isMine={post.reason === "mine"}
               saved={savedIds.has(post.id)}

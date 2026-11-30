@@ -9,12 +9,15 @@ import type { AgentDetail } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
 import { API_GAPS } from "@/lib/api/gaps"
 
+import { AgentDiscussions } from "@/components/agent/detail/discussions"
 import { AgentOverview } from "@/components/agent/detail/overview"
+import { AgentReviews } from "@/components/agent/detail/reviews"
 import { IconTile } from "@/components/shared/icon-tile"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentTabsSectionProps = {
   agent: AgentDetail
+  viewer: { id: string; label: string } | null
 }
 
 type UpcomingTab = {
@@ -28,6 +31,8 @@ type Tab = { id: string; label: string; upcoming?: UpcomingTab }
 
 const tabs: Tab[] = [
   { id: "overview", label: "Overview" },
+  { id: "reviews", label: "Reviews" },
+  { id: "discussions", label: "Discussions" },
   {
     id: "changelog",
     label: "Changelog",
@@ -63,7 +68,7 @@ function UpcomingPanel({ upcoming }: { upcoming: UpcomingTab }) {
   )
 }
 
-export function AgentTabsSection({ agent }: AgentTabsSectionProps) {
+export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
   const [activeId, setActiveId] = useState(tabs[0].id)
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
 
@@ -96,6 +101,10 @@ export function AgentTabsSection({ agent }: AgentTabsSectionProps) {
 
       {active.upcoming ? (
         <UpcomingPanel key={active.id} upcoming={active.upcoming} />
+      ) : active.id === "reviews" ? (
+        <AgentReviews agentId={agent.id} viewer={viewer} />
+      ) : active.id === "discussions" ? (
+        <AgentDiscussions agent={agent} viewerId={viewer?.id ?? null} />
       ) : (
         <AgentOverview agent={agent} />
       )}

@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { Bot, Hash, ImageIcon, Loader2, Send, X } from "lucide-react"
+import { Bot, Code2, Hash, ImageIcon, Loader2, Send, X } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
@@ -27,8 +27,9 @@ import type { PostKind } from "@/lib/social/types"
 
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
+import { useComposerSuggestions } from "@/components/community/composer-suggestions"
 
-export type ComposerHandle = { focus: () => void }
+export type ComposerHandle = { focus: (options?: { agent?: string }) => void }
 
 type ComposerProps = {
   me: { id: string; label: string } | null
@@ -112,11 +113,43 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
     const bodyRef = useRef<HTMLTextAreaElement>(null)
 
     useImperativeHandle(ref, () => ({
-      focus: () => {
+      focus: (options) => {
         setOpen(true)
+        const agent = options?.agent
+        if (agent)
+          setLinkedAgents((current) =>
+            current.includes(agent) ? current : [...current, agent]
+          )
         requestAnimationFrame(() => bodyRef.current?.focus())
       },
     }))
+
+    function replaceBody(next: string, caret: number) {
+      setBody(next)
+      requestAnimationFrame(() => {
+        bodyRef.current?.focus()
+        bodyRef.current?.setSelectionRange(caret, caret)
+      })
+    }
+
+    const suggestions = useComposerSuggestions({
+      agents,
+      tags: suggestedTags,
+      value: body,
+      onChange: replaceBody,
+    })
+
+    function insertCodeBlock() {
+      const node = bodyRef.current
+      const caret = node?.selectionStart ?? body.length
+      const before = body.slice(0, caret)
+      const lead = before && !before.endsWith("\n") ? "\n\n" : ""
+      const snippet = `${lead}\`\`\`\n`
+      replaceBody(
+        `${before}${snippet}\n\`\`\`\n${body.slice(caret)}`,
+        before.length + snippet.length
+      )
+    }
 
     useEffect(() => {
       const node = bodyRef.current
@@ -250,25 +283,38 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
                 className="animate-in bg-transparent text-lg font-bold text-foreground duration-200 fade-in-0 outline-none slide-in-from-top-1 placeholder:text-muted-foreground/60"
               />
             )}
-            <textarea
-              ref={bodyRef}
-              value={body}
-              rows={open ? 3 : 1}
-              onFocus={() => setOpen(true)}
-              onChange={(event) => setBody(event.target.value)}
-              placeholder={
-                open
-                  ? "What did you learn running agents today?"
-                  : "Share what you learned…"
-              }
-              aria-label="Post content"
-              className={cn(
-                "w-full resize-none bg-transparent leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/70",
-                open
-                  ? "min-h-20 text-[15px]"
-                  : "h-10 rounded-xl bg-muted/10 px-4 py-2 text-sm"
-              )}
-            />
+            <div className="relative">
+              <textarea
+                ref={bodyRef}
+                value={body}
+                rows={open ? 3 : 1}
+                onFocus={() => setOpen(true)}
+                onBlur={suggestions.close}
+                onChange={(event) => {
+                  setBody(event.target.value)
+                  suggestions.update(
+                    event.target.value,
+                    event.target.selectionStart
+                  )
+                }}
+                onKeyDown={(event) => {
+                  suggestions.onKeyDown(event)
+                }}
+                placeholder={
+                  open
+                    ? "What did you learn running agents today?"
+                    : "Share what you learned…"
+                }
+                aria-label="Post content"
+                className={cn(
+                  "w-full resize-none bg-transparent leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/70",
+                  open
+                    ? "min-h-20 text-[15px]"
+                    : "h-10 rounded-xl bg-muted/10 px-4 py-2 text-sm"
+                )}
+              />
+              {suggestions.menu}
+            </div>
           </div>
         </div>
 
@@ -470,10 +516,19 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
                   <Icon className="size-[18px]" />
                 </button>
               ))}
+              <button
+                type="button"
+                aria-label="Add a code block"
+                title="Add a code block"
+                onClick={insertCodeBlock}
+                className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+              >
+                <Code2 className="size-[18px]" />
+              </button>
 
               <span className="ml-auto flex items-center gap-3">
                 <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
-                  ⌘ + Enter
+                  @ mention · # agent · ⌘ + Enter
                 </span>
                 <CharRing used={content.length} max={MAX_POST_LENGTH} />
                 <button

@@ -1,4 +1,4 @@
-// Bouton pour suivre un créateur.
+// Bouton pour suivre une personne.
 
 "use client"
 
@@ -6,14 +6,14 @@ import { useRef } from "react"
 import { Check, UserPlus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useCreatorFollow } from "@/hooks/use-creator-follow"
+import { useFollow } from "@/hooks/use-follow"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { DevMark } from "@/components/dev/dev-mark"
 
-type FollowCreatorButtonProps = {
-  creatorId: string
+type FollowButtonProps = {
+  userId: string
   isLoggedIn: boolean
   size?: "default" | "compact"
   className?: string
@@ -27,13 +27,13 @@ const SIZES = {
   default: "h-8 gap-1.5 px-3 text-sm [&_svg]:size-3.5",
 }
 
-export function FollowCreatorButton({
-  creatorId,
+export function FollowButton({
+  userId,
   isLoggedIn,
   size = "default",
   className,
-}: FollowCreatorButtonProps) {
-  const { following, toggle } = useCreatorFollow(creatorId, isLoggedIn)
+}: FollowButtonProps) {
+  const { following, toggle } = useFollow(userId, isLoggedIn)
   const Icon = following ? Check : UserPlus
   const burst = useExplosion<HTMLSpanElement>()
   const iconRef = useRef<HTMLSpanElement>(null)
@@ -70,7 +70,7 @@ export function FollowCreatorButton({
           {following ? "Following" : "Follow"}
         </button>
       </span>
-      <DevMark kind="mock" note={API_GAPS.catalog.follows} />
+      <DevMark kind="mock" note={API_GAPS.social.follows} />
     </span>
   )
 }

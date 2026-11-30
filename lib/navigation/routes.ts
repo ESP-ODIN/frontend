@@ -21,3 +21,11 @@ export function userHref(userId: string): string {
 export function tagHref(tag: string): string {
   return `/marketplace?tag=${encodeURIComponent(tag)}`
 }
+
+export function loginHref(next: string): string {
+  return `/login?next=${encodeURIComponent(next)}`
+}
+
+export function shareAgentHref(agentName: string): string {
+  return `/community?compose=1&agent=${encodeURIComponent(agentName)}`
+}

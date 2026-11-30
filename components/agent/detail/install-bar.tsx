@@ -2,12 +2,14 @@
 
 "use client"
 
-import { Bookmark, ThumbsDown, ThumbsUp } from "lucide-react"
+import Link from "next/link"
+import { Bookmark, Share2, ThumbsDown, ThumbsUp } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
 import { formatCompactCount } from "@/lib/format/count"
 import { useAgentInteractions } from "@/hooks/use-agent-interactions"
 import { API_GAPS } from "@/lib/api/gaps"
+import { shareAgentHref } from "@/lib/navigation/routes"
 
 import { CopyCommand } from "@/components/motion/copy-command"
 import { ActionButton } from "@/components/agent/detail/action-button"
@@ -108,6 +110,14 @@ export function AgentInstallBar({ agent, isLoggedIn }: AgentInstallBarProps) {
           className={PILL}
         />
       </span>
+
+      <Link
+        href={shareAgentHref(agent.name)}
+        className={`${PILL} inline-flex h-9 items-center gap-1.5 px-3.5 text-sm font-medium text-foreground/80 hover:text-foreground`}
+      >
+        <Share2 className="size-4" />
+        Share
+      </Link>
 
       <DevMark kind="mock" note={API_GAPS.catalog.agentInteractions} />
     </div>

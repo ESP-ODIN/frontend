@@ -5,7 +5,7 @@ import { formatTimeAgo } from "@/lib/format/time-ago"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { CreatorLink } from "@/components/agent/creator-link"
-import { FollowCreatorButton } from "@/components/creator/follow-creator-button"
+import { FollowButton } from "@/components/community/follow-button"
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { Badge } from "@/components/ui/badge"
 import { DevMark } from "@/components/dev/dev-mark"
@@ -34,8 +34,8 @@ export function AgentHeader({ agent, isLoggedIn, viewerId }: AgentHeaderProps) {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
           <CreatorLink agent={agent} />
           {viewerId !== agent.creator_id && (
-            <FollowCreatorButton
-              creatorId={agent.creator_id}
+            <FollowButton
+              userId={agent.creator_id}
               isLoggedIn={isLoggedIn}
               size="compact"
             />

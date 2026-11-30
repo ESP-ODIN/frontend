@@ -45,7 +45,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   }
 })
 
-function accountDisplay(user: CurrentUser): AccountDisplay {
+export function accountDisplay(user: CurrentUser): AccountDisplay {
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ")
   const handle = user.username ? `@${user.username}` : undefined
   return {
