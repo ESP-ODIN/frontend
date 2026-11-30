@@ -6,10 +6,13 @@ import {
   checkAvailability,
   login,
   register,
+  requestPasswordReset,
+  resetPassword,
   type AuthResult,
   type AvailabilityField,
   type LoginPayload,
   type RegisterPayload,
+  type ResetPasswordPayload,
 } from "@/lib/api/auth"
 import { clearSession, setSession } from "@/lib/auth/session"
 
@@ -43,4 +46,12 @@ export async function logoutAction(): Promise<void> {
 
 export async function checkAvailabilityAction(field: AvailabilityField, value: string): Promise<boolean | null> {
   return checkAvailability(field, value)
+}
+
+export async function forgotPasswordAction(email: string): Promise<AuthResult> {
+  return requestPasswordReset(email)
+}
+
+export async function resetPasswordAction(payload: ResetPasswordPayload): Promise<AuthResult> {
+  return resetPassword(payload)
 }

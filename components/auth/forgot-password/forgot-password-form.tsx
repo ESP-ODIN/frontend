@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { requestPasswordReset } from "@/lib/api/auth"
+import { forgotPasswordAction } from "@/lib/auth/actions"
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("")
@@ -17,7 +17,7 @@ export function ForgotPasswordForm() {
     setError(null)
 
     setIsSubmitting(true)
-    const result = await requestPasswordReset(email)
+    const result = await forgotPasswordAction(email.trim())
     setIsSubmitting(false)
 
     if (!result.ok) {

@@ -4,7 +4,7 @@ import { SESSION_COOKIE } from "@/lib/auth/constants"
 import { safeRedirectPath } from "@/lib/auth/redirect"
 
 const PROTECTED_ROUTES = ["/publish", "/profile"]
-const AUTH_ROUTES = ["/login", "/register"]
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"]
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/publish/:path*", "/profile/:path*", "/login", "/register"],
+  matcher: ["/publish/:path*", "/profile/:path*", "/login", "/register", "/forgot-password", "/reset-password"],
 }
