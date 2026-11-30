@@ -59,3 +59,21 @@ docker run --rm -p 3000:3000 \
 ```
 
 </details>
+
+## CI/CD
+
+Chaque pull request est vérifiée automatiquement par GitHub Actions
+(`.github/workflows/ci.yml`) :
+
+- **lint** : ESLint (`pnpm lint`) et vérification des types TypeScript (`pnpm typecheck`) ;
+- **build** : build de production Next.js (`pnpm build`).
+
+Le merge dans `main` n'est possible que si lint et build sont verts. À savoir :
+
+- `pnpm build` utilise webpack (`next build --webpack`) car Turbopack plante sur les
+  polices Google en production ; `pnpm dev` reste sur Turbopack ;
+- trois règles ESLint « React Compiler » sont en warning le temps de corriger le code
+  existant (~20 occurrences, visibles avec `pnpm lint`).
+
+Détails dans [docs/PIPELINE.md](docs/PIPELINE.md).
+
