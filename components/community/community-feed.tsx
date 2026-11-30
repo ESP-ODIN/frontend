@@ -97,6 +97,12 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     void load()
   }, [load])
 
+  // ?compose=1 (depuis le ⌘K « Write a post ») : ouvre directement l'éditeur.
+  const compose = searchParams.get("compose") === "1"
+  useEffect(() => {
+    if (compose) composerRef.current?.focus()
+  }, [compose])
+
   // Raccourcis : "n" écrit un post, "/" cherche, Échap vide les filtres.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {

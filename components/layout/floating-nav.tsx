@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { ArrowRight, Menu, Search, Upload, X } from "lucide-react"
+import { ArrowRight, Menu, Plus, Search, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -34,6 +34,74 @@ function getActiveHref(links: NavLink[], pathname: string): string | undefined {
     .filter((link) => link.href.startsWith("/"))
     .filter((link) => [link.href, ...(sectionAliases[link.href] ?? [])].some((base) => matches(pathname, base)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
+}
+
+/**
+ * Liens principaux dans une pilule, avec un indicateur qui glisse d'une section à l'autre :
+ * la nav vit dans le layout, elle n'est pas remontée entre deux pages, d'où la transition.
+ */
+function NavLinks({ links, activeHref }: { links: NavLink[]; activeHref?: string }) {
+  const listRef = useRef<HTMLUListElement>(null)
+  const itemRefs = useRef(new Map<string, HTMLLIElement>())
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null)
+
+  const measure = useCallback(() => {
+    const item = activeHref ? itemRefs.current.get(activeHref) : undefined
+    setIndicator(item ? { left: item.offsetLeft, width: item.offsetWidth } : null)
+  }, [activeHref])
+
+  useLayoutEffect(measure, [measure])
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [measure])
+
+  if (links.length === 0) return null
+
+  return (
+    <ul
+      ref={listRef}
+      className="relative col-start-2 hidden items-center gap-0.5 rounded-full border border-muted/25 bg-muted/5 p-1 lg:flex"
+    >
+      {indicator && (
+        <span
+          aria-hidden
+          className="absolute inset-y-1 rounded-full bg-background shadow-sm ring-1 ring-muted/40 transition-[left,width] duration-300 ease-out motion-reduce:transition-none"
+          style={{ left: indicator.left, width: indicator.width }}
+        >
+          <span className="absolute inset-x-3 -bottom-1 h-0.5 rounded-full bg-linear-to-r from-[#e85d04] to-[#ffb35c] shadow-[0_2px_8px_rgba(232,93,4,0.45)]" />
+        </span>
+      )}
+      {links.map((link) => {
+        const active = link.href === activeHref
+        return (
+          <li
+            key={link.href}
+            ref={(node) => {
+              if (node) itemRefs.current.set(link.href, node)
+              else itemRefs.current.delete(link.href)
+            }}
+            className="relative"
+          >
+            <Link
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex items-center rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                active ? "font-medium text-foreground" : "text-foreground/65 hover:text-foreground"
+              )}
+            >
+              {link.label}
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 type FloatingNavProps = {
@@ -89,77 +157,51 @@ export function FloatingNav({
   return (
     <>
       <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4">
+        {/* Grille 3 colonnes : les liens restent au centre exact, quelle que soit la largeur des côtés. */}
         <nav
           className={cn(
-            "flex w-full max-w-3xl items-center justify-between gap-1 rounded-full border border-muted/30 bg-background/70 shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-500 ease-out sm:gap-2",
-            scrolled ? "max-w-2xl px-2 py-2" : "px-2.5 py-2 sm:px-3 sm:py-2.5"
+            "grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full border border-muted/30 bg-background/70 shadow-lg shadow-black/5 backdrop-blur-xl transition-all duration-500 ease-out",
+            scrolled ? "max-w-3xl px-2 py-1.5" : "max-w-5xl px-2.5 py-2 sm:px-3"
           )}
         >
-          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2 rounded-full py-1 pl-1">
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2 justify-self-start rounded-full py-1 pl-1">
             <Logo showName={!scrolled} />
           </Link>
 
-          <ul className="hidden items-center gap-1 lg:flex">
-            {links.map((link) => {
-              const active = link.href === activeHref
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative flex items-center rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition-colors",
-                      active
-                        ? "font-medium text-foreground"
-                        : "text-foreground/70 hover:bg-muted/10 hover:text-foreground"
-                    )}
-                  >
-                    {link.label}
-                    {active && (
-                      <span
-                        aria-hidden
-                        className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-linear-to-r from-[#e85d04] to-[#ffb35c] shadow-[0_2px_8px_rgba(232,93,4,0.45)] animate-in fade-in-0 motion-reduce:animate-none"
-                      />
-                    )}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <NavLinks links={links} activeHref={activeHref} />
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="col-start-3 flex shrink-0 items-center gap-1.5 justify-self-end">
             <DialogPrimitive.Trigger
               handle={commandMenuHandle}
               aria-label="Search"
-              className="hidden size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/10 hover:text-foreground sm:flex"
+              className={cn(
+                "hidden h-8 shrink-0 items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors hover:bg-muted/10 hover:text-foreground sm:flex",
+                scrolled ? "w-8 justify-center" : "w-8 justify-center xl:w-auto xl:border xl:border-muted/30 xl:pr-1.5 xl:pl-3"
+              )}
             >
               <Search className="size-4" />
+              {!scrolled && (
+                <>
+                  <span className="hidden xl:inline">Search</span>
+                  <kbd className="hidden rounded-md border border-muted/30 bg-muted/10 px-1.5 py-0.5 font-mono text-[10px] leading-none xl:inline">
+                    ⌘K
+                  </kbd>
+                </>
+              )}
             </DialogPrimitive.Trigger>
 
             {showPublish && (
-              <Magnetic>
-                {scrolled ? (
-                  <Button
-                    className="fx-shine rounded-full"
-                    size="icon-sm"
-                    aria-label="Publish an agent"
-                    render={<Link href="/publish" />}
-                  >
-                    <Upload />
-                  </Button>
-                ) : (
-                  <Button
-                    className="fx-shine rounded-full px-3 sm:px-4"
-                    size="sm"
-                    icon={ArrowRight}
-                    iconPosition="right"
-                    render={<Link href="/publish" />}
-                  >
-                    <span className="hidden sm:inline">Publish an agent</span>
-                    <span className="sm:hidden">Publish</span>
-                  </Button>
+              <Link
+                href="/publish"
+                aria-label="Publish an agent"
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary ring-1 ring-primary/25 transition-colors ring-inset hover:bg-primary/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  scrolled ? "w-8" : "w-8 sm:w-auto sm:pr-3.5 sm:pl-3"
                 )}
-              </Magnetic>
+              >
+                <Plus className="size-4" />
+                {!scrolled && <span className="hidden sm:inline">Publish</span>}
+              </Link>
             )}
 
             {showCta && (
@@ -187,6 +229,8 @@ export function FloatingNav({
                 )}
               </Magnetic>
             )}
+
+            <span aria-hidden className="mx-0.5 hidden h-5 w-px bg-muted/40 sm:block" />
 
             <ProfileMenu isLoggedIn={isLoggedIn} loginHref={loginHref} account={account} />
 
@@ -283,7 +327,7 @@ export function FloatingNav({
         </DialogPrimitive.Root>
       )}
 
-      <CommandMenu />
+      <CommandMenu isLoggedIn={isLoggedIn} />
     </>
   )
 }

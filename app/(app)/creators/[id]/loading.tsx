@@ -5,10 +5,10 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Loading the creator"
-      className="mx-auto flex max-w-7xl animate-in flex-col gap-8 px-4 py-6 duration-500 fade-in-0 sm:px-6 lg:px-10 lg:py-8"
+      className="flex animate-in flex-col gap-10 py-6 duration-500 fade-in-0 lg:py-8"
     >
       <div className="flex items-center gap-4">
-        <Skeleton className="size-16 shrink-0 rounded-full" />
+        <Skeleton className="size-20 shrink-0 rounded-full" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-3 w-16" />
           <Skeleton className="h-8 w-40" />

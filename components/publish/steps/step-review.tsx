@@ -39,7 +39,7 @@ export function StepReview() {
       const result = await publishAgentAction(payload)
       if (result.ok) {
         const { name, version, type, category } = payload.manifest.package
-        // Suivi de la revue dans /profile?tab=creator, en attendant un statut côté API.
+        // Suivi de la revue dans /me/dashboard, en attendant un statut côté API.
         addSubmission({ name, version, type, category, runtime: payload.manifest.run.runtime })
         setIsReviewDialogOpen(true)
       }

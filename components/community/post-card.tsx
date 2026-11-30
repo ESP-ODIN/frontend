@@ -16,7 +16,7 @@ import {
 
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
-import { creatorHref } from "@/lib/agents/creator"
+import { userHref } from "@/lib/profiles/user"
 import { formatCompactCount } from "@/lib/format/count"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { kindFromTag, POST_KINDS, tokenize } from "@/lib/social/content"
@@ -185,7 +185,7 @@ export function PostCard({
   const isLong = parsed.body.length > CLAMP_LENGTH
   const authorHref = post.author.id.startsWith("demo-")
     ? undefined
-    : creatorHref(post.author.id)
+    : userHref(post.author.id)
 
   useEffect(() => {
     if (highlighted)

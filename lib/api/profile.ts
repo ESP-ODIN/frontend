@@ -14,6 +14,8 @@ export type CurrentUser = {
   firstName?: string
   lastName?: string
   bio?: string
+  /** URL du profil GitHub, https://github.com/… */
+  githubUrl?: string
   /** ISO 8601 */
   createdAt?: string
   /** "api" : données de GET /me ; "jwt" : seulement l'id et l'email du token. */
@@ -39,7 +41,7 @@ export function accountDisplay(user: CurrentUser): AccountDisplay {
   }
 }
 
-export type ProfileValues = { firstName: string; lastName: string; username: string; bio: string }
+export type ProfileValues = { firstName: string; lastName: string; username: string; bio: string; githubUrl: string }
 
 export type MutationResult = { ok: true } | { ok: false; error: string; field?: string }
 
@@ -49,19 +51,31 @@ export const PROFILE_NOTES = {
   email: "email change: no route in the auth API",
   password: "password change: no PUT /me/password route in the auth API, the form only validates locally",
   delete: "account deletion: no DELETE /me route in the auth API, nothing is deleted",
+  github: "GitHub link: no github_url field in the auth API, it is kept in this browser's localStorage and only you see it",
 }
 
 const PROFILE_STORAGE_KEY = "odin:profile-settings:v1"
-const EMPTY_PROFILE: ProfileValues = { firstName: "", lastName: "", username: "", bio: "" }
+const EMPTY_PROFILE: ProfileValues = { firstName: "", lastName: "", username: "", bio: "", githubUrl: "" }
+
+// Profil, organisation ou dépôt : https://github.com/nom(/chemin…)
+const GITHUB_URL_RE = /^https:\/\/github\.com\/[A-Za-z0-9-]{1,39}(\/[A-Za-z0-9._-]+)*\/?$/
+
+/** Lien GitHub valide (profil, organisation ou dépôt), ou vide. */
+export function isGithubUrlValid(value: string): boolean {
+  return value === "" || GITHUB_URL_RE.test(value)
+}
 
 /** Valeurs du formulaire de profil : celles de l'API si elle les a données, sinon le mock local. */
-export async function getProfileValues(user: Pick<CurrentUser, "firstName" | "lastName" | "username" | "bio" | "source">): Promise<ProfileValues> {
+export async function getProfileValues(
+  user: Pick<CurrentUser, "firstName" | "lastName" | "username" | "bio" | "githubUrl" | "source">
+): Promise<ProfileValues> {
   if (user.source === "api") {
     return {
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
       username: user.username ?? "",
       bio: user.bio ?? "",
+      githubUrl: user.githubUrl ?? "",
     }
   }
   try {
@@ -72,7 +86,7 @@ export async function getProfileValues(user: Pick<CurrentUser, "firstName" | "la
   }
 }
 
-/** À brancher sur PATCH /me { first_name, last_name, username, bio } (409 si le pseudo est pris). */
+/** À brancher sur PATCH /me { first_name, last_name, username, bio, github_url } (409 si le pseudo est pris). */
 export async function updateProfile(values: ProfileValues): Promise<MutationResult> {
   try {
     window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(values))

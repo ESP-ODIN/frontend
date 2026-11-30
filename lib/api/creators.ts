@@ -10,6 +10,8 @@ export type CreatorProfile = {
   lastName?: string
   bio?: string
   followersCount?: number
+  /** URL du profil GitHub, https://github.com/… */
+  githubUrl?: string
   /** ISO 8601, date d'inscription */
   createdAt?: string
 }
@@ -21,6 +23,7 @@ type ApiCreator = {
   last_name?: string
   bio?: string | null
   followers_count?: number
+  github_url?: string | null
   created_at?: string
 }
 
@@ -43,6 +46,7 @@ export const getCreatorProfile = cache(async (id: string): Promise<CreatorProfil
       lastName: data.last_name || undefined,
       bio: data.bio || undefined,
       followersCount: data.followers_count,
+      githubUrl: data.github_url || undefined,
       createdAt: data.created_at,
     }
   } catch {

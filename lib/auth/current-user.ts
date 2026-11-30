@@ -14,6 +14,7 @@ type ApiMe = {
   first_name?: string
   last_name?: string
   bio?: string | null
+  github_url?: string | null
   created_at?: string
 }
 
@@ -42,6 +43,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
         firstName: data.first_name || undefined,
         lastName: data.last_name || undefined,
         bio: data.bio || undefined,
+        githubUrl: data.github_url || undefined,
         createdAt: data.created_at,
         source: "api",
       }

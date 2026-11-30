@@ -1,14 +1,16 @@
 "use client"
 
-import { useTransition, type ComponentProps, type ReactNode } from "react"
+import { useEffect, useState, useTransition, type ComponentProps } from "react"
 import Link from "next/link"
 import { Menu } from "@base-ui/react/menu"
-import { ChevronRight, LogIn, LogOut, User, UserPlus } from "lucide-react"
+import { useTheme } from "next-themes"
+import { ArrowRight, LogOut, Monitor, Moon, Settings, Sun, User } from "lucide-react"
 
 import { logoutAction } from "@/lib/auth/actions"
 import { cn } from "@/lib/utils"
 import { PROFILE_NOTES, type AccountDisplay } from "@/lib/api/profile"
-import { DevMark } from "../dev/dev-mark"
+import { ACCOUNT_ROUTES } from "@/lib/navigation/account-routes"
+import { DevMark } from "@/components/dev/dev-mark"
 
 type ProfileMenuProps = {
   isLoggedIn: boolean
@@ -18,43 +20,77 @@ type ProfileMenuProps = {
   account?: AccountDisplay | null
 }
 
-const itemClass =
-  "group/item flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm outline-none select-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50"
+const THEMES = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+] as const
 
-function ItemIcon({ children, className }: { children: ReactNode; className?: string }) {
+const rowClass =
+  "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-foreground/85 outline-none select-none transition-colors data-highlighted:bg-muted/10 data-highlighted:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+
+/** Initiales du nom affiché (« Jane Doe » → JD, « @jdoe » → J, un email → sa première lettre). */
+function initials(title: string) {
+  const words = title.replace(/^@/, "").split(/[\s@._-]+/).filter(Boolean)
+  const letters = title.includes(" ") ? words.slice(0, 2) : words.slice(0, 1)
+  return letters.map((word) => word[0]).join("").toUpperCase() || "?"
+}
+
+function Avatar({ account, className }: { account?: AccountDisplay | null; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-muted/30 bg-muted/10 text-muted-foreground transition-colors [&_svg]:size-4",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-orange-400 font-semibold text-primary-foreground",
         className
       )}
     >
-      {children}
+      {account ? initials(account.title) : <User className="size-4" />}
     </span>
   )
 }
 
-function ItemText({ title, description }: { title: string; description: string }) {
+function LinkRow({ href, className, ...props }: ComponentProps<typeof Menu.LinkItem> & { href: string }) {
+  return <Menu.LinkItem closeOnClick render={<Link href={href} />} className={cn(rowClass, className)} {...props} />
+}
+
+function Separator() {
+  return <Menu.Separator className="mx-1 my-1.5 h-px bg-muted/30" />
+}
+
+/** Choix du thème directement dans le menu, sans le refermer. */
+function ThemeRow() {
+  const { theme, setTheme } = useTheme()
+  // next-themes ne connaît le thème qu'une fois monté côté client.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
   return (
-    <span className="flex min-w-0 flex-col">
-      <span className="font-medium text-foreground">{title}</span>
-      <span className="text-xs text-muted-foreground">{description}</span>
-    </span>
+    <div className="flex items-center justify-between gap-3 px-2.5 py-1">
+      <span className="text-sm text-foreground/85">Theme</span>
+      <Menu.RadioGroup
+        value={mounted ? (theme ?? "system") : null}
+        onValueChange={(value: string) => setTheme(value)}
+        aria-label="Theme"
+        className="flex items-center gap-0.5 rounded-full border border-muted/30 p-0.5"
+      >
+        {THEMES.map((option) => (
+          <Menu.RadioItem
+            key={option.value}
+            value={option.value}
+            closeOnClick={false}
+            aria-label={option.label}
+            title={option.label}
+            className="flex size-6 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors data-checked:bg-primary data-checked:text-primary-foreground data-highlighted:not-data-checked:bg-muted/15 data-highlighted:not-data-checked:text-foreground"
+          >
+            <option.icon className="size-3.5" />
+          </Menu.RadioItem>
+        ))}
+      </Menu.RadioGroup>
+    </div>
   )
 }
 
-function NavLinkItem({ href, ...props }: ComponentProps<typeof Menu.LinkItem> & { href: string }) {
-  return (
-    <Menu.LinkItem
-      closeOnClick
-      render={<Link href={href} />}
-      className={cn(itemClass, "data-highlighted:bg-primary/10")}
-      {...props}
-    />
-  )
-}
-
-/** Bouton profil de la nav, toujours présent : connexion / inscription, ou déconnexion. */
+/** Bouton compte de la nav : accès au profil, réglages et thème ; connexion / inscription sinon. */
 export function ProfileMenu({ isLoggedIn, loginHref, account }: ProfileMenuProps) {
   const [isPending, startTransition] = useTransition()
 
@@ -67,13 +103,13 @@ export function ProfileMenu({ isLoggedIn, loginHref, account }: ProfileMenuProps
       <Menu.Trigger
         aria-label="Account"
         className={cn(
-          "relative flex size-8 shrink-0 items-center justify-center rounded-full transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "relative flex size-8 shrink-0 items-center justify-center rounded-full text-xs transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           isLoggedIn
-            ? "bg-linear-to-br from-primary to-orange-400 text-primary-foreground shadow-md shadow-primary/25 hover:brightness-110 data-popup-open:brightness-110"
+            ? "shadow-md shadow-primary/25 hover:brightness-110 data-popup-open:ring-2 data-popup-open:ring-primary/40"
             : "border border-muted/50 text-muted-foreground hover:bg-muted/10 hover:text-foreground data-popup-open:bg-muted/10 data-popup-open:text-foreground"
         )}
       >
-        <User className="size-4" />
+        {isLoggedIn ? <Avatar account={account} className="size-8" /> : <User className="size-4" />}
         {isLoggedIn && (
           <span
             aria-hidden
@@ -83,69 +119,78 @@ export function ProfileMenu({ isLoggedIn, loginHref, account }: ProfileMenuProps
       </Menu.Trigger>
 
       <Menu.Portal>
-        <Menu.Positioner side="bottom" align="center" sideOffset={12} collisionPadding={12} className="z-50 outline-none">
-          <Menu.Popup className="w-64 origin-(--transform-origin) rounded-2xl border border-muted/40 bg-popover/95 p-1.5 text-popover-foreground shadow-2xl shadow-black/15 backdrop-blur-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-1 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
-            {/* En-tête : connecté, c'est le lien direct vers le profil. */}
-            {isLoggedIn ? (
-              <NavLinkItem href="/profile" className={cn(itemClass, "mb-1 py-2.5 data-highlighted:bg-primary/10")}>
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-orange-400 text-primary-foreground">
-                  <User className="size-5" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                    <span className="truncate">{account?.title ?? "My account"}</span>
-                    {!account?.complete && <DevMark kind="missing" note={PROFILE_NOTES.identity} />}
-                  </span>
-                  {account?.handle && <span className="truncate text-xs text-muted-foreground">{account.handle}</span>}
-                </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-highlighted/item:translate-x-0.5 group-data-highlighted/item:text-primary" />
-              </NavLinkItem>
-            ) : (
-              <div className="flex items-center gap-3 px-2.5 pt-2 pb-3">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-muted/15 text-muted-foreground">
-                  <User className="size-5" />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-sm font-semibold text-foreground">Welcome to Odin</span>
-                  <span className="text-xs text-muted-foreground">Sign in to publish agents</span>
-                </span>
-              </div>
-            )}
-
-            <div className="mx-1 mb-1.5 h-px bg-muted/30" />
-
+        <Menu.Positioner side="bottom" align="end" sideOffset={14} collisionPadding={12} className="z-50 outline-none">
+          <Menu.Popup className="w-72 origin-(--transform-origin) overflow-hidden rounded-2xl border border-muted/40 bg-popover/95 p-1.5 text-popover-foreground shadow-2xl shadow-black/20 backdrop-blur-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-top-1 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             {isLoggedIn ? (
               <>
+                {/* En-tête : l'identité du compte, qui mène au profil. */}
+                <Menu.LinkItem
+                  closeOnClick
+                  render={<Link href={ACCOUNT_ROUTES.profile} />}
+                  className="group/header relative flex items-center gap-3 overflow-hidden rounded-xl border border-muted/25 bg-linear-to-br from-primary/12 via-transparent to-transparent p-3 outline-none transition-colors data-highlighted:border-primary/30 data-highlighted:from-primary/18"
+                >
+                  <Avatar account={account} className="size-11 text-sm shadow-md shadow-primary/25" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                      <span className="truncate">{account?.title ?? "My account"}</span>
+                      {!account?.complete && <DevMark kind="missing" note={PROFILE_NOTES.identity} />}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground group-data-highlighted/header:text-primary">
+                      {account?.handle && <span className="truncate font-mono">{account.handle} ·</span>}
+                      <span className="shrink-0">View profile</span>
+                      <ArrowRight className="size-3 shrink-0 transition-transform group-data-highlighted/header:translate-x-0.5" />
+                    </span>
+                  </span>
+                </Menu.LinkItem>
+
+                <div className="mt-1.5">
+                  <LinkRow href={ACCOUNT_ROUTES.settings}>
+                    <Settings /> Settings
+                  </LinkRow>
+                  <ThemeRow />
+                </div>
+
+                <Separator />
+
                 <Menu.Item
                   disabled={isPending}
                   onClick={handleLogout}
-                  className={cn(itemClass, "data-highlighted:bg-destructive/10")}
+                  className={cn(
+                    rowClass,
+                    "data-highlighted:bg-destructive/10 data-highlighted:text-destructive data-highlighted:[&_svg]:text-destructive"
+                  )}
                 >
-                  <ItemIcon className="group-data-highlighted/item:border-destructive/30 group-data-highlighted/item:text-destructive">
-                    <LogOut />
-                  </ItemIcon>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="font-medium text-destructive">
-                      {isPending ? "Logging out..." : "Log out"}
-                    </span>
-                    <span className="text-xs text-muted-foreground">End your session</span>
-                  </span>
+                  <LogOut /> {isPending ? "Logging out..." : "Log out"}
                 </Menu.Item>
               </>
             ) : (
               <>
-                <NavLinkItem href={loginHref}>
-                  <ItemIcon className="group-data-highlighted/item:border-primary/30 group-data-highlighted/item:text-primary">
-                    <LogIn />
-                  </ItemIcon>
-                  <ItemText title="Log in" description="Already have an account" />
-                </NavLinkItem>
-                <NavLinkItem href="/register">
-                  <ItemIcon className="group-data-highlighted/item:border-primary/30 group-data-highlighted/item:text-primary">
-                    <UserPlus />
-                  </ItemIcon>
-                  <ItemText title="Sign up" description="Create your free account" />
-                </NavLinkItem>
+                <div className="flex flex-col gap-3 rounded-xl border border-muted/25 bg-linear-to-br from-primary/12 via-transparent to-transparent p-3">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Welcome to Odin</p>
+                    <p className="text-xs text-muted-foreground">Sign in to publish agents and join the community.</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Menu.LinkItem
+                      closeOnClick
+                      render={<Link href={loginHref} />}
+                      className="flex h-8 items-center justify-center rounded-lg border border-muted/40 text-sm font-medium text-foreground outline-none transition-colors data-highlighted:bg-muted/10"
+                    >
+                      Log in
+                    </Menu.LinkItem>
+                    <Menu.LinkItem
+                      closeOnClick
+                      render={<Link href="/register" />}
+                      className="flex h-8 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground outline-none transition-colors data-highlighted:bg-primary/85"
+                    >
+                      Sign up
+                    </Menu.LinkItem>
+                  </div>
+                </div>
+
+                <div className="mt-1.5">
+                  <ThemeRow />
+                </div>
               </>
             )}
           </Menu.Popup>

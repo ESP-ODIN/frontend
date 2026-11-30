@@ -9,13 +9,14 @@ import {
   changePassword,
   deleteAccount,
   getProfileValues,
+  isGithubUrlValid,
   PROFILE_NOTES,
   updateProfile,
   type CurrentUser,
   type ProfileValues,
 } from "@/lib/api/profile"
 import { validateNewPassword } from "@/lib/auth/password"
-import { creatorHref } from "@/lib/agents/creator"
+import { userHref } from "@/lib/profiles/user"
 import { cn } from "@/lib/utils"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { Button } from "@/components/ui/button"
@@ -28,10 +29,11 @@ type SettingsPanelProps = {
 }
 
 const BIO_MAX = 280
-const EMPTY_PROFILE: ProfileValues = { firstName: "", lastName: "", username: "", bio: "" }
+const EMPTY_PROFILE: ProfileValues = { firstName: "", lastName: "", username: "", bio: "", githubUrl: "" }
 const NOTES = PROFILE_NOTES
 
-function Card({ title, description, note, tone = "default", children }: {
+function Card({ id, title, description, note, tone = "default", children }: {
+  id?: string
   title: string
   description: string
   note: string
@@ -40,8 +42,9 @@ function Card({ title, description, note, tone = "default", children }: {
 }) {
   return (
     <section
+      id={id}
       className={cn(
-        "grid gap-5 rounded-2xl border bg-background-100 p-5 sm:p-6 lg:grid-cols-[16rem_1fr] lg:gap-10",
+        "grid scroll-mt-24 gap-5 rounded-2xl border bg-background-100 p-5 sm:p-6 lg:grid-cols-[16rem_1fr] lg:gap-10",
         tone === "danger" ? "border-destructive/30" : "border-muted/40"
       )}
     >
@@ -134,10 +137,17 @@ function ProfileForm({ user }: { user: CurrentUser }) {
     if (username.length < 3 || username.length > 50) next.username = "Use between 3 and 50 characters."
     else if (availability === "taken") next.username = "This username is already taken."
     if (values.bio.length > BIO_MAX) next.bio = `Keep it under ${BIO_MAX} characters.`
+    if (!isGithubUrlValid(values.githubUrl.trim())) next.githubUrl = "Use a GitHub link, like https://github.com/username."
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    const clean = { ...values, firstName: values.firstName.trim(), lastName: values.lastName.trim(), username }
+    const clean = {
+      ...values,
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      username,
+      githubUrl: values.githubUrl.trim().replace(/\/$/, ""),
+    }
     setSaving(true)
     const result = await updateProfile(clean)
     setSaving(false)
@@ -194,8 +204,28 @@ function ProfileForm({ user }: { user: CurrentUser }) {
           className={textareaClass}
         />
       </Field>
+      <Field
+        id="settings-github"
+        label="GitHub"
+        error={errors.githubUrl}
+        hint={
+          <span className="flex items-center gap-1.5">
+            Shown on your creator page. <DevMark kind="missing" note={NOTES.github} />
+          </span>
+        }
+      >
+        <Input
+          id="settings-github"
+          type="url"
+          inputMode="url"
+          placeholder="https://github.com/username"
+          value={values.githubUrl}
+          aria-invalid={!!errors.githubUrl}
+          onChange={(e) => update("githubUrl", e.target.value)}
+        />
+      </Field>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={creatorHref(user.id)} className="flex items-center gap-1.5 text-sm text-primary hover:underline">
+        <Link href={userHref(user.id)} className="flex items-center gap-1.5 text-sm text-primary hover:underline">
           View your public profile <ExternalLink aria-hidden className="size-3.5" />
         </Link>
         <div className="flex items-center gap-3">
@@ -319,7 +349,7 @@ export function SettingsPanel({ user }: SettingsPanelProps) {
   const email = user.email ?? null
   return (
     <div className="flex flex-col gap-6">
-      <Card title="Public profile" description="Your name, username and bio, shown on your creator page and on your agents." note={NOTES.profile}>
+      <Card id="profile" title="Public profile" description="Your name, username, bio and GitHub, shown on your profile, your creator page and your agents." note={NOTES.profile}>
         <ProfileForm user={user} />
       </Card>
       <Card title="Email" description="Used to sign in and to receive review results." note={NOTES.email}>

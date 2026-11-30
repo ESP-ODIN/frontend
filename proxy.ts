@@ -3,14 +3,14 @@ import { NextResponse, type NextRequest } from "next/server"
 import { SESSION_COOKIE } from "@/lib/auth/constants"
 import { safeRedirectPath } from "@/lib/auth/redirect"
 
-const PROTECTED_ROUTES = ["/publish", "/profile"]
+const PROTECTED_ROUTES = ["/publish", "/me"]
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"]
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
   const isLoggedIn = request.cookies.has(SESSION_COOKIE)
 
-  if (!isLoggedIn && PROTECTED_ROUTES.some((route) => pathname.startsWith(route))) {
+  if (!isLoggedIn && PROTECTED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
     const loginUrl = new URL("/login", request.url)
     loginUrl.searchParams.set("next", pathname)
     return NextResponse.redirect(loginUrl)
@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/publish/:path*", "/profile/:path*", "/login", "/register", "/forgot-password", "/reset-password"],
+  matcher: ["/publish/:path*", "/me/:path*", "/login", "/register", "/forgot-password", "/reset-password"],
 }
