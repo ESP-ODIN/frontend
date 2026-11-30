@@ -15,6 +15,7 @@ const columns: FooterColumn[] = [
     title: "Product",
     links: [
       { label: "Marketplace", href: "/marketplace" },
+      { label: "Creators", href: "/marketplace/creators" },
       { label: "CLI", href: "/docs/cli" },
     ],
   },

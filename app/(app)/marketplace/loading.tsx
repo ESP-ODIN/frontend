@@ -5,6 +5,7 @@ import { AuroraBackground } from "@/components/motion/aurora-background"
 export default function Loading() {
   return (
     <div role="status" aria-label="Loading the marketplace" className="animate-in fade-in-0 duration-500">
+      <Skeleton className="mx-auto mb-8 h-10 w-52 rounded-xl" />
       <div className="mb-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
         <div className="flex flex-col gap-5">
           <Skeleton className="h-6 w-32 rounded-full" />

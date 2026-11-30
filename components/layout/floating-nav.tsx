@@ -17,11 +17,11 @@ import type { AccountDisplay } from "@/lib/api/profile"
 export type NavLink = { label: string; href: string }
 
 /**
- * Pages rattachées à une section de la nav sans être sous son URL (une page agent fait partie de
- * Marketplace).
+ * Pages rattachées à une section de la nav sans être sous son URL (une page agent ou un profil
+ * créateur font partie de Marketplace).
  */
 const sectionAliases: Record<string, string[]> = {
-  "/marketplace": ["/agents"],
+  "/marketplace": ["/agents", "/creators"],
 }
 
 function matches(pathname: string, base: string) {
@@ -58,7 +58,7 @@ export function FloatingNav({
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const showPublish = pathname === "/marketplace" || pathname.startsWith("/agents/")
+  const showPublish = pathname === "/marketplace" || pathname === "/marketplace/creators" || pathname.startsWith("/agents/")
   const activeHref = getActiveHref(links, pathname)
   // Après connexion, on revient sur la page courante.
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`
