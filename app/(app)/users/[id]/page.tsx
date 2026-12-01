@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { FollowButton } from "@/components/community/follow-button"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
 import { UserPosts } from "@/components/profile/user/user-posts"
+import { PinnedAgents } from "@/components/profile/user/pinned-agents"
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -63,6 +64,8 @@ export default async function Page({ params }: PageProps) {
           )
         }
       />
+
+      <PinnedAgents userId={id} isMe={identity.isMe} />
 
       <section className="flex flex-col gap-4" aria-labelledby="user-posts">
         <h2

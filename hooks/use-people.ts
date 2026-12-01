@@ -1,11 +1,11 @@
-// Annuaire des personnes connues côté client (les créateurs du catalogue), chargé une seule fois.
+// Annuaire des personnes connues côté client (les créateurs du catalogue).
 
 "use client"
 
-import { useEffect, useState } from "react"
+import { useMemo } from "react"
 
 import { collectCreators, type Creator } from "@/lib/agents/creator"
-import type { Agent } from "@/lib/agents/types"
+import { useCatalog } from "@/hooks/use-catalog"
 
 type People = {
   byId: Map<string, Creator>
@@ -13,44 +13,19 @@ type People = {
   all: Creator[]
 }
 
-const EMPTY: People = { byId: new Map(), byUsername: new Map(), all: [] }
-
-let request: Promise<People> | null = null
-
-function loadPeople(): Promise<People> {
-  request ??= fetch("/api/agents")
-    .then((response) => (response.ok ? response.json() : { data: [] }))
-    .then(({ data }: { data: Agent[] }) => {
-      const all = collectCreators(data)
-      return {
-        all,
-        byId: new Map(all.map((person) => [person.id, person])),
-        byUsername: new Map(
-          all.flatMap((person) =>
-            person.username ? [[person.username.toLowerCase(), person]] : []
-          )
-        ),
-      }
-    })
-    .catch(() => {
-      request = null
-      return EMPTY
-    })
-  return request
-}
-
 export function usePeople(): People {
-  const [people, setPeople] = useState<People>(EMPTY)
+  const catalog = useCatalog()
 
-  useEffect(() => {
-    let cancelled = false
-    loadPeople().then((value) => {
-      if (!cancelled) setPeople(value)
-    })
-    return () => {
-      cancelled = true
+  return useMemo(() => {
+    const all = collectCreators(catalog ?? [])
+    return {
+      all,
+      byId: new Map(all.map((person) => [person.id, person])),
+      byUsername: new Map(
+        all.flatMap((person) =>
+          person.username ? [[person.username.toLowerCase(), person]] : []
+        )
+      ),
     }
-  }, [])
-
-  return people
+  }, [catalog])
 }

@@ -68,6 +68,8 @@ export const API_GAPS = {
       "GET /auth/availability doesn't exist in the auth API (404): a taken email or username is only caught on submit (409)",
   },
   social: {
+    pinnedAgents:
+      "pinned agents: no GET/PUT /profiles/{userId}/pinned-agents route, your pins are kept in this browser's localStorage and only you see them",
     follows:
       "follows: stored in this browser's localStorage, no follow API yet (followers are unknown)",
     author:

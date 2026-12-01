@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { ProfileSwitch } from "@/components/profile/profile-switch"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
 import { MyPosts } from "@/components/profile/user/my-posts"
+import { PinnedAgents } from "@/components/profile/user/pinned-agents"
 
 export const metadata: Metadata = {
   title: "Profile — Odin",
@@ -41,6 +42,8 @@ export default async function Page() {
           </Button>
         }
       />
+
+      <PinnedAgents userId={account.id} isMe />
 
       <MyPosts
         viewerId={account.id}
