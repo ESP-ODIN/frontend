@@ -1,20 +1,16 @@
-// En-tête d'un profil social : identité, compteurs, bio, badges.
+// En-tête d'un profil : identité, compteurs, GitHub et bio.
 
-import Link from "next/link"
 import type { ReactNode } from "react"
-import { Boxes, CalendarDays, ChevronRight } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 
-import { formatCompactCount } from "@/lib/format/count"
 import { identityTitle } from "@/lib/profiles/identity"
 import type { UserProfileData } from "@/lib/profiles/user-profile"
-import { creatorHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { UserAvatar } from "@/components/community/user-avatar"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
-import { BadgeList } from "@/components/profile/user/badge-list"
-import { FollowingCounter } from "@/components/profile/user/following-list"
+import { FollowListCounter } from "@/components/profile/user/follow-list"
 import { InlineProfileField } from "@/components/profile/user/inline-profile-field"
 
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
@@ -26,33 +22,26 @@ const monthFormatter = new Intl.DateTimeFormat("en-US", {
 type ProfileHeaderProps = {
   profile: UserProfileData
   actions?: ReactNode
+  visitorView?: boolean
 }
 
-function Counter({
-  value,
-  label,
-  note,
-}: {
-  value: ReactNode
-  label: string
-  note?: string
-}) {
-  return (
-    <div className="flex flex-col items-center sm:items-start">
-      <span className="flex items-center gap-1.5 font-mono text-lg font-bold text-foreground tabular-nums">
-        {value}
-        {note && <DevMark kind="missing" note={note} />}
-      </span>
-      <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
-  )
+function firstPublishedAt(profile: UserProfileData): string | undefined {
+  return profile.agents
+    .map((agent) => agent.created_at)
+    .filter((date): date is string => !!date)
+    .sort()[0]
 }
 
-export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
-  const { identity, posts, badges, agentsCount, installs } = profile
+export function ProfileHeader({
+  profile,
+  actions,
+  visitorView = false,
+}: ProfileHeaderProps) {
+  const { identity, posts } = profile
   const title = identity.fullName ?? identityTitle(identity)
   const handle =
     identity.fullName && identity.username ? `@${identity.username}` : undefined
+  const publishingSince = firstPublishedAt(profile)
 
   return (
     <ScrollReveal className="flex flex-col gap-6">
@@ -82,76 +71,47 @@ export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:justify-start">
-            <Counter
-              value={posts.status === "ok" ? posts.posts.length : "—"}
-              label="Posts"
+            <div className="flex flex-col items-center sm:items-start">
+              <span className="font-mono text-lg font-bold text-foreground tabular-nums">
+                {posts.status === "ok" ? posts.posts.length : "—"}
+              </span>
+              <span className="text-xs text-muted-foreground">Posts</span>
+            </div>
+            <FollowListCounter
+              kind="followers"
+              userId={identity.id}
+              viewerId={identity.viewerId}
             />
-            <Counter
-              value={
-                identity.followersCount !== undefined
-                  ? formatCompactCount(identity.followersCount)
-                  : "—"
-              }
-              label="Followers"
-              note={
-                identity.followersCount === undefined
-                  ? API_GAPS.social.follows
-                  : undefined
-              }
+            <FollowListCounter
+              kind="following"
+              userId={identity.id}
+              viewerId={identity.viewerId}
             />
-            {identity.isMe ? (
-              <FollowingCounter />
-            ) : (
-              <Counter
-                value="—"
-                label="Following"
-                note={API_GAPS.social.follows}
-              />
-            )}
             <InlineProfileField
               field="githubUrl"
               value={identity.githubUrl}
-              isMe={identity.isMe}
+              isMe={identity.isMe && !visitorView}
             />
           </div>
 
           <InlineProfileField
             field="bio"
             value={identity.bio}
-            isMe={identity.isMe}
+            isMe={identity.isMe && !visitorView}
             className="max-w-2xl"
           />
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground sm:justify-start">
-            {identity.joinedAt && (
-              <span className="flex items-center gap-1.5">
-                <CalendarDays
-                  aria-hidden
-                  className="size-4 text-primary opacity-80"
-                />
-                Joined {monthFormatter.format(new Date(identity.joinedAt))}
-              </span>
-            )}
-            {agentsCount > 0 && (
-              <Link
-                href={creatorHref(identity.id)}
-                className="group inline-flex items-center gap-1.5 rounded-full border border-muted/40 px-3 py-1 text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-              >
-                <Boxes aria-hidden className="size-4 text-primary" />
-                Creator · {agentsCount} agent{agentsCount === 1 ? "" : "s"} ·{" "}
-                {formatCompactCount(installs)} installs
-                <ChevronRight
-                  aria-hidden
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                />
-              </Link>
-            )}
-          </div>
-
-          <BadgeList
-            badges={badges}
-            className="justify-center sm:justify-start"
-          />
+          {(identity.joinedAt || publishingSince) && (
+            <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground sm:justify-start">
+              <CalendarDays
+                aria-hidden
+                className="size-4 text-primary opacity-80"
+              />
+              {identity.joinedAt
+                ? `Joined ${monthFormatter.format(new Date(identity.joinedAt))}`
+                : `Publishing since ${monthFormatter.format(new Date(publishingSince!))}`}
+            </p>
+          )}
         </div>
       </div>
     </ScrollReveal>

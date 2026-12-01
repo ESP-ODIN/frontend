@@ -4,14 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { SESSION_COOKIE } from "@/lib/auth/session-cookies"
 import { safeRedirectPath } from "@/lib/auth/redirect"
-
-const PROTECTED_ROUTES = ["/publish", "/me"]
-const AUTH_ROUTES = [
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/reset-password",
-]
+import { AUTH_PAGES, PROTECTED_PAGES, ROUTES } from "@/lib/navigation/routes"
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
@@ -19,15 +12,15 @@ export function proxy(request: NextRequest) {
 
   if (
     !isLoggedIn &&
-    PROTECTED_ROUTES.some(
+    PROTECTED_PAGES.some(
       (route) => pathname === route || pathname.startsWith(`${route}/`)
     )
   ) {
-    const loginUrl = new URL("/login", request.url)
+    const loginUrl = new URL(ROUTES.login, request.url)
     loginUrl.searchParams.set("next", pathname)
     return NextResponse.redirect(loginUrl)
   }
-  if (isLoggedIn && AUTH_ROUTES.includes(pathname)) {
+  if (isLoggedIn && AUTH_PAGES.includes(pathname)) {
     return NextResponse.redirect(
       new URL(safeRedirectPath(searchParams.get("next")), request.url)
     )
@@ -38,6 +31,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/publish/:path*",
+    "/community/:path*",
     "/me/:path*",
     "/login",
     "/register",

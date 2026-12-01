@@ -24,6 +24,7 @@ import type { AvailabilityField } from "@/lib/api/auth/auth"
 import { cn } from "@/lib/utils"
 import { validateNewPassword } from "@/lib/auth/password"
 import { API_GAPS } from "@/lib/api/gaps"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -462,7 +463,7 @@ export function RegisterFlow() {
     }
 
     setDone(true)
-    setTimeout(() => router.push("/marketplace"), 1200)
+    setTimeout(() => router.push(ROUTES.marketplace), 1200)
   }
 
   if (done) {

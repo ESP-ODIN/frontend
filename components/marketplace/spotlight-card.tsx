@@ -12,7 +12,7 @@ import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import type { Agent } from "@/lib/agents/types"
 import { creatorLabel } from "@/lib/agents/creator"
-import { creatorHref } from "@/lib/navigation/routes"
+import { agentHref, userHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
@@ -89,7 +89,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               <Magnetic>
                 <Button
                   className="fx-shine"
-                  render={<Link href={`/agents/${agent.id}`} />}
+                  render={<Link href={agentHref(agent.id)} />}
                 >
                   Install
                 </Button>
@@ -97,18 +97,23 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               <Button
                 className="border-white/15 bg-white/5 text-[#F6F1E6] hover:bg-white/10 hover:text-[#F6F1E6]"
                 variant="outline"
-                render={<Link href={`/agents/${agent.id}`} />}
+                render={<Link href={agentHref(agent.id)} />}
               >
                 View details
               </Button>
             </div>
             <p className="flex flex-wrap items-center gap-1 text-xs text-[#F6F1E6]/60 sm:text-sm">
-              <AgentRating agent={agent} /> • <Bookmark className="size-4" />{" "}
+              {agent.rating !== undefined && (
+                <>
+                  <AgentRating agent={agent} /> •{" "}
+                </>
+              )}
+              <Bookmark className="size-4" />{" "}
               {formatOptionalCount(agent.saves_count, "0")} •{" "}
               <MoveDown className="size-4" />{" "}
               {formatCompactCount(agent.downloads_count)} installs by{" "}
               <Link
-                href={creatorHref(agent.creator_id)}
+                href={userHref(agent.creator_id)}
                 className="hover:text-[#F6F1E6] hover:underline"
               >
                 {creatorLabel(agent)}

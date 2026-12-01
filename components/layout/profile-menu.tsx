@@ -19,7 +19,7 @@ import {
 import { logoutAction } from "@/lib/auth/actions"
 import { cn } from "@/lib/utils"
 import type { AccountDisplay } from "@/lib/auth/current-user"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+import { ACCOUNT_ROUTES, ROUTES } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { DevMark } from "@/components/dev/dev-mark"
@@ -242,7 +242,7 @@ export function ProfileMenu({
                     </Menu.LinkItem>
                     <Menu.LinkItem
                       closeOnClick
-                      render={<Link href="/register" />}
+                      render={<Link href={ROUTES.register} />}
                       className="flex h-8 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-colors outline-none data-highlighted:bg-primary/85"
                     >
                       Sign up

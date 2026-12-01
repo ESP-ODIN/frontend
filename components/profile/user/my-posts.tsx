@@ -75,14 +75,14 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
   }
 
   function listFor(current: Exclude<View, "posts">): UserPostsResult {
-    if (!feed) return { status: "ok", posts: [], likesReceived: 0 }
+    if (!feed) return { status: "ok", posts: [] }
     if (feed.source === "signed-out") return { status: "signed-out" }
     if (feed.notice && feed.posts.length === 0)
       return { status: "error", message: feed.notice }
     const selected = feed.posts.filter((post) =>
       current === "liked" ? post.likedByMe : savedIds.has(post.id)
     )
-    return { status: "ok", posts: selected, likesReceived: 0 }
+    return { status: "ok", posts: selected }
   }
 
   const active = VIEWS.find((item) => item.id === view)!

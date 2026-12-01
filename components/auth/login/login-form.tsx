@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 
 import { loginAction } from "@/lib/auth/actions"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -61,7 +62,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
             Password
           </label>
           <Link
-            href="/forgot-password"
+            href={ROUTES.forgotPassword}
             className="text-xs text-muted-foreground hover:text-foreground hover:underline"
           >
             Forgot password?

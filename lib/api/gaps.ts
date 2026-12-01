@@ -4,8 +4,6 @@ export const API_GAPS = {
   catalog: {
     creatorUsername:
       "creator username: the API only returns creator_id, the start of the id is shown instead",
-    creatorProfile:
-      "creator profile: no GET /catalog/creators/:id route, username, bio, followers and join date are unknown",
     secure: "secure: not in the API yet, published agents default to true",
     featured: "featured: not in the API, every agent counts as featured",
     tags: "tags: no tags column in the DB",
@@ -13,13 +11,11 @@ export const API_GAPS = {
       "version: agent_version exists in the DB but no endpoint exposes it",
     changelog:
       "changelog: agent_version exists in the DB but no endpoint exposes it",
-    counters: "rating, saves and version are not in the API",
+    counters: "saves and version are not in the API",
     saves: "saves are not in the API",
     permissions: "permissions: manifest_toml isn't exposed by the API",
     savedAgents:
       "saved agents: stored in this browser's localStorage, the saves count is not in the API",
-    rating:
-      "rating: no average rating in the API, it is computed from the reviews stored in this browser",
     monthlyInstalls: "no monthly installs endpoint in the API",
     submissions:
       "review status: the API has no publication status yet, submissions are kept in this browser's localStorage",
@@ -70,8 +66,10 @@ export const API_GAPS = {
       "GET /auth/availability doesn't exist in the auth API (404): a taken email or username is only caught on submit (409)",
   },
   social: {
+    pinnedAgents:
+      "pinned agents: no GET/PUT /profiles/{userId}/pinned-agents route, your pins are kept in this browser's localStorage and only you see them",
     follows:
-      "follows: stored in this browser's localStorage, no follow API yet (followers are unknown)",
+      "follows: stored in this browser's localStorage, no follow API yet. Without GET /profiles/{id}/followers and /following, only your own follows are known",
     author:
       "author: the social API only returns author_id, the start of the id is shown",
     comments:
@@ -82,8 +80,6 @@ export const API_GAPS = {
       "saved posts: stored in this browser's localStorage, no bookmark route in the social API",
     likedPosts:
       "liked posts: no GET /users/{id}/likes route in the social API, they are picked from your feed (your posts, followed and recommended creators)",
-    badges:
-      "badges: no badge API, they are computed in the front from agents, installs and posts",
     demoPosts:
       "demo posts: the social API is unreachable (SOCIAL_API_URL), nothing here is stored and likes stay in this tab",
     agentDiscussions:

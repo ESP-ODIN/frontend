@@ -1,7 +1,7 @@
+import { ROUTES } from "@/lib/navigation/routes"
 // Liens de la barre de navigation.
 
 export const appNavLinks = [
-  { label: "Marketplace", href: "/marketplace" },
-  { label: "Community", href: "/community" },
-  { label: "CLI", href: "/docs/cli" },
+  { label: "Marketplace", href: ROUTES.marketplace },
+  { label: "Community", href: ROUTES.community },
 ]

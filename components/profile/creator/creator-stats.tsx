@@ -1,6 +1,6 @@
 // Statistiques globales d'un créateur.
 
-import { BadgeCheck, Boxes, Download, TrendingUp } from "lucide-react"
+import { Boxes, Download } from "lucide-react"
 
 import type { CreatorStats as Stats } from "@/lib/profiles/creator-stats"
 import { getCategoryLabel } from "@/lib/agents/categories"
@@ -23,21 +23,11 @@ export function CreatorStats({ stats }: CreatorStatsProps) {
       label: "Total installs",
       value: formatCompactCount(stats.installs),
     },
-    {
-      icon: TrendingUp,
-      label: "Avg. installs / agent",
-      value: formatCompactCount(stats.averageInstalls),
-    },
-    {
-      icon: BadgeCheck,
-      label: stats.officialPicks === 1 ? "Official pick" : "Official picks",
-      value: String(stats.officialPicks),
-    },
   ]
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3">
         {tiles.map((tile) => (
           <div
             key={tile.label}

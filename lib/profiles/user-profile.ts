@@ -10,14 +10,11 @@ import {
   identityTitle,
   type ProfileIdentity,
 } from "@/lib/profiles/identity"
-import { earnedBadges, type CommunityBadge } from "@/lib/profiles/badges"
 
 export type UserProfileData = {
   identity: ProfileIdentity
-  agentsCount: number
-  installs: number
+  agents: Agent[]
   posts: UserPostsResult
-  badges: CommunityBadge[]
   mentionedAgents: Agent[]
 }
 
@@ -43,19 +40,11 @@ async function findMentionedAgents(posts: UserPostsResult): Promise<Agent[]> {
 export async function loadUserProfile(id: string): Promise<UserProfileData> {
   const { identity, agents } = await getProfileContext(id)
   const posts = await loadUserPosts(id, toAuthor(identity), identity.viewerId)
-  const installs = agents.reduce((sum, agent) => sum + agent.downloads_count, 0)
 
   return {
     identity,
-    agentsCount: agents.length,
-    installs,
+    agents,
     posts,
-    badges: earnedBadges({
-      agentsCount: agents.length,
-      installs,
-      postsCount: posts.status === "ok" ? posts.posts.length : null,
-      likesReceived: posts.status === "ok" ? posts.likesReceived : null,
-    }),
     mentionedAgents: await findMentionedAgents(posts),
   }
 }

@@ -4,6 +4,7 @@ import type { CurrentUser } from "@/lib/auth/current-user"
 import { readMock, writeMock } from "@/lib/api/mock-storage"
 
 const STORAGE_KEY = "odin:profile-settings:v1"
+const CHANGE_EVENT = "odin:profile-changed"
 
 export type ProfileValues = {
   firstName: string
@@ -49,6 +50,7 @@ export async function updateProfile(
   values: ProfileValues
 ): Promise<MutationResult> {
   writeMock(STORAGE_KEY, values)
+  window.dispatchEvent(new Event(CHANGE_EVENT))
   return { ok: true }
 }
 
@@ -59,4 +61,9 @@ export const changePassword: (
 
 export async function deleteAccount(): Promise<MutationResult> {
   return { ok: true }
+}
+
+export function onProfileChange(callback: () => void): () => void {
+  window.addEventListener(CHANGE_EVENT, callback)
+  return () => window.removeEventListener(CHANGE_EVENT, callback)
 }

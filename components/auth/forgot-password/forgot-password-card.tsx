@@ -7,6 +7,7 @@ import { Logo } from "@/components/layout/logo"
 import { ForgotPasswordForm } from "@/components/auth/forgot-password/forgot-password-form"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
+import { ROUTES } from "@/lib/navigation/routes"
 
 export function ForgotPasswordCard() {
   return (
@@ -31,7 +32,7 @@ export function ForgotPasswordCard() {
 
           <p className="text-center text-sm text-muted-foreground">
             <Link
-              href="/login"
+              href={ROUTES.login}
               className="font-medium text-primary hover:underline"
             >
               Back to login

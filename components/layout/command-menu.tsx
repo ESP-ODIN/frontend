@@ -32,7 +32,12 @@ import {
   type CommandPage,
 } from "@/lib/navigation/command-pages"
 import type { Agent } from "@/lib/agents/types"
-import { creatorHref } from "@/lib/navigation/routes"
+import {
+  agentHref,
+  marketplaceSearchHref,
+  tagHref,
+  userHref,
+} from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
@@ -143,11 +148,11 @@ function CreatorAvatar() {
 function toAgentItem(agent: Agent, group: Group): ResultItem {
   return {
     id: `${group}-agent-${agent.id}`,
-    href: `/agents/${agent.id}`,
+    href: agentHref(agent.id),
     group,
     recent: {
       id: `agent-${agent.id}`,
-      href: `/agents/${agent.id}`,
+      href: agentHref(agent.id),
       kind: "agent",
       label: agent.name,
       hint: `by ${creatorLabel(agent)}`,
@@ -188,11 +193,11 @@ function toCreatorItem(creator: Creator): ResultItem {
   const hint = `${creator.agentCount} agent${creator.agentCount === 1 ? "" : "s"} · ${formatCompactCount(creator.installs)} installs`
   return {
     id: `creator-${creator.id}`,
-    href: creatorHref(creator.id),
+    href: userHref(creator.id),
     group: "Creators",
     recent: {
       id: `creator-${creator.id}`,
-      href: creatorHref(creator.id),
+      href: userHref(creator.id),
       kind: "creator",
       label,
       hint,
@@ -267,9 +272,7 @@ function toRecentItem(entry: RecentEntry): ResultItem {
 }
 
 function toMarketplaceItem(query: string, tag: string | null): ResultItem {
-  const href = tag
-    ? `/marketplace?tag=${encodeURIComponent(tag)}`
-    : `/marketplace?q=${encodeURIComponent(query)}`
+  const href = tag ? tagHref(tag) : marketplaceSearchHref(query)
   return {
     id: `marketplace-${href}`,
     href,

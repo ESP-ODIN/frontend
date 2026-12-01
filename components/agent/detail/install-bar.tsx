@@ -8,8 +8,9 @@ import { Bookmark, Share2 } from "lucide-react"
 import type { Agent } from "@/lib/agents/types"
 import { API_GAPS } from "@/lib/api/gaps"
 import { formatCompactCount } from "@/lib/format/count"
-import { shareAgentHref } from "@/lib/navigation/routes"
+
 import { useSavedAgent } from "@/hooks/use-saved-agent"
+import { composePostHref } from "@/lib/navigation/routes"
 
 import { ActionButton } from "@/components/agent/detail/action-button"
 import { RateButton } from "@/components/agent/detail/rate-button"
@@ -69,7 +70,7 @@ export function AgentInstallBar({ agent, viewerId }: AgentInstallBarProps) {
       </span>
 
       <Link
-        href={shareAgentHref(agent.name)}
+        href={composePostHref(agent.name)}
         className={`${PILL} inline-flex h-9 items-center gap-1.5 px-3.5 text-sm font-medium text-foreground/80 hover:text-foreground`}
       >
         <Share2 className="size-4" />

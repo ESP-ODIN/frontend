@@ -17,6 +17,7 @@ import {
   type ResetPasswordPayload,
 } from "@/lib/api/auth/auth"
 import { clearSession, setSession } from "@/lib/auth/session"
+import { ROUTES } from "@/lib/navigation/routes"
 
 export async function loginAction(payload: LoginPayload): Promise<AuthResult> {
   const result = await login(payload)
@@ -46,7 +47,7 @@ export async function registerAction(
 
 export async function logoutAction(): Promise<void> {
   await clearSession()
-  redirect("/")
+  redirect(ROUTES.home)
 }
 
 export async function checkAvailabilityAction(

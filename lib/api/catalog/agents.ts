@@ -23,7 +23,6 @@ type ApiAgent = {
   description?: string
   readme_markdown?: string | null
   tags?: string[]
-  is_official_pick: boolean
   featured?: boolean
   secure?: boolean
   downloads_count: number
@@ -44,7 +43,6 @@ function toAgent(apiAgent: ApiAgent): Agent {
     description: apiAgent.description ?? "",
     tags: limitTags(apiAgent.tags),
     downloads_count: apiAgent.downloads_count,
-    is_official_pick: apiAgent.is_official_pick,
     featured: apiAgent.featured ?? true,
     secure: apiAgent.secure ?? true,
     category: apiAgent.category,

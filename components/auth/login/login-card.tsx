@@ -8,6 +8,7 @@ import { OAuthButtons } from "@/components/auth/oauth-buttons"
 import { LoginForm } from "@/components/auth/login/login-form"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
+import { ROUTES } from "@/lib/navigation/routes"
 
 export function LoginCard({ redirectTo }: { redirectTo: string }) {
   return (
@@ -43,7 +44,7 @@ export function LoginCard({ redirectTo }: { redirectTo: string }) {
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link
-              href="/register"
+              href={ROUTES.register}
               className="font-medium text-primary hover:underline"
             >
               Create an account

@@ -7,30 +7,23 @@ import { Pencil } from "lucide-react"
 
 import { getCurrentUser } from "@/lib/auth/current-user"
 import { loadUserProfile } from "@/lib/profiles/user-profile"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+import { ACCOUNT_ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { ProfileSwitch } from "@/components/profile/profile-switch"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
 import { MyPosts } from "@/components/profile/user/my-posts"
+import { PinnedAgents } from "@/components/profile/user/pinned-agents"
+import { ProfileCompletion } from "@/components/profile/user/profile-completion"
 
 export const metadata: Metadata = {
   title: "Profile — Odin",
-  description:
-    "Your posts, the ones you liked or saved, your badges and your followers.",
+  description: "Your posts, the ones you liked or saved, and your followers.",
 }
 
-type PageProps = {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}
-
-export default async function Page({ searchParams }: PageProps) {
+export default async function Page() {
   const account = await getCurrentUser()
-  if (!account) redirect(`/login?next=${ACCOUNT_ROUTES.profile}`)
-
-  const { tab } = await searchParams
-  if (tab === "settings") redirect(ACCOUNT_ROUTES.settings)
-  if (tab === "creator") redirect(ACCOUNT_ROUTES.dashboard)
+  if (!account) redirect(loginHref(ACCOUNT_ROUTES.profile))
 
   const profile = await loadUserProfile(account.id)
 
@@ -50,6 +43,17 @@ export default async function Page({ searchParams }: PageProps) {
           </Button>
         }
       />
+
+      <ProfileCompletion
+        userId={account.id}
+        bio={profile.identity.bio}
+        githubUrl={profile.identity.githubUrl}
+        postsCount={
+          profile.posts.status === "ok" ? profile.posts.posts.length : 0
+        }
+      />
+
+      <PinnedAgents userId={account.id} isMe />
 
       <MyPosts
         viewerId={account.id}

@@ -6,7 +6,7 @@ import Link from "next/link"
 import { AlertCircle, Loader2, ShieldCheck } from "lucide-react"
 
 import { SECURITY_REVIEW } from "@/lib/publish/constants"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+import { ACCOUNT_ROUTES, ROUTES, agentHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { usePublishWizard } from "@/components/publish/wizard-context"
@@ -45,14 +45,14 @@ export function PublishResult() {
           </Button>
           <Button
             variant="outline"
-            render={<Link href={`/agents/${submission.id}`} />}
+            render={<Link href={agentHref(submission.id)} />}
             className="rounded-lg"
           >
             View the agent page
           </Button>
           <Button
             variant="outline"
-            render={<Link href="/marketplace" />}
+            render={<Link href={ROUTES.marketplace} />}
             className="rounded-lg"
           >
             Back to the marketplace

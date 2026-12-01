@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
+import { agentHref } from "@/lib/navigation/routes"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { CreatorLink } from "@/components/agent/creator-link"
@@ -42,7 +43,7 @@ export function AgentListItem({
         variant="outline"
         size="sm"
         className="rounded-full group-hover:border-primary/40 group-hover:text-primary"
-        render={<Link href={`/agents/${agent.id}`} />}
+        render={<Link href={agentHref(agent.id)} />}
       >
         Install
       </Button>

@@ -1,4 +1,4 @@
-// Mock : personnes suivies, en attendant PUT/DELETE /users/:id/follow dans l'API social.
+// Mock : abonnements entre personnes, en attendant POST/DELETE /profiles/{userId}/follow et les listes followers/following.
 
 import { readMock, writeMock } from "@/lib/api/mock-storage"
 
@@ -37,4 +37,19 @@ export async function unfollowUser(userId: string): Promise<boolean> {
 export function onFollowsChange(callback: () => void): () => void {
   window.addEventListener(CHANGE_EVENT, callback)
   return () => window.removeEventListener(CHANGE_EVENT, callback)
+}
+
+export async function getFollowing(
+  userId: string,
+  viewerId: string | null
+): Promise<string[]> {
+  return userId === viewerId ? getFollowingIds() : []
+}
+
+export async function getFollowers(
+  userId: string,
+  viewerId: string | null
+): Promise<string[]> {
+  if (!viewerId || viewerId === userId) return []
+  return (await isFollowing(userId)) ? [viewerId] : []
 }

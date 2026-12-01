@@ -3,6 +3,7 @@
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Logo } from "@/components/layout/logo"
 import { Separator } from "@/components/ui/separator"
@@ -17,35 +18,13 @@ const columns: FooterColumn[] = [
   {
     title: "Product",
     links: [
-      { label: "Marketplace", href: "/marketplace" },
-      { label: "Creators", href: "/marketplace/creators" },
-      { label: "CLI", href: "/docs/cli" },
+      { label: "Marketplace", href: ROUTES.marketplace },
+      { label: "Publish an agent", href: ROUTES.publish },
     ],
   },
   {
     title: "Community",
-    links: [
-      { label: "Discover", href: "/discover" },
-      { label: "Featured agents", href: "/agents/featured" },
-      { label: "Top authors", href: "/authors" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Docs", href: "/docs" },
-      { label: "Tutorials", href: "/tutorials" },
-      { label: "Changelog", href: "/changelog" },
-      { label: "Blog", href: "/blog" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Legal", href: "/legal" },
-    ],
+    links: [{ label: "Community feed", href: ROUTES.community }],
   },
 ]
 
@@ -68,7 +47,7 @@ export function Footer({ className }: FooterProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 sm:gap-16">
+        <div className="grid grid-cols-2 gap-8 sm:gap-16">
           {columns.map((column) => (
             <div key={column.title} className="flex flex-col gap-4">
               <p className="font-mono text-xs tracking-wider text-foreground">

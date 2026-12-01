@@ -42,7 +42,7 @@ const PAGE_SIZE = 10
 const REFRESH_MS = 60_000
 
 type CommunityFeedProps = {
-  me: { id: string; label: string } | null
+  me: { id: string; label: string }
   agents: Agent[]
   creators: Creator[]
 }
@@ -75,14 +75,14 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     const next = await loadFeedAction(followed).catch((): FeedResult => ({
       source: "api",
       posts: [],
-      meId: me?.id ?? null,
+      meId: me.id,
       notice: "Unable to load the feed.",
     }))
     if (id !== loadId.current) return
     setFollowedIds(followed)
     setResult(next)
     setPosts(next.posts)
-  }, [me?.id])
+  }, [me.id])
 
   useEffect(() => {
     const node = toolbarSentinel.current
@@ -230,12 +230,10 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const suggestedCreators = useMemo(() => {
     const followedSet = new Set(followedIds)
     return creators
-      .filter(
-        (creator) => creator.id !== me?.id && !followedSet.has(creator.id)
-      )
+      .filter((creator) => creator.id !== me.id && !followedSet.has(creator.id))
       .sort((a, b) => b.installs - a.installs || b.agentCount - a.agentCount)
       .slice(0, 4)
-  }, [creators, followedIds, me?.id])
+  }, [creators, followedIds, me.id])
 
   function selectTag(value: string) {
     const tagKind = kindFromTag(value)
@@ -284,10 +282,10 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     content: string
     mediaUrl?: string
   }): Promise<string | null> {
-    if (isDemo || !me) {
+    if (isDemo) {
       const local: FeedPost = {
         id: `local-${Date.now()}`,
-        author: { id: me?.id ?? "me", label: me?.label ?? "You", known: true },
+        author: { id: me.id, label: me.label, known: true },
         content: input.content,
         mediaUrl: input.mediaUrl ?? null,
         createdAt: new Date().toISOString(),
@@ -366,7 +364,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
                 className="h-10 w-full rounded-xl border border-muted/30 bg-background-100 pr-3 pl-9 text-sm transition-colors outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5"
               />
             </label>
-            {toolbarStuck && me && (
+            {toolbarStuck && (
               <button
                 type="button"
                 onClick={() => {
@@ -457,11 +455,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
 
         {result === null ? (
           <FeedSkeleton />
-        ) : result.source === "signed-out" ? (
-          <EmptyState
-            title="Your timeline lives here"
-            text="Sign in to see posts from the creators you follow and recommendations picked for you."
-          />
         ) : visible.length === 0 ? (
           <EmptyState
             title={
@@ -510,12 +503,9 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
                 style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
               >
                 <PostCard
-                  viewerId={me?.id ?? null}
+                  viewerId={me.id}
                   post={post}
-                  isMine={
-                    Boolean(me && post.author.id === me.id) ||
-                    post.reason === "mine"
-                  }
+                  isMine={post.author.id === me.id || post.reason === "mine"}
                   saved={savedIds.has(post.id)}
                   highlighted={post.id === highlightedId}
                   agentsByTag={agentsByTag}
@@ -545,7 +535,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
           discussedAgents={discussedAgents}
           activeTag={tag}
           onTagClick={selectTag}
-          isLoggedIn={Boolean(me)}
+          isLoggedIn
           onFollowChange={() => void load()}
         />
       </div>

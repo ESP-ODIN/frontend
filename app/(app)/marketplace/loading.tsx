@@ -11,7 +11,6 @@ export default function Loading() {
       aria-label="Loading the marketplace"
       className="animate-in duration-500 fade-in-0"
     >
-      <Skeleton className="mx-auto mb-8 h-10 w-52 rounded-xl" />
       <div className="mb-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
         <div className="flex flex-col gap-5">
           <Skeleton className="h-6 w-32 rounded-full" />

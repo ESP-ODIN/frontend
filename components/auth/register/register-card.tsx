@@ -8,6 +8,7 @@ import { OAuthButtons } from "@/components/auth/oauth-buttons"
 import { RegisterFlow } from "@/components/auth/register/register-flow"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
+import { ROUTES } from "@/lib/navigation/routes"
 
 export function RegisterCard() {
   return (
@@ -43,7 +44,7 @@ export function RegisterCard() {
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
-              href="/login"
+              href={ROUTES.login}
               className="font-medium text-primary hover:underline"
             >
               Log in

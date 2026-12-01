@@ -9,6 +9,7 @@ import { House, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Magnetic } from "@/components/motion/magnetic"
 import { StatusScreen } from "@/components/status/status-screen"
+import { ROUTES } from "@/lib/navigation/routes"
 
 type ErrorScreenProps = {
   error: Error & { digest?: string }
@@ -60,7 +61,7 @@ export function ErrorScreen({ error, retry, className }: ErrorScreenProps) {
             variant="outline"
             className="h-11 rounded-full border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white"
             icon={House}
-            render={<Link href="/" />}
+            render={<Link href={ROUTES.home} />}
           >
             Back home
           </Button>

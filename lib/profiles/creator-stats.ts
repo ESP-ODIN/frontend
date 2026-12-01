@@ -6,8 +6,6 @@ import type { CategoryId } from "@/lib/agents/categories"
 export type CreatorStats = {
   agentsCount: number
   installs: number
-  averageInstalls: number
-  officialPicks: number
   topAgent: Agent | null
   categories: { id: CategoryId; count: number }[]
   types: { id: AgentType; count: number }[]
@@ -38,8 +36,6 @@ export function getCreatorStats(agents: Agent[]): CreatorStats {
   return {
     agentsCount: agents.length,
     installs,
-    averageInstalls: agents.length ? Math.round(installs / agents.length) : 0,
-    officialPicks: agents.filter((agent) => agent.is_official_pick).length,
     topAgent: agents.reduce<Agent | null>(
       (best, agent) =>
         !best || agent.downloads_count > best.downloads_count ? agent : best,
