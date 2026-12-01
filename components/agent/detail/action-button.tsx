@@ -1,4 +1,4 @@
-// Bouton d'action de la fiche agent (like, save…).
+// Bouton d'action de la fiche agent (save…).
 
 "use client"
 

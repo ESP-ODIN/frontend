@@ -54,7 +54,7 @@ export default async function Page({ params }: PageProps) {
         />
       </ScrollReveal>
       <ScrollReveal delay={120} className="flex flex-col gap-8">
-        <AgentInstallBar agent={agent} isLoggedIn={isLoggedIn} />
+        <AgentInstallBar agent={agent} viewerId={viewer?.id ?? null} />
         <AgentStatsBar agent={agent} />
       </ScrollReveal>
       <Separator className="mb-0" />

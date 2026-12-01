@@ -3,7 +3,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Bookmark, MoveDown, ThumbsUp } from "lucide-react"
+import { Bookmark, MoveDown } from "lucide-react"
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
@@ -23,6 +23,7 @@ import { CopyCommand } from "@/components/motion/copy-command"
 import { Magnetic } from "@/components/motion/magnetic"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
+import { AgentRating } from "@/components/agent/agent-rating"
 
 const ROTATION_INTERVAL_MS = 6000
 
@@ -102,9 +103,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               </Button>
             </div>
             <p className="flex flex-wrap items-center gap-1 text-xs text-[#F6F1E6]/60 sm:text-sm">
-              <ThumbsUp className="size-4" />{" "}
-              {formatOptionalCount(agent.likes_count, "0")} •{" "}
-              <Bookmark className="size-4" />{" "}
+              <AgentRating agent={agent} /> • <Bookmark className="size-4" />{" "}
               {formatOptionalCount(agent.saves_count, "0")} •{" "}
               <MoveDown className="size-4" />{" "}
               {formatCompactCount(agent.downloads_count)} installs by{" "}

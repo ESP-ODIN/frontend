@@ -5,6 +5,7 @@ import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
 
+import { AgentRating } from "@/components/agent/agent-rating"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentStatsBarProps = {
@@ -15,9 +16,11 @@ export function AgentStatsBar({ agent }: AgentStatsBarProps) {
   const stats = [
     { label: "Installs", value: formatCompactCount(agent.downloads_count) },
     {
-      label: "Likes",
-      value: formatOptionalCount(agent.likes_count),
-      missing: API_GAPS.catalog.likes,
+      label: "Rating",
+      value: (
+        <AgentRating agent={agent} className="text-amber-400 [&_svg]:size-4" />
+      ),
+      missing: API_GAPS.catalog.rating,
     },
     {
       label: "Saves",

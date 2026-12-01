@@ -3,6 +3,7 @@
 import { readMock, writeMock } from "@/lib/api/mock-storage"
 
 const STORAGE_KEY = "odin:agent-reviews:v1"
+const CHANGE_EVENT = "odin:reviews-changed"
 
 export type AgentReview = {
   id: string
@@ -41,6 +42,7 @@ export async function saveReview(
     ...(all[agentId] ?? []).filter((item) => item.authorId !== author.id),
   ]
   writeMock(STORAGE_KEY, all)
+  window.dispatchEvent(new Event(CHANGE_EVENT))
   return review
 }
 
@@ -50,4 +52,9 @@ export async function deleteReview(agentId: string, authorId: string) {
     (item) => item.authorId !== authorId
   )
   writeMock(STORAGE_KEY, all)
+}
+
+export function onReviewsChange(callback: () => void): () => void {
+  window.addEventListener(CHANGE_EVENT, callback)
+  return () => window.removeEventListener(CHANGE_EVENT, callback)
 }

@@ -27,9 +27,14 @@ type Viewer = { id: string; label: string }
 type AgentReviewsProps = {
   agentId: string
   viewer: Viewer | null
+  requestedRating?: { rating: number; at: number } | null
 }
 
-export function AgentReviews({ agentId, viewer }: AgentReviewsProps) {
+export function AgentReviews({
+  agentId,
+  viewer,
+  requestedRating,
+}: AgentReviewsProps) {
   const [reviews, setReviews] = useState<AgentReview[] | null>(null)
 
   useEffect(() => {
@@ -83,7 +88,8 @@ export function AgentReviews({ agentId, viewer }: AgentReviewsProps) {
 
       {viewer ? (
         <ReviewForm
-          key={mine?.id ?? "new"}
+          key={`${mine?.id ?? "new"}-${requestedRating?.at ?? 0}`}
+          requestedRating={requestedRating?.rating}
           agentId={agentId}
           viewer={viewer}
           existing={mine}
@@ -166,18 +172,22 @@ function ReviewForm({
   agentId,
   viewer,
   existing,
+  requestedRating,
   onSaved,
   onDeleted,
 }: {
   agentId: string
   viewer: Viewer
   existing?: AgentReview
+  requestedRating?: number
   onSaved: (review: AgentReview) => void
   onDeleted: () => void
 }) {
-  const [rating, setRating] = useState(existing?.rating ?? 0)
+  const [rating, setRating] = useState(requestedRating ?? existing?.rating ?? 0)
   const [text, setText] = useState(existing?.text ?? "")
-  const [editing, setEditing] = useState(!existing)
+  const [editing, setEditing] = useState(
+    !existing || requestedRating !== undefined
+  )
   const [saving, setSaving] = useState(false)
 
   async function submit() {
@@ -226,6 +236,7 @@ function ReviewForm({
           setText(event.target.value.slice(0, MAX_REVIEW_LENGTH))
         }
         rows={3}
+        autoFocus={requestedRating !== undefined}
         placeholder="What worked well? What could be better?"
         aria-label="Your review"
         className="w-full resize-none rounded-xl border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"

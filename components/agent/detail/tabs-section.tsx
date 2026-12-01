@@ -1,8 +1,8 @@
-// Onglets de la fiche agent (Overview, Changelog).
+// Onglets de la fiche agent : Overview, Reviews, Discussions, Changelog.
 
 "use client"
 
-import { useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { History, type LucideIcon } from "lucide-react"
 
 import type { AgentDetail } from "@/lib/agents/types"
@@ -12,6 +12,7 @@ import { API_GAPS } from "@/lib/api/gaps"
 import { AgentDiscussions } from "@/components/agent/detail/discussions"
 import { AgentOverview } from "@/components/agent/detail/overview"
 import { AgentReviews } from "@/components/agent/detail/reviews"
+import { useReviewRequest } from "@/components/agent/detail/review-request"
 import { IconTile } from "@/components/shared/icon-tile"
 import { DevMark } from "@/components/dev/dev-mark"
 
@@ -70,10 +71,24 @@ function UpcomingPanel({ upcoming }: { upcoming: UpcomingTab }) {
 
 export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
   const [activeId, setActiveId] = useState(tabs[0].id)
+  const [requestedRating, setRequestedRating] = useState<{
+    rating: number
+    at: number
+  } | null>(null)
+  const sectionRef = useRef<HTMLDivElement>(null)
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
 
+  useReviewRequest(
+    agent.id,
+    useCallback((rating: number) => {
+      setActiveId("reviews")
+      setRequestedRating({ rating, at: Date.now() })
+      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, [])
+  )
+
   return (
-    <div className="flex flex-col gap-8">
+    <div ref={sectionRef} className="flex scroll-mt-28 flex-col gap-8">
       <div className="relative">
         <div className="flex [scrollbar-width:none] gap-6 overflow-x-auto border-b border-border/60 [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
@@ -102,7 +117,11 @@ export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
       {active.upcoming ? (
         <UpcomingPanel key={active.id} upcoming={active.upcoming} />
       ) : active.id === "reviews" ? (
-        <AgentReviews agentId={agent.id} viewer={viewer} />
+        <AgentReviews
+          agentId={agent.id}
+          viewer={viewer}
+          requestedRating={requestedRating}
+        />
       ) : active.id === "discussions" ? (
         <AgentDiscussions agent={agent} viewerId={viewer?.id ?? null} />
       ) : (

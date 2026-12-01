@@ -2,7 +2,7 @@
 
 "use client"
 
-import { Bookmark, Download, ThumbsUp } from "lucide-react"
+import { Bookmark, Download, Star } from "lucide-react"
 
 import { API_GAPS } from "@/lib/api/gaps"
 
@@ -57,7 +57,7 @@ export function MarketplacePreviewCard({ author }: { author: string | null }) {
 
       <div className="flex items-center gap-3 border-t border-muted/40 pt-3 font-mono text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
-          <ThumbsUp className="size-3" />0
+          <Star className="size-3" />—
         </span>
         <span className="flex items-center gap-1">
           <Bookmark className="size-3" />0

@@ -1,13 +1,7 @@
 // Carte d'un agent dans les grilles de la marketplace.
 
 import Link from "next/link"
-import {
-  ArrowRight,
-  BadgeCheck,
-  Bookmark,
-  Download,
-  ThumbsUp,
-} from "lucide-react"
+import { ArrowRight, BadgeCheck, Bookmark, Download } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
@@ -21,6 +15,7 @@ import { CreatorLink } from "@/components/agent/creator-link"
 import { Badge } from "@/components/ui/badge"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { DevMark } from "@/components/dev/dev-mark"
+import { AgentRating } from "@/components/agent/agent-rating"
 
 const STRETCHED_LINK =
   "outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
@@ -77,10 +72,7 @@ export function AgentCard({
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-2">
-            <span className="flex items-center gap-1" title="Likes">
-              <ThumbsUp className="size-3" />
-              {formatOptionalCount(agent.likes_count, "0")}
-            </span>
+            <AgentRating agent={agent} />
             <span className="flex items-center gap-1" title="Saves">
               <Bookmark className="size-3" />
               {formatOptionalCount(agent.saves_count, "0")}
@@ -158,10 +150,7 @@ export function AgentCard({
 
           <div className="mt-auto flex items-center justify-between border-t border-muted/40 pt-4">
             <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-              <span className="flex items-center gap-1" title="Likes">
-                <ThumbsUp className="size-3.5" />
-                {formatOptionalCount(agent.likes_count, "0")}
-              </span>
+              <AgentRating agent={agent} />
               <span className="flex items-center gap-1" title="Saves">
                 <Bookmark className="size-3.5" />
                 {formatOptionalCount(agent.saves_count, "0")}

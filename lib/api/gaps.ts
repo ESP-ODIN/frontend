@@ -13,12 +13,13 @@ export const API_GAPS = {
       "version: agent_version exists in the DB but no endpoint exposes it",
     changelog:
       "changelog: agent_version exists in the DB but no endpoint exposes it",
-    counters: "likes, saves and version are not in the API",
-    likes: "likes are not in the API",
+    counters: "rating, saves and version are not in the API",
     saves: "saves are not in the API",
     permissions: "permissions: manifest_toml isn't exposed by the API",
-    agentInteractions:
-      "like / dislike / save are stored in localStorage, counts are not in the API",
+    savedAgents:
+      "saved agents: stored in this browser's localStorage, the saves count is not in the API",
+    rating:
+      "rating: no average rating in the API, it is computed from the reviews stored in this browser",
     monthlyInstalls: "no monthly installs endpoint in the API",
     submissions:
       "review status: the API has no publication status yet, submissions are kept in this browser's localStorage",

@@ -13,7 +13,8 @@ export type Agent = {
   creator_name?: string
   description: string
   tags?: string[]
-  likes_count?: number
+  rating?: number
+  reviews_count?: number
   saves_count?: number
   downloads_count: number
   version?: string

@@ -1,12 +1,11 @@
 // Panneau des agents similaires.
 
 import Link from "next/link"
-import { ChevronRight, ThumbsUp } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
 import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { findSimilarAgents } from "@/lib/agents/similar"
-import { formatOptionalCount } from "@/lib/format/count"
 import { agentHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
@@ -14,6 +13,7 @@ import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { AgentSidebarPanel } from "@/components/agent/detail/sidebar/panel"
 import { DevMark } from "@/components/dev/dev-mark"
+import { AgentRating } from "@/components/agent/agent-rating"
 
 type AgentSimilarPanelProps = {
   agent: Agent
@@ -39,9 +39,8 @@ export async function AgentSimilarPanel({ agent }: AgentSimilarPanelProps) {
                   {agent.name}
                 </p>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <ThumbsUp className="size-3" />
-                  {formatOptionalCount(agent.likes_count, "0")}{" "}
-                  <DevMark kind="missing" note={API_GAPS.catalog.likes} />
+                  <AgentRating agent={agent} />
+                  <DevMark kind="missing" note={API_GAPS.catalog.rating} />
                   <AgentTypeBadge type={agent.agent_type} />
                 </p>
               </div>
