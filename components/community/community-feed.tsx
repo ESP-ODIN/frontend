@@ -176,10 +176,10 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     () => new Map(agents.map((agent) => [toTag(agent.name), agent])),
     [agents]
   )
-  const trendingTags = useMemo(
+  const topTags = useMemo(
     () =>
       tagStats(parsed, {
-        limit: 20,
+        limit: 5,
         include: (value) => !kindFromTag(value) && !agentsByTag.has(value),
       }),
     [parsed, agentsByTag]
@@ -531,7 +531,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         <FeedSidebar
           newAgents={newAgents}
           suggestedCreators={suggestedCreators}
-          trendingTags={trendingTags}
+          popularTags={topTags}
           discussedAgents={discussedAgents}
           activeTag={tag}
           onTagClick={selectTag}
