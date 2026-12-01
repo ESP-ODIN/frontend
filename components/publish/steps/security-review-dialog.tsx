@@ -7,6 +7,7 @@ import { Clock, Mail, ShieldCheck } from "lucide-react"
 
 import { SECURITY_REVIEW } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -88,7 +89,7 @@ export function SecurityReviewDialog({
           <Button
             variant="outline"
             className="rounded-lg"
-            render={<Link href="/marketplace" />}
+            render={<Link href={ROUTES.marketplace} />}
           >
             Back to the marketplace
           </Button>

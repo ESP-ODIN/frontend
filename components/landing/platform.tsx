@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import type { Agent } from "@/lib/agents/types"
 import { pickRandomAgents } from "@/lib/agents/stats"
 import { API_GAPS } from "@/lib/api/gaps"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { AgentListItem } from "@/components/agent/agent-list-item"
 import { Badge } from "@/components/ui/badge"
@@ -66,8 +67,7 @@ type SurfaceCardProps = {
   eyebrow: string
   title: string
   description: string
-  href: string
-  cta: string
+  link?: { href: string; label: string }
   children: React.ReactNode
 }
 
@@ -75,8 +75,7 @@ function SurfaceCard({
   eyebrow,
   title,
   description,
-  href,
-  cta,
+  link,
   children,
 }: SurfaceCardProps) {
   return (
@@ -91,12 +90,14 @@ function SurfaceCard({
 
       {children}
 
-      <Link
-        href={href}
-        className="mt-auto flex items-center gap-1 text-sm font-bold text-primary group-hover:underline"
-      >
-        {cta} →
-      </Link>
+      {link && (
+        <Link
+          href={link.href}
+          className="mt-auto flex items-center gap-1 text-sm font-bold text-primary group-hover:underline"
+        >
+          {link.label} →
+        </Link>
+      )}
     </SpotlightPanel>
   )
 }
@@ -125,8 +126,6 @@ export function Platform({ agents }: PlatformProps) {
             eyebrow="CLI"
             title="Agent manager"
             description="A single binary. Install, update, run, audit. Works on Linux, macOS and Windows."
-            href="/docs"
-            cta="Read the docs"
           >
             <div className="flex flex-col gap-1.5 rounded-xl bg-[#141210] p-4 font-mono text-[13px] leading-6">
               {cliLines.map((line) => (
@@ -157,8 +156,7 @@ export function Platform({ agents }: PlatformProps) {
             eyebrow="STORE"
             title="Discover and evaluate agents"
             description="Read changelogs, check permissions, compare versions"
-            href="/marketplace"
-            cta="Browse the store"
+            link={{ href: ROUTES.marketplace, label: "Browse the store" }}
           >
             <div className="flex flex-col gap-2 rounded-xl border border-muted/40 p-2">
               {storeAgents.length === 0 && (
@@ -178,8 +176,7 @@ export function Platform({ agents }: PlatformProps) {
             eyebrow="SOCIAL NETWORK"
             title="Field reports, tutorials, feed"
             description="Learn from operators running agents at scale. Share configurations, publish tutorials, follow authors."
-            href="/community"
-            cta="Join the community"
+            link={{ href: ROUTES.community, label: "Join the community" }}
           >
             <div className="relative flex flex-col divide-y divide-muted/40 rounded-xl border border-muted/40">
               <DevMark

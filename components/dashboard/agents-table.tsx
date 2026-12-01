@@ -8,6 +8,7 @@ import type { AgentAnalytics } from "@/lib/dashboard/types"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
+import { agentHref } from "@/lib/navigation/routes"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
@@ -78,7 +79,7 @@ export function AgentsTable({
                 <tr key={agent.id} className="border-t border-muted/20">
                   <td className="py-3 pr-4">
                     <Link
-                      href={`/agents/${agent.id}`}
+                      href={agentHref(agent.id)}
                       className="group/agent flex items-center gap-3"
                     >
                       <span

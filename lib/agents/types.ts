@@ -18,7 +18,6 @@ export type Agent = {
   saves_count?: number
   downloads_count: number
   version?: string
-  is_official_pick: boolean
   secure: boolean
   featured?: boolean
   category: CategoryId

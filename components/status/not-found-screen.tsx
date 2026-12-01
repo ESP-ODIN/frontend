@@ -9,6 +9,7 @@ import {
   StatusScreen,
   type StatusLine,
 } from "@/components/status/status-screen"
+import { ROUTES } from "@/lib/navigation/routes"
 
 type NotFoundScreenProps = {
   eyebrow?: string
@@ -49,7 +50,7 @@ export function NotFoundScreen({
             <Button
               className="fx-shine h-11 rounded-full px-6"
               icon={Store}
-              render={<Link href="/marketplace" />}
+              render={<Link href={ROUTES.marketplace} />}
             >
               Browse the store
             </Button>
@@ -58,7 +59,7 @@ export function NotFoundScreen({
             variant="outline"
             className="h-11 rounded-full border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white"
             icon={ArrowLeft}
-            render={<Link href="/" />}
+            render={<Link href={ROUTES.home} />}
           >
             Back home
           </Button>

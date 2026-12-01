@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
 import { API_GAPS } from "@/lib/api/gaps"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { AgentCard } from "@/components/agent/agent-card"
@@ -56,7 +57,7 @@ export function FeaturedAgents({ agents }: FeaturedAgentsProps) {
           icon={ArrowRight}
           iconPosition="right"
           className="rounded-full"
-          render={<Link href="/marketplace" />}
+          render={<Link href={ROUTES.marketplace} />}
         >
           Explore all agents
         </Button>

@@ -24,6 +24,7 @@ import {
   toTag,
 } from "@/lib/social/content"
 import type { PostKind } from "@/lib/social/types"
+import { ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
@@ -237,7 +238,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
             Sign in to share field reports, ask questions and follow creators.
           </p>
           <Button
-            render={<Link href="/login?next=/community" />}
+            render={<Link href={loginHref(ROUTES.community)} />}
             className="rounded-lg"
           >
             Sign in

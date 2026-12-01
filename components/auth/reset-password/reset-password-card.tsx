@@ -7,6 +7,7 @@ import { Logo } from "@/components/layout/logo"
 import { ResetPasswordForm } from "@/components/auth/reset-password/reset-password-form"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
+import { ROUTES } from "@/lib/navigation/routes"
 
 type ResetPasswordCardProps = {
   token?: string
@@ -35,7 +36,7 @@ export function ResetPasswordCard({ token }: ResetPasswordCardProps) {
 
           <p className="text-center text-sm text-muted-foreground">
             <Link
-              href="/login"
+              href={ROUTES.login}
               className="font-medium text-primary hover:underline"
             >
               Back to login

@@ -21,7 +21,7 @@ import {
   type Creator,
 } from "@/lib/agents/creator"
 import { cn } from "@/lib/utils"
-import { creatorHref } from "@/lib/navigation/routes"
+import { creatorHref, agentHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
@@ -154,7 +154,7 @@ export function SearchBar({
       router.push(creatorHref(option.creator.id))
     } else {
       setOpen(false)
-      router.push(`/agents/${option.agent.id}`)
+      router.push(agentHref(option.agent.id))
     }
   }
 

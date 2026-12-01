@@ -15,13 +15,14 @@ type AgentStatsBarProps = {
 export function AgentStatsBar({ agent }: AgentStatsBarProps) {
   const stats = [
     { label: "Installs", value: formatCompactCount(agent.downloads_count) },
-    {
-      label: "Rating",
-      value: (
-        <AgentRating agent={agent} className="text-amber-400 [&_svg]:size-4" />
-      ),
-      missing: API_GAPS.catalog.rating,
-    },
+    ...(agent.rating !== undefined
+      ? [
+          {
+            label: "Rating",
+            value: <AgentRating agent={agent} className="text-amber-400" />,
+          },
+        ]
+      : []),
     {
       label: "Saves",
       value: formatOptionalCount(agent.saves_count),

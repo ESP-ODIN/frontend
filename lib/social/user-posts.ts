@@ -8,7 +8,7 @@ import type { FeedAuthor, FeedPost } from "@/lib/social/types"
 const MAX_POSTS = 50
 
 export type UserPostsResult =
-  | { status: "ok"; posts: FeedPost[]; likesReceived: number }
+  | { status: "ok"; posts: FeedPost[] }
   | { status: "signed-out" }
   | { status: "error"; message: string }
 
@@ -54,6 +54,5 @@ export async function loadUserPosts(
   return {
     status: "ok",
     posts,
-    likesReceived: posts.reduce((sum, post) => sum + post.likeCount, 0),
   }
 }

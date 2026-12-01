@@ -5,7 +5,6 @@ import type { Metadata } from "next"
 import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 
 import { Hero } from "@/components/marketplace/hero"
-import { MarketplaceTabs } from "@/components/marketplace/section-tabs"
 import { Separator } from "@/components/ui/separator"
 import { MarketplaceBrowser } from "@/components/marketplace/browser"
 
@@ -28,7 +27,6 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <>
-      <MarketplaceTabs current="agents" className="mb-8" />
       <Hero agents={agents} />
       <Separator />
       <MarketplaceBrowser

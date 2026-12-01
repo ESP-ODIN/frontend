@@ -12,6 +12,7 @@ import {
   onFollowsChange,
   unfollowUser,
 } from "@/lib/api/social/follows"
+import { loginHref } from "@/lib/navigation/routes"
 
 export function useFollow(userId: string, isLoggedIn: boolean) {
   const router = useRouter()
@@ -27,7 +28,7 @@ export function useFollow(userId: string, isLoggedIn: boolean) {
 
   const toggle = useCallback(() => {
     if (!isLoggedIn) {
-      router.push(`/login?next=${encodeURIComponent(pathname)}`)
+      router.push(loginHref(pathname))
       return
     }
     const previous = following

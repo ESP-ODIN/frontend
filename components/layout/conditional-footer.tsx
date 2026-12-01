@@ -5,13 +5,12 @@
 import { usePathname } from "next/navigation"
 
 import { Footer } from "@/components/layout/footer"
-
-const hiddenOn = ["/register", "/login", "/forgot-password", "/reset-password"]
+import { AUTH_PAGES } from "@/lib/navigation/routes"
 
 export function ConditionalFooter() {
   const pathname = usePathname()
 
-  if (hiddenOn.includes(pathname)) return null
+  if (AUTH_PAGES.includes(pathname)) return null
 
   return <Footer />
 }

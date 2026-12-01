@@ -1,13 +1,14 @@
 // Carte d'un agent dans les grilles de la marketplace.
 
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Bookmark, Download } from "lucide-react"
+import { ArrowRight, Bookmark, Download } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { limitTags } from "@/lib/agents/tags"
 import type { Agent } from "@/lib/agents/types"
 import { API_GAPS } from "@/lib/api/gaps"
+import { agentHref } from "@/lib/navigation/routes"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
@@ -33,7 +34,7 @@ export function AgentCard({
   className,
   staticType = false,
 }: AgentCardProps) {
-  const href = `/agents/${agent.id}`
+  const href = agentHref(agent.id)
 
   return (
     <>
@@ -57,13 +58,6 @@ export function AgentCard({
             >
               {agent.name}
             </Link>
-            {agent.is_official_pick && (
-              <BadgeCheck
-                role="img"
-                aria-label="Verified"
-                className="size-4 shrink-0 text-primary"
-              />
-            )}
           </div>
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <CreatorLink agent={agent} />
@@ -112,13 +106,6 @@ export function AgentCard({
                   >
                     {agent.name}
                   </Link>
-                  {agent.is_official_pick && (
-                    <BadgeCheck
-                      role="img"
-                      aria-label="Verified"
-                      className="size-4 shrink-0 text-primary"
-                    />
-                  )}
                 </div>
                 <CreatorLink
                   agent={agent}

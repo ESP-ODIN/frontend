@@ -4,7 +4,7 @@ import { Fragment } from "react"
 import Link from "next/link"
 
 import { limitTags } from "@/lib/agents/tags"
-import { tagHref } from "@/lib/navigation/routes"
+import { tagHref, ROUTES } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { DevMark } from "@/components/dev/dev-mark"
@@ -19,7 +19,7 @@ export function AgentBreadcrumb({ tags, name }: AgentBreadcrumbProps) {
 
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-sm text-muted-foreground">
-      <Link href="/marketplace" className="hover:text-foreground">
+      <Link href={ROUTES.marketplace} className="hover:text-foreground">
         Marketplace
       </Link>
       <span>/</span>

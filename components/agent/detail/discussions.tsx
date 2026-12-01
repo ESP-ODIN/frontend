@@ -9,7 +9,7 @@ import { MessagesSquare, PenLine } from "lucide-react"
 import type { Agent } from "@/lib/agents/types"
 import { API_GAPS } from "@/lib/api/gaps"
 import { getFollowingIds } from "@/lib/api/social/follows"
-import { agentHref, shareAgentHref } from "@/lib/navigation/routes"
+import { agentHref, composePostHref } from "@/lib/navigation/routes"
 import { loadAgentDiscussionsAction } from "@/lib/social/actions"
 import type { FeedResult } from "@/lib/social/types"
 import type { UserPostsResult } from "@/lib/social/user-posts"
@@ -28,7 +28,7 @@ function toPostsResult(feed: FeedResult): UserPostsResult {
   if (feed.source === "signed-out") return { status: "signed-out" }
   if (feed.notice && feed.posts.length === 0)
     return { status: "error", message: feed.notice }
-  return { status: "ok", posts: feed.posts, likesReceived: 0 }
+  return { status: "ok", posts: feed.posts }
 }
 
 export function AgentDiscussions({ agent, viewerId }: AgentDiscussionsProps) {
@@ -69,7 +69,7 @@ export function AgentDiscussions({ agent, viewerId }: AgentDiscussionsProps) {
         <Button
           variant="outline"
           size="sm"
-          render={<Link href={shareAgentHref(agent.name)} />}
+          render={<Link href={composePostHref(agent.name)} />}
         >
           <PenLine /> Start a discussion
         </Button>

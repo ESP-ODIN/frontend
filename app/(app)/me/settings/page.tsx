@@ -6,7 +6,7 @@ import type { Metadata } from "next"
 import { ArrowLeft } from "lucide-react"
 
 import { getCurrentUser } from "@/lib/auth/current-user"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+import { ACCOUNT_ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { SettingsPanel } from "@/components/profile/settings-panel"
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const account = await getCurrentUser()
-  if (!account) redirect(`/login?next=${ACCOUNT_ROUTES.settings}`)
+  if (!account) redirect(loginHref(ACCOUNT_ROUTES.settings))
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 py-6 lg:py-8">

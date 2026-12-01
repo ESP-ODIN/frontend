@@ -21,7 +21,7 @@ import {
   type TagStat,
   type TrendDirection,
 } from "@/lib/social/feed"
-import { creatorHref } from "@/lib/navigation/routes"
+import { creatorHref, agentHref } from "@/lib/navigation/routes"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { FollowButton } from "@/components/community/follow-button"
@@ -276,7 +276,7 @@ export function FeedSidebar({
             {newAgents.map((agent) => (
               <li key={agent.id}>
                 <Link
-                  href={`/agents/${agent.id}`}
+                  href={agentHref(agent.id)}
                   className="group flex items-center justify-between gap-2 rounded-lg py-1.5"
                 >
                   <span className="flex min-w-0 flex-col">

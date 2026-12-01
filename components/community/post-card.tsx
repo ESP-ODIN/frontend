@@ -28,7 +28,7 @@ import {
 } from "@/lib/social/content"
 import type { ParsedFeedPost } from "@/lib/social/feed"
 import type { PostKind } from "@/lib/social/types"
-import { agentHref } from "@/lib/navigation/routes"
+import { agentHref, communityPostHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 import { usePeople } from "@/hooks/use-people"
 
@@ -288,7 +288,7 @@ export function PostCard({
   }
 
   async function handleShare() {
-    const url = `${window.location.origin}/community?post=${encodeURIComponent(post.id)}`
+    const url = `${window.location.origin}${communityPostHref(post.id)}`
     try {
       if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
         await navigator.share({ title: parsed.title ?? "Odin community", url })

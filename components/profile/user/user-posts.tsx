@@ -14,6 +14,7 @@ import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
 import { deletePostAction, setPostLikeAction } from "@/lib/social/actions"
 import type { FeedPost } from "@/lib/social/types"
 import type { UserPostsResult } from "@/lib/social/user-posts"
+import { ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { PostCard } from "@/components/community/post-card"
@@ -71,12 +72,7 @@ export function UserPosts({
         <p className="text-muted-foreground">
           Sign in to see what this person shares with the community.
         </p>
-        <Button
-          variant="outline"
-          render={
-            <Link href={`/login?next=${encodeURIComponent(loginNext)}`} />
-          }
-        >
+        <Button variant="outline" render={<Link href={loginHref(loginNext)} />}>
           Sign in
         </Button>
       </EmptyState>
@@ -106,7 +102,7 @@ export function UserPosts({
           {isMe ? "You haven't posted anything yet." : "No post yet."}
         </p>
         {isMe && (
-          <Button variant="outline" render={<Link href="/community" />}>
+          <Button variant="outline" render={<Link href={ROUTES.community} />}>
             <PenLine /> Write a first post
           </Button>
         )}
@@ -179,7 +175,7 @@ export function UserPosts({
               onLike={toggleLike}
               onToggleSave={toggleSave}
               onDelete={removePost}
-              onTagClick={() => router.push("/community")}
+              onTagClick={() => router.push(ROUTES.community)}
             />
           </li>
         ))}

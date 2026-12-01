@@ -14,7 +14,7 @@ import {
 import { UUID_RE } from "@/lib/agents/creator"
 import { getProfileContext, identityTitle } from "@/lib/profiles/identity"
 import { getCreatorStats } from "@/lib/profiles/creator-stats"
-import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
+import { ACCOUNT_ROUTES, userHref, ROUTES } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { Button } from "@/components/ui/button"
@@ -92,7 +92,7 @@ export default async function Page({ params }: PageProps) {
             >
               <LayoutDashboard /> Dashboard
             </Button>
-            <Button size="sm" render={<Link href="/publish" />}>
+            <Button size="sm" render={<Link href={ROUTES.publish} />}>
               <Plus /> Publish an agent
             </Button>
           </div>
@@ -171,7 +171,11 @@ export default async function Page({ params }: PageProps) {
           </p>
           <Button
             variant="outline"
-            render={<Link href={identity.isMe ? "/publish" : "/marketplace"} />}
+            render={
+              <Link
+                href={identity.isMe ? ROUTES.publish : ROUTES.marketplace}
+              />
+            }
           >
             {identity.isMe ? "Publish an agent" : "Browse the marketplace"}
           </Button>

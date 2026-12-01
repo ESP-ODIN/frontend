@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { AuroraBackground } from "@/components/motion/aurora-background"
@@ -53,9 +54,9 @@ export function Cta({ className }: CtaProps) {
                 className="fx-shine relative rounded-full px-6"
                 icon={ArrowRight}
                 iconPosition="right"
-                render={<Link href="/docs/install" />}
+                render={<Link href={ROUTES.publish} />}
               >
-                Get the CLI
+                Publish your agent
               </Button>
             </Magnetic>
           </div>
@@ -64,9 +65,9 @@ export function Cta({ className }: CtaProps) {
               size="lg"
               variant="ghost"
               className="rounded-full border border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white"
-              render={<Link href="/docs" />}
+              render={<Link href={ROUTES.marketplace} />}
             >
-              Read the documentation
+              Browse the marketplace
             </Button>
           </Magnetic>
         </ScrollReveal>

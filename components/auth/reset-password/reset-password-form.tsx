@@ -7,6 +7,7 @@ import Link from "next/link"
 
 import { resetPasswordAction } from "@/lib/auth/actions"
 import { PASSWORD_MAX_LENGTH, validateNewPassword } from "@/lib/auth/password"
+import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -30,7 +31,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           This reset link is invalid or incomplete. Please request a new one.
         </p>
         <Button
-          render={<Link href="/forgot-password" />}
+          render={<Link href={ROUTES.forgotPassword} />}
           className="rounded-lg"
         >
           Request a new link
@@ -46,7 +47,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           Your password has been reset. You can now log in with your new
           password.
         </p>
-        <Button render={<Link href="/login" />} className="fx-shine rounded-lg">
+        <Button
+          render={<Link href={ROUTES.login} />}
+          className="fx-shine rounded-lg"
+        >
           Go to login
         </Button>
       </div>
@@ -129,7 +133,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         <p className="text-sm text-destructive">
           {error}{" "}
           {error.includes("reset link") && (
-            <Link href="/forgot-password" className="font-medium underline">
+            <Link
+              href={ROUTES.forgotPassword}
+              className="font-medium underline"
+            >
               Request a new link
             </Link>
           )}

@@ -27,8 +27,7 @@ export async function generateMetadata({
   const { identity } = await getProfileContext(id)
   return {
     title: `${identity.fullName ?? identityTitle(identity)} — Odin`,
-    description:
-      identity.bio ?? "Posts, badges and activity on the Odin community.",
+    description: identity.bio ?? "Posts and activity on the Odin community.",
   }
 }
 

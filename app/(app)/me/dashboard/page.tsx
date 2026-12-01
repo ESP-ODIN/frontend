@@ -8,7 +8,7 @@ import { Plus, Rocket } from "lucide-react"
 import { getCreatorAgents } from "@/lib/api/catalog/agents"
 import { getSessionAccount } from "@/lib/auth/session"
 import { getCreatorDashboard } from "@/lib/api/catalog/analytics"
-import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
+import { ACCOUNT_ROUTES, ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { IconTile } from "@/components/shared/icon-tile"
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const account = await getSessionAccount()
-  if (!account) redirect(`/login?next=${ACCOUNT_ROUTES.dashboard}`)
+  if (!account) redirect(loginHref(ACCOUNT_ROUTES.dashboard))
 
   const published = await getCreatorAgents(account.id)
 
@@ -48,7 +48,7 @@ export default async function Page() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button render={<Link href="/publish" />}>
+          <Button render={<Link href={ROUTES.publish} />}>
             <Plus /> Publish an agent
           </Button>
         </div>
@@ -66,7 +66,7 @@ export default async function Page() {
             Once your first agent passes the security review and lands on the
             marketplace, its installs, likes and errors show up here.
           </p>
-          <Button render={<Link href="/publish" />}>
+          <Button render={<Link href={ROUTES.publish} />}>
             Publish your first agent
           </Button>
         </div>

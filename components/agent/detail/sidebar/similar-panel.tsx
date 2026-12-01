@@ -7,12 +7,10 @@ import type { Agent } from "@/lib/agents/types"
 import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { findSimilarAgents } from "@/lib/agents/similar"
 import { agentHref } from "@/lib/navigation/routes"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { AgentSidebarPanel } from "@/components/agent/detail/sidebar/panel"
-import { DevMark } from "@/components/dev/dev-mark"
 import { AgentRating } from "@/components/agent/agent-rating"
 
 type AgentSimilarPanelProps = {
@@ -40,7 +38,6 @@ export async function AgentSimilarPanel({ agent }: AgentSimilarPanelProps) {
                 </p>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <AgentRating agent={agent} />
-                  <DevMark kind="missing" note={API_GAPS.catalog.rating} />
                   <AgentTypeBadge type={agent.agent_type} />
                 </p>
               </div>

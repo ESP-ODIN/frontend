@@ -9,6 +9,7 @@ import { CopyCommand } from "@/components/motion/copy-command"
 import { Magnetic } from "@/components/motion/magnetic"
 import { Marquee } from "@/components/motion/marquee"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
+import { ROUTES } from "@/lib/navigation/routes"
 
 const providers = [
   "OpenAI",
@@ -53,7 +54,7 @@ export function Hero() {
               className="fx-shine h-12 rounded-full px-6 text-base"
               icon={ArrowRight}
               iconPosition="right"
-              render={<Link href="/marketplace" />}
+              render={<Link href={ROUTES.marketplace} />}
             >
               Browse the store
             </Button>

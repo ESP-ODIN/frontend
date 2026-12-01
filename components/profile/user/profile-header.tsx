@@ -1,4 +1,4 @@
-// En-tête d'un profil social : identité, compteurs, bio, badges.
+// En-tête d'un profil social : identité, compteurs, bio.
 
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -13,7 +13,6 @@ import { API_GAPS } from "@/lib/api/gaps"
 import { UserAvatar } from "@/components/community/user-avatar"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { DevMark } from "@/components/dev/dev-mark"
-import { BadgeList } from "@/components/profile/user/badge-list"
 import { FollowingCounter } from "@/components/profile/user/following-list"
 import { InlineProfileField } from "@/components/profile/user/inline-profile-field"
 
@@ -49,7 +48,7 @@ function Counter({
 }
 
 export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
-  const { identity, posts, badges, agentsCount, installs } = profile
+  const { identity, posts, agentsCount, installs } = profile
   const title = identity.fullName ?? identityTitle(identity)
   const handle =
     identity.fullName && identity.username ? `@${identity.username}` : undefined
@@ -147,11 +146,6 @@ export function ProfileHeader({ profile, actions }: ProfileHeaderProps) {
               </Link>
             )}
           </div>
-
-          <BadgeList
-            badges={badges}
-            className="justify-center sm:justify-start"
-          />
         </div>
       </div>
     </ScrollReveal>

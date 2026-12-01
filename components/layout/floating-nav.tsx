@@ -16,6 +16,7 @@ import { ArrowRight, Menu, Plus, Search, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import type { AccountDisplay } from "@/lib/auth/current-user"
+import { ROUTES, loginHref, PAGE_PREFIXES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/layout/logo"
@@ -29,7 +30,7 @@ import { ProfileMenu } from "@/components/layout/profile-menu"
 type NavLink = { label: string; href: string }
 
 const sectionAliases: Record<string, string[]> = {
-  "/marketplace": ["/agents", "/creators"],
+  [ROUTES.marketplace]: [PAGE_PREFIXES.agent, PAGE_PREFIXES.creator],
 }
 
 function matches(pathname: string, base: string) {
@@ -136,7 +137,7 @@ type FloatingNavProps = {
 export function FloatingNav({
   links = [],
   smoothScroll = false,
-  ctaHref = "/marketplace",
+  ctaHref = ROUTES.marketplace,
   showCta = true,
   isLoggedIn = false,
   account = null,
@@ -145,11 +146,10 @@ export function FloatingNav({
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const showPublish =
-    pathname === "/marketplace" ||
-    pathname === "/marketplace/creators" ||
-    pathname.startsWith("/agents/")
+    pathname === ROUTES.marketplace ||
+    pathname.startsWith(`${PAGE_PREFIXES.agent}/`)
   const activeHref = getActiveHref(links, pathname)
-  const loginHref = `/login?next=${encodeURIComponent(pathname)}`
+  const loginLink = loginHref(pathname)
 
   useEffect(() => {
     if (!smoothScroll) return
@@ -184,7 +184,7 @@ export function FloatingNav({
           )}
         >
           <Link
-            href="/"
+            href={ROUTES.home}
             className="flex min-w-0 shrink-0 items-center gap-2 justify-self-start rounded-full py-1 pl-1"
           >
             <Logo showName={!scrolled} />
@@ -216,7 +216,7 @@ export function FloatingNav({
 
             {showPublish && (
               <Link
-                href="/publish"
+                href={ROUTES.publish}
                 aria-label="Publish an agent"
                 className={cn(
                   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary/10 text-sm font-medium text-primary ring-1 ring-primary/25 transition-colors ring-inset hover:bg-primary/15 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
@@ -261,7 +261,7 @@ export function FloatingNav({
 
             <ProfileMenu
               isLoggedIn={isLoggedIn}
-              loginHref={loginHref}
+              loginHref={loginLink}
               account={account}
             />
 
@@ -339,7 +339,10 @@ export function FloatingNav({
                       variant="default"
                       size="sm"
                       render={
-                        <Link href="/publish" onClick={() => setOpen(false)} />
+                        <Link
+                          href={ROUTES.publish}
+                          onClick={() => setOpen(false)}
+                        />
                       }
                     >
                       Publish an agent
