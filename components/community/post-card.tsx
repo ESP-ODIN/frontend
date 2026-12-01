@@ -35,11 +35,6 @@ import { usePeople } from "@/hooks/use-people"
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { UserAvatar } from "@/components/community/user-avatar"
-import {
-  AddReactionButton,
-  ReactionChips,
-  usePostReactions,
-} from "@/components/community/post-reactions"
 import { DevMark } from "@/components/dev/dev-mark"
 import { CodeBlock } from "@/components/shared/code-block"
 import { AgentEmbed } from "@/components/community/agent-embed"
@@ -235,7 +230,6 @@ export function PostCard({
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const like = useExplosion<HTMLSpanElement>()
-  const { reactions, toggle: toggleReaction } = usePostReactions(post.id)
   const save = useExplosion<HTMLSpanElement>()
   const likeIcon = useRef<HTMLSpanElement>(null)
   const saveIcon = useRef<HTMLSpanElement>(null)
@@ -498,8 +492,6 @@ export function PostCard({
           </div>
         )}
 
-        <ReactionChips reactions={reactions} onToggle={toggleReaction} />
-
         <footer className="-mx-2 -mb-1 flex items-center gap-1 border-t border-muted/20 pt-2">
           <ActionButton
             label={post.likedByMe ? "Unlike" : "Like"}
@@ -515,14 +507,6 @@ export function PostCard({
               {formatCompactCount(post.likeCount)}
             </span>
           </ActionButton>
-
-          <span className="inline-flex items-center">
-            <AddReactionButton
-              reactions={reactions}
-              onToggle={toggleReaction}
-            />
-            <DevMark kind="missing" note={API_GAPS.social.reactions} />
-          </span>
 
           <span className="inline-flex items-center">
             <ActionButton label="Comments" disabled>

@@ -64,8 +64,6 @@ export const API_GAPS = {
       "author: the social API only returns author_id, the start of the id is shown",
     comments:
       "comments: no comment route in the social API (threads belong to the forum ticket ODIN-58)",
-    reactions:
-      "emoji reactions: yours are stored in this browser's localStorage, other people's are faked on demo posts only. The social API has no reactions route, so nobody else sees them",
     savedPosts:
       "saved posts: stored in this browser's localStorage, no bookmark route in the social API",
     likedPosts:
