@@ -9,6 +9,7 @@ import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
 import { agentHref } from "@/lib/navigation/routes"
+import { formatSecurityScore } from "@/lib/agents/stats"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
@@ -63,7 +64,7 @@ export function AgentsTable({
               </th>
               <th scope="col" className="pb-2 pl-4 font-medium">
                 Security{" "}
-                <DevMark kind="missing" note={API_GAPS.catalog.secure} />
+                <DevMark kind="missing" note={API_GAPS.catalog.securityScore} />
               </th>
               <th scope="col" className="pb-2 text-right font-medium">
                 Updated
@@ -123,16 +124,18 @@ export function AgentsTable({
                     {formatNumber(sumBy(period, "errors"))}
                   </td>
                   <td className="py-3 pl-4">
-                    {agent.secure ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                        <ShieldCheck aria-hidden className="size-3.5" />{" "}
-                        Verified
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        Not verified
-                      </span>
-                    )}
+                    <span
+                      className={
+                        agent.security_score === undefined
+                          ? "text-xs text-muted-foreground"
+                          : "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                      }
+                    >
+                      {agent.security_score !== undefined && (
+                        <ShieldCheck aria-hidden className="size-3.5" />
+                      )}
+                      {formatSecurityScore(agent.security_score)}
+                    </span>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap text-muted-foreground">
                     {formatTimeAgo(agent.updated_at)}

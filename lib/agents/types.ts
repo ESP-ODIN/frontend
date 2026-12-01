@@ -1,9 +1,19 @@
-// Types d'un agent du catalogue.
+// Types d'un agent du catalogue et de sa dernière version.
 
 import type { CategoryId } from "@/lib/agents/categories"
 
 export type AgentType = "workflow" | "autonomous"
 export type AgentRecency = "last-24h" | "last-week" | "last-month"
+
+export type FilesystemAccess = "none" | "read-only" | "read-write"
+export type TerminalAccess = "none" | "restricted" | "full"
+
+export type AgentPermissions = {
+  network: boolean
+  filesystem: FilesystemAccess
+  env: string[]
+  terminal: { access: TerminalAccess; commands: string[] }
+}
 
 export type Agent = {
   id: string
@@ -18,8 +28,8 @@ export type Agent = {
   saves_count?: number
   downloads_count: number
   version?: string
-  secure: boolean
-  featured?: boolean
+  security_score?: number
+  spotlight: boolean
   category: CategoryId
   agent_type: AgentType
   runtime: string
@@ -27,9 +37,16 @@ export type Agent = {
   updated_at: string
 }
 
-type AgentPermission = { label: string; granted: boolean }
+export type AgentVersion = {
+  version: string
+  changelog: string | null
+  published_at: string
+  size_bytes?: number
+  security_score?: number
+  permissions: AgentPermissions | null
+}
 
 export type AgentDetail = Agent & {
   readme: string | null
-  permissions: AgentPermission[]
+  latest_version: AgentVersion | null
 }

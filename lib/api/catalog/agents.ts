@@ -2,7 +2,13 @@
 
 import { cache } from "react"
 
-import type { Agent, AgentDetail, AgentType } from "@/lib/agents/types"
+import type {
+  Agent,
+  AgentDetail,
+  AgentPermissions,
+  AgentType,
+  AgentVersion,
+} from "@/lib/agents/types"
 import type { CategoryId } from "@/lib/agents/categories"
 import { limitTags } from "@/lib/agents/tags"
 import { apiData, isApiError } from "@/lib/api/http"
@@ -23,11 +29,34 @@ type ApiAgent = {
   description?: string
   readme_markdown?: string | null
   tags?: string[]
-  featured?: boolean
-  secure?: boolean
+  spotlight?: boolean
+  rating?: number
+  reviews_count?: number
+  saves_count?: number
+  latest_version?: ApiAgentVersion | null
   downloads_count: number
   created_at: string
   updated_at: string
+}
+
+type ApiAgentVersion = {
+  version: string
+  changelog?: string | null
+  published_at: string
+  size_bytes?: number | null
+  security_score?: number | null
+  permissions?: AgentPermissions | null
+}
+
+function toVersion(version: ApiAgentVersion): AgentVersion {
+  return {
+    version: version.version,
+    changelog: version.changelog?.trim() || null,
+    published_at: version.published_at,
+    size_bytes: version.size_bytes ?? undefined,
+    security_score: version.security_score ?? undefined,
+    permissions: version.permissions ?? null,
+  }
 }
 
 function toAgent(apiAgent: ApiAgent): Agent {
@@ -43,8 +72,12 @@ function toAgent(apiAgent: ApiAgent): Agent {
     description: apiAgent.description ?? "",
     tags: limitTags(apiAgent.tags),
     downloads_count: apiAgent.downloads_count,
-    featured: apiAgent.featured ?? true,
-    secure: apiAgent.secure ?? true,
+    rating: apiAgent.rating ?? undefined,
+    reviews_count: apiAgent.reviews_count ?? undefined,
+    saves_count: apiAgent.saves_count ?? undefined,
+    version: apiAgent.latest_version?.version,
+    security_score: apiAgent.latest_version?.security_score ?? undefined,
+    spotlight: apiAgent.spotlight ?? false,
     category: apiAgent.category,
     agent_type: apiAgent.agent_type,
     runtime: apiAgent.runtime,
@@ -83,7 +116,9 @@ export const getAgent = cache(
       return {
         ...toAgent(agent),
         readme: agent.readme_markdown?.trim() || null,
-        permissions: [],
+        latest_version: agent.latest_version
+          ? toVersion(agent.latest_version)
+          : null,
       }
     } catch (error) {
       if (isApiError(error, 400, 404)) return null

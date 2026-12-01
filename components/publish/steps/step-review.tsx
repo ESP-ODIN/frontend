@@ -93,7 +93,7 @@ export function StepReview() {
             value: (
               <span className="inline-flex items-center gap-2">
                 {sourceLabel}
-                <DevMark kind="missing" note={API_GAPS.publish.repository} />
+                <DevMark kind="missing" note={API_GAPS.publish.notStored} />
               </span>
             ),
           },

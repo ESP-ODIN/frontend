@@ -29,7 +29,9 @@ export function AgentHeader({ agent, isLoggedIn, viewerId }: AgentHeaderProps) {
             {agent.name}
           </h1>
           <Badge variant="outline">{agent.version ?? "—"}</Badge>
-          <DevMark kind="missing" note={API_GAPS.catalog.version} />
+          {!agent.version && (
+            <DevMark kind="missing" note={API_GAPS.catalog.latestVersion} />
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
           <CreatorLink agent={agent} />

@@ -4,16 +4,15 @@ export const API_GAPS = {
   catalog: {
     creatorUsername:
       "creator username: the API only returns creator_id, the start of the id is shown instead",
-    secure: "secure: not in the API yet, published agents default to true",
-    featured: "featured: not in the API, every agent counts as featured",
+    securityScore:
+      "security score: % of security checks passed by the latest version, not returned by the API yet",
+    spotlight:
+      "spotlight: boolean per agent chosen by the team, not returned by the API yet (no agent is shown in the spotlight until then)",
     tags: "tags: no tags column in the DB",
-    version:
-      "version: agent_version exists in the DB but no endpoint exposes it",
-    changelog:
-      "changelog: agent_version exists in the DB but no endpoint exposes it",
+    latestVersion:
+      "latest version: GET /catalog/agents must return latest_version { version, changelog, published_at, size_bytes, security_score, permissions }",
     counters: "saves and version are not in the API",
     saves: "saves are not in the API",
-    permissions: "permissions: manifest_toml isn't exposed by the API",
     savedAgents:
       "saved agents: stored in this browser's localStorage, the saves count is not in the API",
     monthlyInstalls: "no monthly installs endpoint in the API",
@@ -32,19 +31,8 @@ export const API_GAPS = {
     errors: "error reports: no error reporting endpoint in the API",
   },
   publish: {
-    version:
-      "version: not in POST /catalog/agents (agent_version table exists but no route writes it)",
-    tags: "tags: not in POST /catalog/agents, not sent",
-    changelog:
-      "changelog: not in POST /catalog/agents (agent_version.changelog has no write route)",
-    entrypoint: "run.entrypoint: not in POST /catalog/agents, not sent",
-    args: "run.args: not in POST /catalog/agents, not sent",
-    permissions:
-      "permissions: not in POST /catalog/agents, nothing in this step is sent",
-    manifest:
-      "manifest: not stored, only name, category, type, runtime, description and README are sent",
-    repository:
-      "repository link and manifest source: not in POST /catalog/agents (agent_version.repo_link has no write route)",
+    notStored:
+      "sent in POST /catalog/agents (version, tags, changelog, repository, manifest_toml with the permissions), but the API doesn't store it yet",
     readme:
       "README: read from raw.githubusercontent.com on the default branch, sent empty if the repo is private or the file is missing",
     username:

@@ -64,7 +64,7 @@ export function ManifestPreview({ toml }: { toml: string }) {
         <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
           <FileCode2 className="size-3.5" />
           manifest.toml
-          <DevMark kind="missing" note={API_GAPS.publish.manifest} />
+          <DevMark kind="missing" note={API_GAPS.publish.notStored} />
         </span>
         <div className="flex gap-1">
           <Button

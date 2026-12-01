@@ -15,7 +15,7 @@ export function ArgsField() {
     <StringListField
       id="args"
       label="Expected arguments"
-      trailing={<DevMark kind="missing" note={API_GAPS.publish.args} />}
+      trailing={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       hint="One argument per line, e.g. --config."
       placeholder="--config"
       items={data.run.args}

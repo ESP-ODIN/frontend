@@ -39,8 +39,8 @@ export function MarketplaceBrowser({
     () => searchAgents(filterAgents(agents, filters), query, tags),
     [agents, filters, query, tags]
   )
-  const featuredAgents = useMemo(
-    () => agents.filter((agent) => agent.featured),
+  const spotlightAgents = useMemo(
+    () => agents.filter((agent) => agent.spotlight),
     [agents]
   )
   const activeCount = countActiveFilters(filters)
@@ -71,7 +71,7 @@ export function MarketplaceBrowser({
           onChange={setFilters}
           activeCount={activeCount}
         />
-        <SpotlightCard agents={featuredAgents} />
+        <SpotlightCard agents={spotlightAgents} />
         <div className="flex flex-col gap-3">
           <SearchBar
             agents={agents}

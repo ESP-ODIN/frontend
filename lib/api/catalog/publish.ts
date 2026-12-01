@@ -10,6 +10,11 @@ export type CreateAgentRequest = {
   runtime: string
   description?: string
   readme_markdown?: string
+  tags: string[]
+  version: string
+  changelog?: string
+  repo_link?: string
+  manifest_toml: string
 }
 
 type CreatedAgent = { id: string; name: string }

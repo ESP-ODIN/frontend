@@ -58,7 +58,7 @@ export function TagsField() {
           <span className="font-mono text-xs text-muted-foreground">
             {tags.length}/{MAX_TAGS}
           </span>
-          <DevMark kind="missing" note={API_GAPS.publish.tags} />
+          <DevMark kind="missing" note={API_GAPS.publish.notStored} />
         </span>
       }
     >

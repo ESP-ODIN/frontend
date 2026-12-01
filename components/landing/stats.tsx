@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react"
 import { Boxes, Download, ShieldCheck, Users } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { countAuthors, secureRate } from "@/lib/agents/stats"
+import { averageSecurityScore, countAuthors } from "@/lib/agents/stats"
 import type { Agent } from "@/lib/agents/types"
 import { API_GAPS } from "@/lib/api/gaps"
 
@@ -40,10 +40,10 @@ export function Stats({ agents }: StatsProps) {
     { icon: Users, target: countAuthors(agents), label: "AUTHORS" },
     {
       icon: ShieldCheck,
-      target: secureRate(agents),
+      target: averageSecurityScore(agents) ?? 0,
       suffix: "%",
-      label: "SECURITY VERIFIED",
-      missing: API_GAPS.catalog.secure,
+      label: "AVG. SECURITY SCORE",
+      missing: API_GAPS.catalog.securityScore,
     },
   ]
 

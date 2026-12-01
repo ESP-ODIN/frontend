@@ -4,6 +4,7 @@ import type { Agent } from "@/lib/agents/types"
 import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
+import { formatSecurityScore } from "@/lib/agents/stats"
 
 import { AgentRating } from "@/components/agent/agent-rating"
 import { DevMark } from "@/components/dev/dev-mark"
@@ -31,8 +32,11 @@ export function AgentStatsBar({ agent }: AgentStatsBarProps) {
     { label: "Runtime", value: getRuntimeLabel(agent.runtime) },
     {
       label: "Security",
-      value: agent.secure ? "Verified" : "Not verified",
-      missing: API_GAPS.catalog.secure,
+      value: formatSecurityScore(agent.security_score),
+      missing:
+        agent.security_score === undefined
+          ? API_GAPS.catalog.securityScore
+          : undefined,
     },
   ]
 

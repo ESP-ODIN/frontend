@@ -2,25 +2,15 @@
 
 import { FolderLock, Globe, KeyRound, SquareTerminal } from "lucide-react"
 
+import {
+  envLabel,
+  filesystemLabel,
+  networkLabel,
+  terminalLabel,
+} from "@/lib/agents/permissions"
 import type { PermissionsSection } from "@/lib/publish/types"
 
 import { Badge } from "@/components/ui/badge"
-
-const FILESYSTEM_LABELS: Record<PermissionsSection["filesystem"], string> = {
-  none: "No filesystem access",
-  "read-only": "Read-only filesystem",
-  "read-write": "Read/write filesystem",
-}
-
-function terminalLabel({
-  access,
-  commands,
-}: PermissionsSection["terminal"]): string {
-  if (access === "none") return "No terminal access"
-  if (access === "full") return "Terminal: full access"
-  const count = commands.length
-  return `Terminal: ${count} allowed command${count !== 1 ? "s" : ""}`
-}
 
 export function PermissionSummary({
   permissions,
@@ -34,14 +24,14 @@ export function PermissionSummary({
         className="gap-1.5"
       >
         <Globe className="size-3" />
-        {permissions.network ? "Internet allowed" : "No internet access"}
+        {networkLabel(permissions.network)}
       </Badge>
       <Badge
         variant={permissions.filesystem !== "none" ? "primary" : "muted"}
         className="gap-1.5"
       >
         <FolderLock className="size-3" />
-        {FILESYSTEM_LABELS[permissions.filesystem]}
+        {filesystemLabel(permissions.filesystem)}
       </Badge>
       <Badge
         variant={permissions.terminal.access !== "none" ? "primary" : "muted"}
@@ -55,8 +45,7 @@ export function PermissionSummary({
         className="gap-1.5"
       >
         <KeyRound className="size-3" />
-        {permissions.env.length} env. variable
-        {permissions.env.length !== 1 && "s"}
+        {envLabel(permissions.env)}
       </Badge>
     </div>
   )

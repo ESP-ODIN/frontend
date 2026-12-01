@@ -23,7 +23,7 @@ export function VersionField() {
       id="version"
       label="Version"
       required
-      trailing={<DevMark kind="missing" note={API_GAPS.publish.version} />}
+      trailing={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       error={error}
       hint={error ? undefined : "Semver, e.g. 1.0.0."}
     >
