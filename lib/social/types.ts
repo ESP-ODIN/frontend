@@ -11,10 +11,23 @@ export type FeedAuthor = {
   known: boolean
 }
 
+export type PostFields = {
+  title: string | null
+  kind: PostKind
+  tags: string[]
+  agents: string[]
+}
+
+export type PostDraft = PostFields & {
+  content: string
+  mediaUrl?: string
+}
+
 export type FeedPost = {
   id: string
   author: FeedAuthor
   content: string
+  fields?: PostFields
   mediaUrl: string | null
   createdAt: string
   likeCount: number

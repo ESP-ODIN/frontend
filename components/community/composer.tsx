@@ -15,14 +15,13 @@ import { Bot, Code2, Hash, ImageIcon, Loader2, Send, X } from "lucide-react"
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
 import {
-  composePost,
   isMediaUrlValid,
   MAX_POST_LENGTH,
   MAX_TITLE_LENGTH,
   POST_KINDS,
   toTag,
 } from "@/lib/social/content"
-import type { PostKind } from "@/lib/social/types"
+import type { PostDraft, PostKind } from "@/lib/social/types"
 
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
@@ -34,10 +33,7 @@ type ComposerProps = {
   me: { id: string; label: string }
   agents: Agent[]
   suggestedTags: string[]
-  onSubmit: (input: {
-    content: string
-    mediaUrl?: string
-  }) => Promise<string | null>
+  onSubmit: (draft: PostDraft) => Promise<string | null>
 }
 
 const MAX_TAGS = 6
@@ -157,10 +153,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
       node.style.height = `${Math.min(node.scrollHeight, 420)}px`
     }, [body, open])
 
-    const content = useMemo(
-      () => composePost({ title, body, kind, tags, agents: linkedAgents }),
-      [title, body, kind, tags, linkedAgents]
-    )
+    const content = body.trim()
     const mediaValid = isMediaUrlValid(mediaUrl.trim())
     const canPost =
       body.trim().length > 0 &&
@@ -212,7 +205,11 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
       setSubmitting(true)
       setError(null)
       const failure = await onSubmit({
+        title: title.trim() || null,
+        kind,
         content,
+        tags,
+        agents: linkedAgents,
         mediaUrl: mediaUrl.trim() || undefined,
       })
       setSubmitting(false)

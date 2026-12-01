@@ -5,6 +5,10 @@ import { apiRequest } from "@/lib/api/http"
 export type ApiPost = {
   id: string
   author_id: string
+  title?: string | null
+  kind?: string | null
+  tags?: string[] | null
+  agent_ids?: string[] | null
   content: string
   media_url: string | null
   created_at: string
@@ -50,8 +54,17 @@ export function getPostLikes(
   return social(`/posts/${encodeURIComponent(postId)}/likes`, token)
 }
 
+export type CreatePostRequest = {
+  title: string | null
+  kind: string
+  content: string
+  tags: string[]
+  agent_ids: string[]
+  media_url?: string
+}
+
 export function createPost(
-  input: { content: string; media_url?: string },
+  input: CreatePostRequest,
   token: string
 ): Promise<ApiPost> {
   return social("/posts", token, { method: "POST", body: input })

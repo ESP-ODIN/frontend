@@ -1,6 +1,11 @@
 // Onglets, filtres et tri du feed.
 
-import { kindFromTag, parsePost, type ParsedPost } from "@/lib/social/content"
+import {
+  kindFromTag,
+  parsePost,
+  parsePostFields,
+  type ParsedPost,
+} from "@/lib/social/content"
 import type { FeedPost, PostKind } from "@/lib/social/types"
 
 export type FeedTab = "for-you" | "following" | "saved"
@@ -24,8 +29,14 @@ const HOUR = 60 * 60 * 1000
 
 export type ParsedFeedPost = FeedPost & { parsed: ParsedPost }
 
+export function parseFeedPost(post: FeedPost): ParsedPost {
+  return post.fields
+    ? parsePostFields(post.content, post.fields)
+    : parsePost(post.content)
+}
+
 export function withParsed(posts: FeedPost[]): ParsedFeedPost[] {
-  return posts.map((post) => ({ ...post, parsed: parsePost(post.content) }))
+  return posts.map((post) => ({ ...post, parsed: parseFeedPost(post) }))
 }
 
 function forYouScore(post: FeedPost, now: number): number {

@@ -27,7 +27,12 @@ import {
   loadFeedAction,
   setPostLikeAction,
 } from "@/lib/social/actions"
-import type { FeedPost, FeedResult, PostKind } from "@/lib/social/types"
+import type {
+  FeedPost,
+  FeedResult,
+  PostDraft,
+  PostKind,
+} from "@/lib/social/types"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { Composer, type ComposerHandle } from "@/components/community/composer"
@@ -277,15 +282,13 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     }
   }
 
-  async function submitPost(input: {
-    content: string
-    mediaUrl?: string
-  }): Promise<string | null> {
+  async function submitPost(input: PostDraft): Promise<string | null> {
     if (isDemo) {
       const local: FeedPost = {
         id: `local-${Date.now()}`,
         author: { id: me.id, label: me.label, known: true },
         content: input.content,
+        fields: input,
         mediaUrl: input.mediaUrl ?? null,
         createdAt: new Date().toISOString(),
         likeCount: 0,

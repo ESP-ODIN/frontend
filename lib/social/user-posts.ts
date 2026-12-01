@@ -4,6 +4,7 @@ import { getPostLikes, getUserPosts } from "@/lib/api/social/posts"
 import { ApiUnavailableError } from "@/lib/api/http"
 import { getSessionToken } from "@/lib/auth/session"
 import type { FeedAuthor, FeedPost } from "@/lib/social/types"
+import { getAgentIndex, toPostFields } from "@/lib/social/post-fields"
 
 const MAX_POSTS = 50
 
@@ -33,9 +34,10 @@ export async function loadUserPosts(
     }
   }
 
-  const likes = await Promise.allSettled(
-    apiPosts.map((post) => getPostLikes(post.id, token))
-  )
+  const [likes, agentIndex] = await Promise.all([
+    Promise.allSettled(apiPosts.map((post) => getPostLikes(post.id, token))),
+    getAgentIndex(),
+  ])
   const posts: FeedPost[] = apiPosts.map((post, i) => {
     const result = likes[i]
     const postLikes = result.status === "fulfilled" ? result.value : []
@@ -43,6 +45,7 @@ export async function loadUserPosts(
       id: post.id,
       author,
       content: post.content,
+      fields: toPostFields(post, agentIndex),
       mediaUrl: post.media_url,
       createdAt: post.created_at,
       likeCount: postLikes.length,

@@ -1,6 +1,6 @@
 // Analyse du texte d'un post : titre, hashtags, liens, genre.
 
-import type { PostKind } from "@/lib/social/types"
+import type { PostFields, PostKind } from "@/lib/social/types"
 
 export const MAX_POST_LENGTH = 2000
 export const MAX_TITLE_LENGTH = 140
@@ -90,6 +90,24 @@ function withoutCode(text: string): string {
   return text.replace(CODE_BLOCK_RE, " ").replace(/`[^`\n]+`/g, " ")
 }
 
+export function parsePostFields(
+  content: string,
+  fields: PostFields
+): ParsedPost {
+  const body = content.replace(/\r\n/g, "\n").trim()
+  const inline = [...withoutCode(body).matchAll(HASHTAG_RE)].map((m) =>
+    m[2].toLowerCase()
+  )
+  return {
+    title: fields.title,
+    body,
+    kind: fields.kind,
+    tags: [
+      ...new Set([...fields.tags, ...fields.agents.map(toTag), ...inline]),
+    ],
+  }
+}
+
 export function parsePost(content: string): ParsedPost {
   const text = content.replace(/\r\n/g, "\n").trim()
   const tags = [
@@ -117,35 +135,6 @@ export function parsePost(content: string): ParsedPost {
   }
 
   return { title, body: paragraphs.join("\n\n").trim(), tags, kind }
-}
-
-type ComposeInput = {
-  title: string
-  body: string
-  kind: PostKind | null
-  tags: string[]
-  agents: string[]
-}
-
-export function composePost({
-  title,
-  body,
-  kind,
-  tags,
-  agents,
-}: ComposeInput): string {
-  const kindTag = POST_KINDS.find((option) => option.id === kind)?.tag
-  const allTags = [
-    ...new Set(
-      [kindTag, ...agents.map(toTag), ...tags.map(toTag)].filter(Boolean)
-    ),
-  ]
-  const inline = new Set(parsePost(body).tags)
-  const trailing = allTags.filter((tag) => !inline.has(tag!))
-
-  return [title.trim(), body.trim(), trailing.map((tag) => `#${tag}`).join(" ")]
-    .filter(Boolean)
-    .join("\n\n")
 }
 
 type ContentToken =
