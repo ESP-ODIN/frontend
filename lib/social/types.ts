@@ -1,6 +1,6 @@
 // Types du feed social.
 
-export type PostKind = "general" | "faq" | "tutorial" | "rex"
+export type PostKind = "general" | "faq" | "tutorial" | "rex" | "bug"
 
 export type FeedReason = "mine" | "following" | "recommended"
 

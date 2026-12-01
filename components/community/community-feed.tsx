@@ -334,7 +334,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         />
       </div>
 
-      <main className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <Composer
           ref={composerRef}
           me={me}
@@ -525,7 +525,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
             )}
           </ul>
         )}
-      </main>
+      </div>
 
       <div className="hidden xl:block xl:w-full xl:max-w-[300px] xl:self-start xl:justify-self-start xl:pb-4">
         <FeedSidebar

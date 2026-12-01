@@ -44,6 +44,7 @@ const KIND_STYLES: Record<Exclude<PostKind, "general">, string> = {
   rex: "bg-primary/10 text-primary ring-primary/20",
   tutorial: "bg-blue-500/10 text-blue-700 ring-blue-500/20 dark:text-blue-300",
   faq: "bg-amber-400/15 text-amber-800 ring-amber-500/25 dark:text-amber-300",
+  bug: "bg-rose-500/10 text-rose-700 ring-rose-500/25 dark:text-rose-300",
 }
 
 const LIKE_COLORS = ["#f43f5e", "#fb7185", "#fda4af", "#e85d04", "#ffb35c"]

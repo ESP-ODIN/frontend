@@ -21,16 +21,19 @@ export const POST_KINDS: {
     tag: "tutorial",
   },
   { id: "rex", label: "REX", filterLabel: "REX", tag: "rex" },
+  { id: "bug", label: "Bug/Help", filterLabel: "Bug/Help", tag: "bug" },
 ]
 
 const KIND_BY_TAG: Record<string, PostKind> = {
   faq: "faq",
   question: "faq",
-  help: "faq",
   tutorial: "tutorial",
   howto: "tutorial",
   rex: "rex",
   report: "rex",
+  bug: "bug",
+  help: "bug",
+  issue: "bug",
 }
 
 export function kindFromTag(tag: string): PostKind | null {
