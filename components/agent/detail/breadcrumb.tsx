@@ -1,7 +1,12 @@
+// Fil d'Ariane et tags de la fiche agent.
+
 import { Fragment } from "react"
 import Link from "next/link"
 
-import { limitTags, tagHref } from "@/lib/agents/tags"
+import { limitTags } from "@/lib/agents/tags"
+import { tagHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentBreadcrumbProps = {
@@ -24,7 +29,10 @@ export function AgentBreadcrumb({ tags, name }: AgentBreadcrumbProps) {
             {visibleTags.map((tag, i) => (
               <Fragment key={tag}>
                 {i > 0 && <span className="text-muted-foreground/50">·</span>}
-                <Link href={tagHref(tag)} className="transition-colors hover:text-primary">
+                <Link
+                  href={tagHref(tag)}
+                  className="transition-colors hover:text-primary"
+                >
                   #{tag}
                 </Link>
               </Fragment>
@@ -34,7 +42,7 @@ export function AgentBreadcrumb({ tags, name }: AgentBreadcrumbProps) {
         </>
       )}
       <span className="text-foreground">{name}</span>
-      <DevMark kind="missing" note="tags: no tags column in the DB" />
+      <DevMark kind="missing" note={API_GAPS.catalog.tags} />
     </p>
   )
 }

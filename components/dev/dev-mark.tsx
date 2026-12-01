@@ -1,3 +1,5 @@
+// Pastille de dev qui signale une donnée mockée ou absente de l'API.
+
 import { cn } from "@/lib/utils"
 
 export type DevMarkKind = "mock" | "missing"
@@ -5,7 +7,10 @@ export type DevMarkKind = "mock" | "missing"
 export const DEV_MARKS_HIDDEN_CLASS = "dev-marks-hidden"
 export const DEV_MARKS_STORAGE_KEY = "odin:dev-marks-hidden"
 
-export const DEV_MARK_KINDS: Record<DevMarkKind, { label: string; dot: string }> = {
+export const DEV_MARK_KINDS: Record<
+  DevMarkKind,
+  { label: string; dot: string }
+> = {
   mock: { label: "Mock", dot: "bg-amber-400 ring-amber-400/30" },
   missing: { label: "Missing in API/DB", dot: "bg-rose-500 ring-rose-500/30" },
 }
@@ -18,11 +23,6 @@ type DevMarkProps = {
   className?: string
 }
 
-/**
- * Pastille de dev qui signale une donnée mockée (ambre) ou absente de l'API (rouge), avec le
- * détail au survol. Masquable depuis le Cmd+K, jamais affichée en production. Pour tout retirer :
- * supprimer components/dev/ et ses usages (grep "components/dev").
- */
 export function DevMark({ kind, note, className }: DevMarkProps) {
   if (!devMarksEnabled) return null
 

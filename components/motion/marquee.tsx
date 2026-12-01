@@ -1,3 +1,5 @@
+// Défilement horizontal en boucle.
+
 import type { CSSProperties } from "react"
 
 import { cn } from "@/lib/utils"
@@ -10,16 +12,28 @@ type MarqueeProps = {
   reverse?: boolean
 }
 
-export function Marquee({ items, className, itemClassName, duration = 32, reverse = false }: MarqueeProps) {
+export function Marquee({
+  items,
+  className,
+  itemClassName,
+  duration = 32,
+  reverse = false,
+}: MarqueeProps) {
   const doubled = [...items, ...items]
 
   return (
     <div
       className={cn("fx-marquee-group relative overflow-hidden", className)}
-      style={{ maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)" }}
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
+      }}
     >
       <div
-        className={cn("fx-marquee-track flex w-max items-center gap-3", reverse && "[animation-direction:reverse]")}
+        className={cn(
+          "fx-marquee-track flex w-max items-center gap-3",
+          reverse && "[animation-direction:reverse]"
+        )}
         style={{ "--fx-marquee-duration": `${duration}s` } as CSSProperties}
       >
         {doubled.map((item, index) => (

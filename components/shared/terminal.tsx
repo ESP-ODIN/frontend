@@ -1,6 +1,9 @@
+// Faux terminal animé.
+
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+
 import { cn } from "@/lib/utils"
 
 type LineKind = "comment" | "command" | "output" | "result"
@@ -58,7 +61,9 @@ export function Terminal({
     const node = containerRef.current
     if (!node) return
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
     if (reduceMotion) {
       setTyped(lines.map((line) => line.text))
       return
@@ -71,7 +76,7 @@ export function Terminal({
           observer.disconnect()
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.3 }
     )
     observer.observe(node)
 
@@ -128,14 +133,16 @@ export function Terminal({
   }, [started, loop])
 
   const activeIndex = typed.length - 1
-  const isDone = typed.length === lines.length && typed[activeIndex] === lines[activeIndex]?.text
+  const isDone =
+    typed.length === lines.length &&
+    typed[activeIndex] === lines[activeIndex]?.text
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "overflow-hidden rounded-3xl bg-[#1a1a1a] shadow-2xl shadow-black/20 ring-1 ring-white/10",
-        className,
+        "overflow-hidden rounded-3xl bg-[#1a1a1a] shadow-2xl ring-1 shadow-black/20 ring-white/10",
+        className
       )}
     >
       <div className="flex items-center gap-4 border-b border-white/5 bg-[#141414] px-5 py-3.5">
@@ -155,7 +162,10 @@ export function Terminal({
           return (
             <p
               key={line.text}
-              className={cn("min-h-7 whitespace-pre-wrap break-all", lineStyles[line.kind])}
+              className={cn(
+                "min-h-7 break-all whitespace-pre-wrap",
+                lineStyles[line.kind]
+              )}
             >
               {content && (
                 <span className={cn(line.kind === "command" && "text-primary")}>

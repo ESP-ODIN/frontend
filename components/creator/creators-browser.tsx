@@ -1,3 +1,5 @@
+// Recherche, tri et affichage de l'annuaire des créateurs.
+
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
@@ -7,6 +9,7 @@ import { creatorDisplayName, type CreatorSummary } from "@/lib/agents/creator"
 import { normalize } from "@/lib/agents/search"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { cn } from "@/lib/utils"
+
 import { CreatorCard, CreatorListItem } from "@/components/creator/creator-card"
 
 type SortKey = "installs" | "agents"
@@ -23,7 +26,6 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof List }[] = [
   { id: "list", label: "List view", icon: List },
 ]
 
-/** Nombre de créateurs affichés au départ, puis ajoutés à chaque « Show more ». */
 const PAGE_SIZE = 24
 const VIEW_STORAGE_KEY = "odin:creators-view"
 
@@ -38,14 +40,9 @@ function sortCreators(
 }
 
 type CreatorsBrowserProps = {
-  /** Déjà classés par installs (voir summarizeCreators). */
   creators: CreatorSummary[]
 }
 
-/**
- * Recherche, tri et affichage (grille ou liste) de l'annuaire, côté client sur la liste déjà
- * chargée. Seuls les PAGE_SIZE premiers sont rendus, « Show more » ajoute la tranche suivante.
- */
 export function CreatorsBrowser({ creators }: CreatorsBrowserProps) {
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<SortKey>("installs")
@@ -53,7 +50,6 @@ export function CreatorsBrowser({ creators }: CreatorsBrowserProps) {
   const [limit, setLimit] = useState(PAGE_SIZE)
   const debouncedQuery = useDebouncedValue(query, 150)
 
-  // Vue choisie mémorisée par navigateur ; simple confort, la grille reste le défaut.
   useEffect(() => {
     try {
       if (localStorage.getItem(VIEW_STORAGE_KEY) === "list") setView("list")
@@ -67,11 +63,9 @@ export function CreatorsBrowser({ creators }: CreatorsBrowserProps) {
     } catch {}
   }
 
-  // Nouvelle recherche ou nouveau tri : on repart de la première tranche.
   useEffect(() => setLimit(PAGE_SIZE), [debouncedQuery, sort])
 
   const visible = useMemo(() => {
-    // Recherche sur le pseudo affiché uniquement (le début de l'id tant que l'API ne renvoie pas le pseudo).
     const needle = normalize(debouncedQuery).replace(/^@/, "")
     const matched = needle
       ? creators.filter((creator) =>

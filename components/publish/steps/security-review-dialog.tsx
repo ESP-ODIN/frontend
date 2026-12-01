@@ -1,7 +1,12 @@
+// Fenêtre de suivi de la revue de sécurité.
+
 "use client"
 
 import Link from "next/link"
 import { Clock, Mail, ShieldCheck } from "lucide-react"
+
+import { SECURITY_REVIEW } from "@/lib/publish/constants"
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -10,7 +15,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { SECURITY_REVIEW } from "@/lib/publish/constants"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type SecurityReviewDialogProps = {
@@ -36,7 +40,7 @@ export function SecurityReviewDialog({
           </div>
           <DialogTitle className="font-heading text-xl font-bold">
             Your agent is going through review{" "}
-            <DevMark kind="mock" note="review steps and duration hardcoded in SECURITY_REVIEW" />
+            <DevMark kind="mock" note={API_GAPS.catalog.securityReview} />
           </DialogTitle>
           <DialogDescription>
             Before appearing on the marketplace,{" "}
@@ -63,7 +67,9 @@ export function SecurityReviewDialog({
           <div className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
             <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Estimated duration</p>
+              <p className="text-xs text-muted-foreground">
+                Estimated duration
+              </p>
               <p className="font-heading text-base font-bold text-foreground">
                 {SECURITY_REVIEW.estimatedDuration}
               </p>

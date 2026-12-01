@@ -1,3 +1,5 @@
+// Liste déroulante commune aux champs.
+
 "use client"
 
 import {
@@ -9,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-export type SelectInputOption = {
+type SelectInputOption = {
   value: string
   label: string
   description?: string

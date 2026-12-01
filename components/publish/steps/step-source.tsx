@@ -1,3 +1,5 @@
+// Étape « Source » : dépôt ou formulaire.
+
 "use client"
 
 import { StepShell } from "@/components/publish/step-shell"

@@ -1,3 +1,5 @@
+// Cadre commun des panneaux de la colonne latérale.
+
 type AgentSidebarPanelProps = {
   title: string
   children: React.ReactNode

@@ -1,12 +1,15 @@
+// Formulaire de connexion.
+
 "use client"
 
 import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 
+import { loginAction } from "@/lib/auth/actions"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { loginAction } from "@/lib/auth/actions"
 
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const router = useRouter()
@@ -51,7 +54,10 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
 
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <label htmlFor="password" className="text-sm font-medium text-foreground">
+          <label
+            htmlFor="password"
+            className="text-sm font-medium text-foreground"
+          >
             Password
           </label>
           <Link
@@ -75,7 +81,11 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <Button type="submit" className="fx-shine mt-2 rounded-lg" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="fx-shine mt-2 rounded-lg"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Logging in..." : "Log in"}
       </Button>
     </form>

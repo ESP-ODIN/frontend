@@ -1,3 +1,5 @@
+// Barre latérale du feed : tags tendance, agents cités, créateurs à suivre.
+
 "use client"
 
 import Link from "next/link"
@@ -11,11 +13,7 @@ import {
 
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
-import {
-  creatorDisplayName,
-  creatorHref,
-  type Creator,
-} from "@/lib/agents/creator"
+import { creatorDisplayName, type Creator } from "@/lib/agents/creator"
 import { formatCompactCount } from "@/lib/format/count"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import {
@@ -23,8 +21,10 @@ import {
   type TagStat,
   type TrendDirection,
 } from "@/lib/social/feed"
+import { creatorHref } from "@/lib/navigation/routes"
+
 import { AgentIcon } from "@/components/agent/agent-icon"
-import { FollowCreatorButton } from "@/components/creator/follow-creator-button"
+import { FollowButton } from "@/components/community/follow-button"
 import { UserAvatar } from "@/components/community/user-avatar"
 
 const TRENDS: Record<
@@ -48,7 +48,6 @@ const TRENDS: Record<
   },
 }
 
-/** Flèche de tendance : 7 derniers jours comparés aux 7 précédents (détail au survol). */
 function TrendArrow({
   stat,
   className,
@@ -68,7 +67,6 @@ function TrendArrow({
   )
 }
 
-/** Pastille de classement : libellé, part des posts et flèche de tendance. Un clic filtre le feed. */
 function StatChip({
   stat,
   label,
@@ -123,7 +121,6 @@ function Panel({
   className,
 }: {
   title: string
-  /** Précision affichée à droite du titre (période, base du calcul…). */
   hint?: string
   children: ReactNode
   className?: string
@@ -151,14 +148,11 @@ function Panel({
 type FeedSidebarProps = {
   newAgents: Agent[]
   suggestedCreators: Creator[]
-  /** Top 20 des hashtags des posts chargés (part des posts + tendance). */
   trendingTags: TagStat[]
-  /** Top 5 des agents cités en hashtag dans les posts chargés. */
   discussedAgents: (TagStat & { agent: Agent })[]
   activeTag: string | null
   onTagClick: (tag: string) => void
   isLoggedIn: boolean
-  /** Appelé après un clic sur Suivre : le feed se recharge avec ce créateur. */
   onFollowChange: () => void
 }
 
@@ -264,8 +258,8 @@ export function FeedSidebar({
                       </span>
                     </span>
                   </Link>
-                  <FollowCreatorButton
-                    creatorId={creator.id}
+                  <FollowButton
+                    userId={creator.id}
                     isLoggedIn={isLoggedIn}
                     size="compact"
                   />

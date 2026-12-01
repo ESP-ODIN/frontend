@@ -1,7 +1,10 @@
+// Appel à l'action en bas de la landing.
+
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+
 import { Button } from "@/components/ui/button"
 import { AuroraBackground } from "@/components/motion/aurora-background"
 import { Magnetic } from "@/components/motion/magnetic"
@@ -30,14 +33,20 @@ export function Cta({ className }: CtaProps) {
 
         <ScrollReveal delay={80}>
           <p className="max-w-2xl text-white/50">
-            Free for individual authors and open source agents. No credit card. Pick your model
-            provider.
+            Free for individual authors and open source agents. No credit card.
+            Pick your model provider.
           </p>
         </ScrollReveal>
 
-        <ScrollReveal delay={160} className="flex flex-col items-center gap-3 sm:flex-row">
+        <ScrollReveal
+          delay={160}
+          className="flex flex-col items-center gap-3 sm:flex-row"
+        >
           <div className="relative">
-            <span className="fx-pulse-ring absolute inset-0 rounded-full bg-primary/60" aria-hidden />
+            <span
+              className="fx-pulse-ring absolute inset-0 rounded-full bg-primary/60"
+              aria-hidden
+            />
             <Magnetic>
               <Button
                 size="lg"

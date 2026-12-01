@@ -1,3 +1,5 @@
+// Compteur animé jusqu'à sa valeur.
+
 "use client"
 
 import { useEffect, useRef, useState } from "react"

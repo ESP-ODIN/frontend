@@ -1,15 +1,18 @@
+// Champ du nom de l'agent, avec vérification de disponibilité.
+
 "use client"
 
 import { Check, Loader2, X } from "lucide-react"
 
-import { Input } from "@/components/ui/input"
-import { FieldShell } from "@/components/publish/fields/field-shell"
-import { usePublishWizard } from "@/components/publish/wizard-context"
 import {
   isPackageNameFormatValid,
   PACKAGE_NAME_REGEX,
 } from "@/lib/publish/validation"
 import type { NameCheckStatus } from "@/lib/publish/types"
+
+import { Input } from "@/components/ui/input"
+import { FieldShell } from "@/components/publish/fields/field-shell"
+import { usePublishWizard } from "@/components/publish/wizard-context"
 
 function NameCheckIndicator({
   status,

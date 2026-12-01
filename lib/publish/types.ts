@@ -1,7 +1,9 @@
+// Types du formulaire de publication et du manifest.
+
 import type { LucideIcon } from "lucide-react"
 
 import type { AgentType } from "@/lib/agents/types"
-import type { CategoryId } from "@/lib/data/categories"
+import type { CategoryId } from "@/lib/agents/categories"
 
 export type AgentTypeOption = {
   id: AgentType
@@ -100,9 +102,4 @@ export type Manifest = {
       commands?: string[]
     }
   }
-}
-
-export type PublishAgentPayload = {
-  manifest: Manifest
-  manifest_source: ManifestSource
 }

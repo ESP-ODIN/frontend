@@ -1,3 +1,5 @@
+// État partagé du formulaire de publication.
+
 "use client"
 
 import {

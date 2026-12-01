@@ -1,8 +1,11 @@
+// Annuaire des créateurs de la marketplace.
+
 import type { Metadata } from "next"
 
-import { getMarketplaceAgents } from "@/lib/api/agents"
+import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { summarizeCreators } from "@/lib/agents/creator"
 import { formatCompactCount } from "@/lib/format/count"
+
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 import { Separator } from "@/components/ui/separator"
 import { CreatorsBrowser } from "@/components/creator/creators-browser"
@@ -13,10 +16,6 @@ export const metadata: Metadata = {
   description: "Meet the people who publish agents on the Odin marketplace.",
 }
 
-/**
- * Annuaire des créateurs : tous ceux qui ont au moins un agent publié, déduits du catalogue (il
- * n'y a pas de route qui liste les créateurs).
- */
 export default async function Page() {
   const agents = await getMarketplaceAgents()
   const creators = summarizeCreators(agents)

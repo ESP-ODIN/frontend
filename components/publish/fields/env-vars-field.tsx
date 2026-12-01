@@ -1,8 +1,11 @@
+// Champ des variables d'environnement.
+
 "use client"
+
+import { isEnvVarNameValid } from "@/lib/publish/validation"
 
 import { StringListField } from "@/components/publish/fields/string-list-field"
 import { usePublishWizard } from "@/components/publish/wizard-context"
-import { isEnvVarNameValid } from "@/lib/publish/validation"
 
 export function EnvVarsField() {
   const { data, updateSection } = usePublishWizard()

@@ -1,7 +1,10 @@
+// Section des valeurs d'Odin sur la landing.
+
 import Link from "next/link"
 import { ArrowRight, Shield, Users, Zap, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+
 import { IconTile } from "@/components/shared/icon-tile"
 import { SectionHeader } from "@/components/landing/section-header"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
@@ -48,14 +51,23 @@ type ValuesProps = {
 
 export function Values({ className }: ValuesProps) {
   return (
-    <div id="values" className={cn("flex scroll-mt-28 flex-col items-center gap-10", className)}>
+    <div
+      id="values"
+      className={cn(
+        "flex scroll-mt-28 flex-col items-center gap-10",
+        className
+      )}
+    >
       <SectionHeader eyebrow="OUR VALUES" title="What makes Odin different." />
 
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
         {values.map(({ label, description, icon, href, cta }, index) => (
           <ScrollReveal key={label} delay={index * 100}>
             <SpotlightPanel className="group flex h-full flex-col gap-5 rounded-2xl border border-muted/40 bg-background-100 p-6 transition-colors hover:border-primary/30 sm:p-8">
-              <IconTile icon={icon} className="transition-transform group-hover:-translate-y-0.5 group-hover:scale-105" />
+              <IconTile
+                icon={icon}
+                className="transition-transform group-hover:-translate-y-0.5 group-hover:scale-105"
+              />
               <div className="flex flex-col gap-2">
                 <h3 className="text-2xl font-bold text-foreground">{label}</h3>
                 <p className="text-muted-foreground">{description}</p>

@@ -1,3 +1,5 @@
+// Interrupteur.
+
 import { cn } from "@/lib/utils"
 
 type ToggleSwitchProps = {

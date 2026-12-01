@@ -1,3 +1,5 @@
+// Carte de la page de connexion.
+
 import Link from "next/link"
 import { Lock } from "lucide-react"
 
@@ -30,7 +32,9 @@ export function LoginCard({ redirectTo }: { redirectTo: string }) {
 
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-muted/30" />
-            <span className="text-xs tracking-wider text-muted-foreground uppercase">or</span>
+            <span className="text-xs tracking-wider text-muted-foreground uppercase">
+              or
+            </span>
             <span className="h-px flex-1 bg-muted/30" />
           </div>
 
@@ -38,7 +42,10 @@ export function LoginCard({ redirectTo }: { redirectTo: string }) {
 
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
-            <Link href="/register" className="font-medium text-primary hover:underline">
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
+            >
               Create an account
             </Link>
           </p>

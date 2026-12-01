@@ -1,3 +1,5 @@
+// Badge (shadcn).
+
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -24,10 +26,14 @@ const badgeVariants = cva(
   }
 )
 
-type BadgeProps = React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>
+type BadgeProps = React.ComponentProps<"span"> &
+  VariantProps<typeof badgeVariants>
 
 export function Badge({ className, variant, size, ...props }: BadgeProps) {
-  return <span className={cn(badgeVariants({ variant, size, className }))} {...props} />
+  return (
+    <span
+      className={cn(badgeVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
 }
-
-export { badgeVariants }

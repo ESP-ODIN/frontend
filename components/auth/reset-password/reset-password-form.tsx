@@ -1,13 +1,16 @@
+// Formulaire de nouveau mot de passe.
+
 "use client"
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 
+import { resetPasswordAction } from "@/lib/auth/actions"
+import { PASSWORD_MAX_LENGTH, validateNewPassword } from "@/lib/auth/password"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PasswordStrength } from "@/components/auth/password-strength"
-import { resetPasswordAction } from "@/lib/auth/actions"
-import { PASSWORD_MAX_LENGTH, validateNewPassword } from "@/lib/auth/password"
 
 type ResetPasswordFormProps = {
   token?: string
@@ -26,7 +29,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         <p className="text-sm text-muted-foreground">
           This reset link is invalid or incomplete. Please request a new one.
         </p>
-        <Button render={<Link href="/forgot-password" />} className="rounded-lg">
+        <Button
+          render={<Link href="/forgot-password" />}
+          className="rounded-lg"
+        >
           Request a new link
         </Button>
       </div>
@@ -37,7 +43,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     return (
       <div className="flex flex-col gap-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Your password has been reset. You can now log in with your new password.
+          Your password has been reset. You can now log in with your new
+          password.
         </p>
         <Button render={<Link href="/login" />} className="fx-shine rounded-lg">
           Go to login
@@ -76,7 +83,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-foreground">
+        <label
+          htmlFor="password"
+          className="text-sm font-medium text-foreground"
+        >
           New password
         </label>
         <Input
@@ -95,7 +105,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="confirm-password" className="text-sm font-medium text-foreground">
+        <label
+          htmlFor="confirm-password"
+          className="text-sm font-medium text-foreground"
+        >
           Confirm password
         </label>
         <Input
@@ -123,7 +136,11 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         </p>
       )}
 
-      <Button type="submit" className="fx-shine mt-2 rounded-lg" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="fx-shine mt-2 rounded-lg"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Resetting..." : "Reset password"}
       </Button>
     </form>

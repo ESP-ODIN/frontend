@@ -1,6 +1,9 @@
+// Choix du type d'agent.
+
 "use client"
 
 import { AGENT_TYPE_OPTIONS } from "@/lib/publish/constants"
+
 import { ChoiceCard } from "@/components/publish/fields/choice-card"
 import { usePublishWizard } from "@/components/publish/wizard-context"
 

@@ -1,3 +1,5 @@
+// Grille des agents de la marketplace.
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -5,6 +7,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
+
 import { Button } from "@/components/ui/button"
 import { AgentCard } from "@/components/agent/agent-card"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
@@ -26,9 +29,18 @@ export function AgentGrid({ agents, className, pageSize = 9 }: AgentGridProps) {
 
   if (agents.length === 0) {
     return (
-      <div className={cn(className, "flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/60 py-16 text-center")}>
-        <p className="font-medium text-foreground">No agent matches your search.</p>
-        <p className="text-sm text-muted-foreground">Try other keywords or remove a few filters.</p>
+      <div
+        className={cn(
+          className,
+          "flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/60 py-16 text-center"
+        )}
+      >
+        <p className="font-medium text-foreground">
+          No agent matches your search.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Try other keywords or remove a few filters.
+        </p>
       </div>
     )
   }

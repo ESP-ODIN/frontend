@@ -1,35 +1,38 @@
+// Carte d'un agent dans les grilles de la marketplace.
+
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, Bookmark, Download, ThumbsUp } from "lucide-react"
+import { ArrowRight, BadgeCheck, Bookmark, Download } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatCompactCount } from "@/lib/format/count"
+import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { limitTags } from "@/lib/agents/tags"
+import type { Agent } from "@/lib/agents/types"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { CreatorLink } from "@/components/agent/creator-link"
-import type { Agent } from "@/lib/agents/types"
 import { Badge } from "@/components/ui/badge"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { DevMark } from "@/components/dev/dev-mark"
+import { AgentRating } from "@/components/agent/agent-rating"
 
-const COUNTERS_NOTE = "likes, saves and version are not in the API"
-
-/**
- * Lien principal étiré sur toute la carte (pseudo-élément ::after en inset-0) : la carte entière
- * mène à l'agent, et les liens placés en `relative z-10` (créateur, DevMark) restent cliquables
- * par-dessus sans imbriquer de <a>.
- */
-const STRETCHED_LINK = "outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
-const CARD_FOCUS = "has-[a[data-card-link]:focus-visible]:ring-[3px] has-[a[data-card-link]:focus-visible]:ring-ring/50"
+const STRETCHED_LINK =
+  "outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
+const CARD_FOCUS =
+  "has-[a[data-card-link]:focus-visible]:ring-[3px] has-[a[data-card-link]:focus-visible]:ring-ring/50"
 
 type AgentCardProps = {
   agent: Agent
   className?: string
-  /** Désactive le dépliage du type au survol (landing). */
   staticType?: boolean
 }
 
-export function AgentCard({ agent, className, staticType = false }: AgentCardProps) {
+export function AgentCard({
+  agent,
+  className,
+  staticType = false,
+}: AgentCardProps) {
   const href = `/agents/${agent.id}`
 
   return (
@@ -41,14 +44,25 @@ export function AgentCard({ agent, className, staticType = false }: AgentCardPro
           className
         )}
       >
-        <AgentIcon icon={agent.icon} name={agent.name} className="size-10 shrink-0 text-sm" />
+        <AgentIcon name={agent.name} className="size-10 shrink-0 text-sm" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <Link href={href} data-card-link className={cn("truncate font-mono text-sm font-bold text-foreground", STRETCHED_LINK)}>
+            <Link
+              href={href}
+              data-card-link
+              className={cn(
+                "truncate font-mono text-sm font-bold text-foreground",
+                STRETCHED_LINK
+              )}
+            >
               {agent.name}
             </Link>
             {agent.is_official_pick && (
-              <BadgeCheck role="img" aria-label="Verified" className="size-4 shrink-0 text-primary" />
+              <BadgeCheck
+                role="img"
+                aria-label="Verified"
+                className="size-4 shrink-0 text-primary"
+              />
             )}
           </div>
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -58,17 +72,18 @@ export function AgentCard({ agent, className, staticType = false }: AgentCardPro
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-2">
-            <span className="flex items-center gap-1" title="Likes">
-              <ThumbsUp className="size-3" />
-              {agent.likes ?? "0"}
-            </span>
+            <AgentRating agent={agent} />
             <span className="flex items-center gap-1" title="Saves">
               <Bookmark className="size-3" />
-              {agent.saves ?? "0"}
+              {formatOptionalCount(agent.saves_count, "0")}
             </span>
           </span>
           <span className="flex items-center gap-1.5 font-mono">
-            <DevMark kind="missing" note={COUNTERS_NOTE} className="relative z-10" />
+            <DevMark
+              kind="missing"
+              note={API_GAPS.catalog.counters}
+              className="relative z-10"
+            />
             {agent.version ?? "—"}
           </span>
         </div>
@@ -84,17 +99,31 @@ export function AgentCard({ agent, className, staticType = false }: AgentCardPro
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <AgentIcon icon={agent.icon} name={agent.name} />
+              <AgentIcon name={agent.name} />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <Link href={href} data-card-link className={cn("font-mono text-base font-bold text-foreground", STRETCHED_LINK)}>
+                  <Link
+                    href={href}
+                    data-card-link
+                    className={cn(
+                      "font-mono text-base font-bold text-foreground",
+                      STRETCHED_LINK
+                    )}
+                  >
                     {agent.name}
                   </Link>
                   {agent.is_official_pick && (
-                    <BadgeCheck role="img" aria-label="Verified" className="size-4 shrink-0 text-primary" />
+                    <BadgeCheck
+                      role="img"
+                      aria-label="Verified"
+                      className="size-4 shrink-0 text-primary"
+                    />
                   )}
                 </div>
-                <CreatorLink agent={agent} className="flex text-sm text-muted-foreground" />
+                <CreatorLink
+                  agent={agent}
+                  className="flex text-sm text-muted-foreground"
+                />
               </div>
             </div>
           </div>
@@ -107,28 +136,40 @@ export function AgentCard({ agent, className, staticType = false }: AgentCardPro
             ) : (
               <span className="text-sm text-muted-foreground">—</span>
             )}
-            <DevMark kind="missing" note="tags: no tags column in the DB" className="relative z-10 self-center" />
-            <AgentTypeBadge interactive={!staticType} type={agent.agent_type} className="ml-auto self-center" />
+            <DevMark
+              kind="missing"
+              note={API_GAPS.catalog.tags}
+              className="relative z-10 self-center"
+            />
+            <AgentTypeBadge
+              interactive={!staticType}
+              type={agent.agent_type}
+              className="ml-auto self-center"
+            />
           </div>
 
           <div className="mt-auto flex items-center justify-between border-t border-muted/40 pt-4">
             <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-              <span className="flex items-center gap-1" title="Likes">
-                <ThumbsUp className="size-3.5" />
-                {agent.likes ?? "0"}
-              </span>
+              <AgentRating agent={agent} />
               <span className="flex items-center gap-1" title="Saves">
                 <Bookmark className="size-3.5" />
-                {agent.saves ?? "0"}
+                {formatOptionalCount(agent.saves_count, "0")}
               </span>
               <span className="flex items-center gap-1">
                 <Download className="size-3.5" />
                 {formatCompactCount(agent.downloads_count)}
               </span>
               <span>{agent.version ?? "—"}</span>
-              <DevMark kind="missing" note={COUNTERS_NOTE} className="relative z-10" />
+              <DevMark
+                kind="missing"
+                note={API_GAPS.catalog.counters}
+                className="relative z-10"
+              />
             </div>
-            <span aria-hidden className="flex items-center gap-1 font-mono text-sm font-bold text-primary group-hover:underline">
+            <span
+              aria-hidden
+              className="flex items-center gap-1 font-mono text-sm font-bold text-primary group-hover:underline"
+            >
               install
               <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
             </span>

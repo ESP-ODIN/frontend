@@ -1,22 +1,15 @@
-import type { PostKind } from "@/lib/social/types"
+// Analyse du texte d'un post : titre, hashtags, liens, genre.
 
-/**
- * L'API social ne stocke qu'un `content` texte. Le front y encode le reste avec des conventions
- * lisibles telles quelles par un humain :
- * - 1re ligne seule suivie d'une ligne vide = titre ;
- * - hashtags (#rag, #ci…) = tags, dont #report / #tutorial / #question / #showcase = genre ;
- * - hashtag égal au nom d'un agent du catalogue = agent cité (« re: code-reviewer »).
- */
+import type { PostKind } from "@/lib/social/types"
 
 export const MAX_POST_LENGTH = 2000
 export const MAX_TITLE_LENGTH = 140
-export const MAX_MEDIA_URL_LENGTH = 255
+const MAX_MEDIA_URL_LENGTH = 255
 
 export const POST_KINDS: {
   id: PostKind
   label: string
   filterLabel: string
-  /** Hashtag qui encode le genre, null pour « General » (aucun hashtag). */
   tag: string | null
 }[] = [
   { id: "general", label: "General", filterLabel: "General", tag: null },
@@ -40,7 +33,6 @@ const KIND_BY_TAG: Record<string, PostKind> = {
   report: "rex",
 }
 
-/** Genre encodé par un hashtag (#faq, #question…), null si c'est un tag ordinaire. */
 export function kindFromTag(tag: string): PostKind | null {
   return KIND_BY_TAG[tag] ?? null
 }
@@ -48,7 +40,6 @@ export function kindFromTag(tag: string): PostKind | null {
 const HASHTAG_RE = /(^|[\s(])#([\p{L}\p{N}][\p{L}\p{N}_-]{0,39})/gu
 const TAGS_LINE_RE = /^(?:\s*#[\p{L}\p{N}][\p{L}\p{N}_-]{0,39})+\s*$/u
 
-/** "Mon Premier Agent" -> "mon-premier-agent" : forme d'un nom d'agent en hashtag. */
 export function toTag(value: string): string {
   return value
     .trim()
@@ -62,29 +53,56 @@ export function toTag(value: string): string {
 
 export type ParsedPost = {
   title: string | null
-  /** Texte sans le titre ni la ligne finale de hashtags. */
   body: string
-  /** Hashtags en minuscules, sans doublon, dans l'ordre d'apparition. */
   tags: string[]
   kind: PostKind
+}
+
+const CODE_BLOCK_RE = /```([\w+-]*)[^\S\n]*\n?([\s\S]*?)```/g
+
+type BodySegment =
+  | { type: "text"; value: string }
+  | { type: "code"; language: string; value: string }
+
+export function splitCodeBlocks(body: string): BodySegment[] {
+  const segments: BodySegment[] = []
+  let last = 0
+  for (const match of body.matchAll(CODE_BLOCK_RE)) {
+    const start = match.index ?? 0
+    const before = body.slice(last, start).trim()
+    if (before) segments.push({ type: "text", value: before })
+    segments.push({
+      type: "code",
+      language: match[1],
+      value: match[2].replace(/\n$/, ""),
+    })
+    last = start + match[0].length
+  }
+  const rest = body.slice(last).trim()
+  if (rest) segments.push({ type: "text", value: rest })
+  return segments
+}
+
+function withoutCode(text: string): string {
+  return text.replace(CODE_BLOCK_RE, " ").replace(/`[^`\n]+`/g, " ")
 }
 
 export function parsePost(content: string): ParsedPost {
   const text = content.replace(/\r\n/g, "\n").trim()
   const tags = [
-    ...new Set([...text.matchAll(HASHTAG_RE)].map((m) => m[2].toLowerCase())),
+    ...new Set(
+      [...withoutCode(text).matchAll(HASHTAG_RE)].map((m) => m[2].toLowerCase())
+    ),
   ]
   const kind = tags.map((tag) => KIND_BY_TAG[tag]).find(Boolean) ?? "general"
 
-  const paragraphs = text.split(/\n{2,}/)
-  // La ligne de hashtags ajoutée par le composer est affichée en chips, pas dans le texte.
+  const paragraphs = text.startsWith("```") ? [text] : text.split(/\n{2,}/)
   if (
     paragraphs.length > 1 &&
     TAGS_LINE_RE.test(paragraphs[paragraphs.length - 1])
   ) {
     paragraphs.pop()
   }
-  // Un titre n'a de sens qu'avec un texte en dessous : un post d'une ligne reste du texte.
   let title: string | null = null
   if (
     paragraphs.length > 1 &&
@@ -98,7 +116,7 @@ export function parsePost(content: string): ParsedPost {
   return { title, body: paragraphs.join("\n\n").trim(), tags, kind }
 }
 
-export type ComposeInput = {
+type ComposeInput = {
   title: string
   body: string
   kind: PostKind | null
@@ -106,7 +124,6 @@ export type ComposeInput = {
   agents: string[]
 }
 
-/** Inverse de parsePost : ce que le composer envoie dans `content`. */
 export function composePost({
   title,
   body,
@@ -120,7 +137,6 @@ export function composePost({
       [kindTag, ...agents.map(toTag), ...tags.map(toTag)].filter(Boolean)
     ),
   ]
-  // Pas de doublon avec les hashtags déjà écrits dans le texte.
   const inline = new Set(parsePost(body).tags)
   const trailing = allTags.filter((tag) => !inline.has(tag!))
 
@@ -129,35 +145,44 @@ export function composePost({
     .join("\n\n")
 }
 
-/** Découpe un texte en morceaux texte / hashtag / lien, pour le rendu. */
-export type ContentToken =
+type ContentToken =
   | { type: "text"; value: string }
   | { type: "tag"; value: string }
+  | { type: "mention"; value: string }
   | { type: "link"; value: string }
+  | { type: "code"; value: string }
 
 const TOKEN_RE =
-  /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|(^|[\s(])#([\p{L}\p{N}][\p{L}\p{N}_-]{0,39})/gu
+  /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|`([^`\n]+)`|(^|[\s(])([#@])([\p{L}\p{N}][\p{L}\p{N}_.-]{0,39})/gu
 
 export function tokenize(text: string): ContentToken[] {
   const tokens: ContentToken[] = []
   let last = 0
+  const pushText = (end: number) => {
+    if (end > last) tokens.push({ type: "text", value: text.slice(last, end) })
+  }
+
   for (const match of text.matchAll(TOKEN_RE)) {
     const start = match.index ?? 0
-    if (match[1]) {
-      if (start > last)
-        tokens.push({ type: "text", value: text.slice(last, start) })
-      tokens.push({ type: "link", value: match[1] })
-      last = start + match[1].length
-    } else {
-      const lead = match[2] ?? ""
-      const tagStart = start + lead.length
-      if (tagStart > last)
-        tokens.push({ type: "text", value: text.slice(last, tagStart) })
-      tokens.push({ type: "tag", value: match[3].toLowerCase() })
-      last = tagStart + 1 + match[3].length
+    const [whole, link, code, lead = "", sigil, word] = match
+    if (link || code !== undefined) {
+      pushText(start)
+      tokens.push(
+        link ? { type: "link", value: link } : { type: "code", value: code }
+      )
+      last = start + whole.length
+      continue
     }
+    const tokenStart = start + lead.length
+    const value =
+      sigil === "#"
+        ? word.split(".")[0].toLowerCase()
+        : word.replace(/\.+$/, "")
+    pushText(tokenStart)
+    tokens.push({ type: sigil === "#" ? "tag" : "mention", value })
+    last = tokenStart + 1 + value.length
   }
-  if (last < text.length) tokens.push({ type: "text", value: text.slice(last) })
+  pushText(text.length)
   return tokens
 }
 

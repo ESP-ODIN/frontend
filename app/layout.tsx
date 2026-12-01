@@ -1,33 +1,37 @@
-import { Fira_Code, Inter, Roboto, Space_Grotesk } from "next/font/google"
+// Layout racine : polices, thème, métadonnées globales.
 
 import "./globals.css"
+import localFont from "next/font/local"
+
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { ConditionalFooter } from "@/components/layout/conditional-footer"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 import { DevMarksScript } from "@/components/dev/dev-marks-script"
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  weight: "100 900",
   variable: "--font-sans",
   fallback: ["Helvetica", "Arial", "sans-serif"],
 })
 
-const fontMono = Fira_Code({
-  subsets: ["latin"],
+const fontMono = localFont({
+  src: "./fonts/fira-code.woff2",
+  weight: "300 700",
   variable: "--font-mono",
   fallback: ["JetBrains Mono", "monospace"],
 })
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
+const roboto = localFont({
+  src: "./fonts/roboto.woff2",
+  weight: "100 900",
   variable: "--font-heading",
   fallback: ["Helvetica", "Arial", "sans-serif"],
 })
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "700"],
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk.woff2",
+  weight: "300 700",
   variable: "--font-logo",
   fallback: ["Helvetica", "Arial", "sans-serif"],
 })
@@ -47,7 +51,7 @@ export default function RootLayout({
         "font-sans",
         inter.variable,
         roboto.variable,
-        spaceGrotesk.variable,
+        spaceGrotesk.variable
       )}
     >
       <body>

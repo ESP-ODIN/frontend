@@ -1,7 +1,10 @@
+// Résumé des permissions demandées.
+
 import { FolderLock, Globe, KeyRound, SquareTerminal } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import type { PermissionsSection } from "@/lib/publish/types"
+
+import { Badge } from "@/components/ui/badge"
 
 const FILESYSTEM_LABELS: Record<PermissionsSection["filesystem"], string> = {
   none: "No filesystem access",

@@ -1,19 +1,21 @@
+// Rendu Markdown du README d'un agent.
+
 "use client"
 
 import {
   Children,
   isValidElement,
-  useState,
   type ComponentProps,
   type ReactNode,
 } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { BookOpen, Check, Copy } from "lucide-react"
+import { BookOpen } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-/** Texte brut d'un nœud React, pour les ancres des titres et le bouton copier. */
+import { CodeBlock } from "@/components/shared/code-block"
+
 function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node)
   if (Array.isArray(node)) return node.map(textOf).join("")
@@ -47,43 +49,6 @@ function heading(level: 1 | 2 | 3 | 4, className: string) {
       </Tag>
     )
   }
-}
-
-function CodeBlock({ language, code }: { language?: string; code: string }) {
-  const [copied, setCopied] = useState(false)
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {}
-  }
-
-  return (
-    <div className="group/code relative overflow-hidden rounded-xl bg-[#14110C]">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-1.5">
-        <span className="font-mono text-[11px] tracking-wider text-[#F6F1E6]/40 uppercase">
-          {language ?? "text"}
-        </span>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copy the code"
-          className="rounded-md p-1 text-[#F6F1E6]/50 transition-colors hover:bg-white/10 hover:text-[#F6F1E6]"
-        >
-          {copied ? (
-            <Check className="size-3.5" />
-          ) : (
-            <Copy className="size-3.5" />
-          )}
-        </button>
-      </div>
-      <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-[#F6F1E6]">
-        <code>{code}</code>
-      </pre>
-    </div>
-  )
 }
 
 const components: Components = {
@@ -159,17 +124,15 @@ const components: Components = {
   ),
   hr: () => <hr className="my-8 border-border/60" />,
   pre: ({ children }) => {
-    // react-markdown met un <code class="language-xxx"> dans le <pre>.
     const child = Children.toArray(children)[0]
     if (isValidElement<{ className?: string; children?: ReactNode }>(child)) {
       const language = child.props.className?.match(/language-([\w-]+)/)?.[1]
       const code = textOf(child.props.children).replace(/\n$/, "")
-      return <CodeBlock language={language} code={code} />
+      return <CodeBlock language={language} code={code} className="my-4" />
     }
     return <pre>{children}</pre>
   },
   code: ({ children, className }) => (
-    // Seul le code en ligne arrive ici : les blocs sont rendus par `pre`.
     <code
       className={cn(
         "rounded-md border border-border/60 bg-muted/15 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground",
@@ -211,17 +174,12 @@ const components: Components = {
         className="my-2 inline-block max-w-full rounded-lg align-middle"
       />
     ) : (
-      // Chemin relatif au repo : on n'a pas l'URL du repo pour le résoudre.
       <span className="text-sm text-muted-foreground italic">
         [{alt || "image"}]
       </span>
     ),
 }
 
-/**
- * README de l'agent (readme_markdown de l'API marketplace), en GitHub Flavored Markdown. Le HTML
- * brut n'est pas interprété (pas de rehype-raw) : il est affiché en texte, pas de risque d'injection.
- */
 export function AgentReadme({ markdown }: { markdown: string }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border/60">

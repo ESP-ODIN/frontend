@@ -1,3 +1,5 @@
+// Séparateur (shadcn).
+
 "use client"
 
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
@@ -7,7 +9,7 @@ import { cn } from "cn"
 const separatorVariants = cva("shrink-0 bg-muted/30", {
   variants: {
     orientation: {
-      horizontal: "h-px w-full mb-10",
+      horizontal: "mb-10 h-px w-full",
       vertical: "w-px self-stretch",
     },
   },
@@ -31,4 +33,4 @@ function Separator({
   )
 }
 
-export { Separator, separatorVariants }
+export { Separator }

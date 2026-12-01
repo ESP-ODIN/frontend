@@ -1,3 +1,5 @@
+// Carte qui s'incline sous le curseur.
+
 "use client"
 
 import { useRef, type MouseEvent, type ReactNode } from "react"
@@ -33,7 +35,8 @@ export function TiltCard({ children, className }: TiltCardProps) {
   function handleMouseLeave() {
     const node = ref.current
     if (!node) return
-    node.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)"
+    node.style.transform =
+      "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)"
   }
 
   return (
@@ -41,7 +44,10 @@ export function TiltCard({ children, className }: TiltCardProps) {
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={cn("fx-spotlight transition-transform duration-300 ease-out will-change-transform", className)}
+      className={cn(
+        "fx-spotlight transition-transform duration-300 ease-out will-change-transform",
+        className
+      )}
     >
       {children}
     </div>

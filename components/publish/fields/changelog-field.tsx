@@ -1,3 +1,5 @@
+// Champ du changelog.
+
 "use client"
 
 import { FieldShell } from "@/components/publish/fields/field-shell"

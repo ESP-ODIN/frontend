@@ -1,3 +1,5 @@
+// Colonne latérale du formulaire de publication.
+
 import { MarketplacePreviewCard } from "@/components/publish/sidebar/marketplace-preview-card"
 import { ChecklistPanel } from "@/components/publish/sidebar/checklist-panel"
 

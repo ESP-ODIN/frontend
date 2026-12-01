@@ -1,8 +1,13 @@
+// Lien vers le créateur d'un agent.
+
 import Link from "next/link"
 
 import type { Agent } from "@/lib/agents/types"
-import { CREATOR_NAME_NOTE, creatorHref, creatorLabel } from "@/lib/agents/creator"
+import { creatorLabel } from "@/lib/agents/creator"
 import { cn } from "@/lib/utils"
+import { creatorHref } from "@/lib/navigation/routes"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { DevMark } from "@/components/dev/dev-mark"
 
 type CreatorLinkProps = {
@@ -10,10 +15,6 @@ type CreatorLinkProps = {
   className?: string
 }
 
-/**
- * "by @pseudo" vers la page publique du créateur. `relative z-10` : reste cliquable au-dessus du
- * lien étiré d'une carte agent.
- */
 export function CreatorLink({ agent, className }: CreatorLinkProps) {
   return (
     <span className={cn("inline-flex min-w-0 items-center gap-1", className)}>
@@ -24,7 +25,13 @@ export function CreatorLink({ agent, className }: CreatorLinkProps) {
       >
         {creatorLabel(agent)}
       </Link>
-      {!agent.creator_username && <DevMark kind="missing" note={CREATOR_NAME_NOTE} className="relative z-10" />}
+      {!agent.creator_username && (
+        <DevMark
+          kind="missing"
+          note={API_GAPS.catalog.creatorUsername}
+          className="relative z-10"
+        />
+      )}
     </span>
   )
 }

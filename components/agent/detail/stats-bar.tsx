@@ -1,23 +1,37 @@
-import type { AgentDetail } from "@/lib/api/agents"
-import { SECURE_MISSING_NOTE } from "@/lib/agents/stats"
-import { formatCompactCount } from "@/lib/format/count"
+// Chiffres clés de la fiche agent.
+
+import type { Agent } from "@/lib/agents/types"
+import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { getRuntimeLabel } from "@/lib/publish/constants"
+import { API_GAPS } from "@/lib/api/gaps"
+
+import { AgentRating } from "@/components/agent/agent-rating"
 import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentStatsBarProps = {
-  detail: AgentDetail
+  agent: Agent
 }
 
-export function AgentStatsBar({ detail }: AgentStatsBarProps) {
+export function AgentStatsBar({ agent }: AgentStatsBarProps) {
   const stats = [
-    { label: "Installs", value: formatCompactCount(detail.downloads_count) },
-    { label: "Likes", value: detail.likesLabel ?? "—", missing: "likes are not in the API" },
-    { label: "Saves", value: detail.savesLabel ?? "—", missing: "saves are not in the API" },
-    { label: "Runtime", value: getRuntimeLabel(detail.runtime) },
+    { label: "Installs", value: formatCompactCount(agent.downloads_count) },
+    {
+      label: "Rating",
+      value: (
+        <AgentRating agent={agent} className="text-amber-400 [&_svg]:size-4" />
+      ),
+      missing: API_GAPS.catalog.rating,
+    },
+    {
+      label: "Saves",
+      value: formatOptionalCount(agent.saves_count),
+      missing: API_GAPS.catalog.saves,
+    },
+    { label: "Runtime", value: getRuntimeLabel(agent.runtime) },
     {
       label: "Security",
-      value: detail.secure ? "Verified" : "Not verified",
-      missing: SECURE_MISSING_NOTE,
+      value: agent.secure ? "Verified" : "Not verified",
+      missing: API_GAPS.catalog.secure,
     },
   ]
 
@@ -25,9 +39,12 @@ export function AgentStatsBar({ detail }: AgentStatsBarProps) {
     <div className="flex flex-wrap gap-x-6 gap-y-4 border-t border-border/60 pt-6 sm:gap-x-10">
       {stats.map((stat) => (
         <div key={stat.label} className="flex flex-col gap-1">
-          <p className="font-mono text-lg font-bold text-foreground">{stat.value}</p>
+          <p className="font-mono text-lg font-bold text-foreground">
+            {stat.value}
+          </p>
           <p className="text-xs text-muted-foreground">
-            {stat.label} {stat.missing && <DevMark kind="missing" note={stat.missing} />}
+            {stat.label}{" "}
+            {stat.missing && <DevMark kind="missing" note={stat.missing} />}
           </p>
         </div>
       ))}

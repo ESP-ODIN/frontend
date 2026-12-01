@@ -1,7 +1,10 @@
+// Page de connexion.
+
 import type { Metadata } from "next"
 
-import { LoginCard } from "@/components/auth/login/login-card"
 import { safeRedirectPath } from "@/lib/auth/redirect"
+
+import { LoginCard } from "@/components/auth/login/login-card"
 
 type PageProps = {
   searchParams: Promise<{ next?: string | string[] }>

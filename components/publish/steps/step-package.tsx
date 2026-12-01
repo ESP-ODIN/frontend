@@ -1,4 +1,8 @@
+// Étape « Package » : identité de l'agent.
+
 "use client"
+
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { StepShell } from "@/components/publish/step-shell"
 import { FormSection } from "@/components/publish/form-section"
@@ -10,7 +14,6 @@ import { CategorySelect } from "@/components/publish/fields/category-select"
 import { TagsField } from "@/components/publish/fields/tags-field"
 import { ChangelogField } from "@/components/publish/fields/changelog-field"
 import { DevMark } from "@/components/dev/dev-mark"
-import { PUBLISH_MISSING_NOTES } from "@/lib/publish/dev-notes"
 
 export function StepPackage() {
   return (
@@ -35,9 +38,7 @@ export function StepPackage() {
       <FormSection
         title="Release notes"
         table="package"
-        aside={
-          <DevMark kind="missing" note={PUBLISH_MISSING_NOTES.changelog} />
-        }
+        aside={<DevMark kind="missing" note={API_GAPS.publish.changelog} />}
       >
         <ChangelogField />
       </FormSection>

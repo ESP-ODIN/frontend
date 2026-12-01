@@ -1,6 +1,15 @@
+// Apparition d'un bloc quand il entre à l'écran.
+
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ElementType,
+  type ReactNode,
+} from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -11,7 +20,12 @@ type ScrollRevealProps = {
   as?: ElementType
 }
 
-export function ScrollReveal({ children, className, delay = 0, as: Tag = "div" }: ScrollRevealProps) {
+export function ScrollReveal({
+  children,
+  className,
+  delay = 0,
+  as: Tag = "div",
+}: ScrollRevealProps) {
   const ref = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(false)
 

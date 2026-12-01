@@ -1,4 +1,7 @@
+// Titre commun aux sections de la landing.
+
 import { cn } from "@/lib/utils"
+
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 
 type SectionHeaderProps = {
@@ -20,7 +23,9 @@ export function SectionHeader({
     <ScrollReveal
       className={cn(
         "flex flex-col gap-6",
-        align === "center" ? "items-center text-center" : "items-start text-left",
+        align === "center"
+          ? "items-center text-center"
+          : "items-start text-left",
         className
       )}
     >
@@ -29,9 +34,13 @@ export function SectionHeader({
         {eyebrow}
       </span>
       {title && (
-        <h2 className="max-w-3xl text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{title}</h2>
+        <h2 className="max-w-3xl text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          {title}
+        </h2>
       )}
-      {description && <p className="max-w-2xl text-muted-foreground">{description}</p>}
+      {description && (
+        <p className="max-w-2xl text-muted-foreground">{description}</p>
+      )}
     </ScrollReveal>
   )
 }

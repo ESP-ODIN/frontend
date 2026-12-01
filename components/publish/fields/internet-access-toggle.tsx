@@ -1,3 +1,5 @@
+// Interrupteur d'accès à internet.
+
 "use client"
 
 import { FieldShell } from "@/components/publish/fields/field-shell"

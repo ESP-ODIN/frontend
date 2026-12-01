@@ -1,3 +1,5 @@
+// Page « mot de passe oublié ».
+
 import type { Metadata } from "next"
 
 import { ForgotPasswordCard } from "@/components/auth/forgot-password/forgot-password-card"

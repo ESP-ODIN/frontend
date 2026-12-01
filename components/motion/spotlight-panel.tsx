@@ -1,3 +1,5 @@
+// Panneau avec un halo qui suit le curseur.
+
 "use client"
 
 import { useRef, type MouseEvent, type ReactNode } from "react"
@@ -10,7 +12,11 @@ type SpotlightPanelProps = {
   dark?: boolean
 }
 
-export function SpotlightPanel({ children, className, dark = false }: SpotlightPanelProps) {
+export function SpotlightPanel({
+  children,
+  className,
+  dark = false,
+}: SpotlightPanelProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   function handleMouseMove(event: MouseEvent<HTMLDivElement>) {

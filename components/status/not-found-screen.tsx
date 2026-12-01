@@ -1,9 +1,14 @@
+// Écran 404.
+
 import Link from "next/link"
 import { ArrowLeft, Store } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Magnetic } from "@/components/motion/magnetic"
-import { StatusScreen, type StatusLine } from "@/components/status/status-screen"
+import {
+  StatusScreen,
+  type StatusLine,
+} from "@/components/status/status-screen"
 
 type NotFoundScreenProps = {
   eyebrow?: string
@@ -41,7 +46,11 @@ export function NotFoundScreen({
       actions={
         <>
           <Magnetic>
-            <Button className="fx-shine h-11 rounded-full px-6" icon={Store} render={<Link href="/marketplace" />}>
+            <Button
+              className="fx-shine h-11 rounded-full px-6"
+              icon={Store}
+              render={<Link href="/marketplace" />}
+            >
               Browse the store
             </Button>
           </Magnetic>

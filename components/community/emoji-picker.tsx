@@ -1,3 +1,5 @@
+// Sélecteur d'emoji pour les réactions.
+
 "use client"
 
 import { useMemo, useRef, useState } from "react"
@@ -8,15 +10,10 @@ import { ALL_EMOJIS, EMOJI_CATEGORIES } from "@/lib/social/emoji-catalog"
 import { firstEmoji } from "@/lib/social/reactions"
 
 type EmojiPickerProps = {
-  /** Emojis déjà choisis par moi : mis en évidence dans la grille. */
   selected: Set<string>
   onPick: (emoji: string) => void
 }
 
-/**
- * Sélecteur d'emojis : recherche par mot-clé, catégories, et n'importe quel emoji tapé ou collé
- * dans le champ (clavier emoji de l'OS) pour ceux qui ne sont pas dans le catalogue.
- */
 export function EmojiPicker({ selected, onPick }: EmojiPickerProps) {
   const [query, setQuery] = useState("")
   const gridRef = useRef<HTMLDivElement>(null)

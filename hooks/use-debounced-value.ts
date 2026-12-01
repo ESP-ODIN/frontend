@@ -1,3 +1,5 @@
+// Valeur mise à jour après un délai sans changement.
+
 "use client"
 
 import { useEffect, useState } from "react"

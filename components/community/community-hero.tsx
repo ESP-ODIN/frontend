@@ -1,3 +1,5 @@
+// En-tête de la page Community.
+
 import { AuroraBackground } from "@/components/motion/aurora-background"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 

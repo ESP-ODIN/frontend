@@ -1,3 +1,5 @@
+// Animation de particules au clic.
+
 "use client"
 
 import { useCallback, useRef } from "react"
@@ -20,12 +22,16 @@ export function useExplosion<T extends HTMLElement = HTMLElement>() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     const { mode = "burst", count = mode === "burst" ? 18 : 12 } = options
-    const colors = options.colors ?? (mode === "burst" ? DEFAULT_COLORS : DEFAULT_IMPLODE_COLORS)
+    const colors =
+      options.colors ??
+      (mode === "burst" ? DEFAULT_COLORS : DEFAULT_IMPLODE_COLORS)
     const rect = node.getBoundingClientRect()
     const radius = Math.max(rect.width, rect.height) * 0.7
     const popClass = mode === "burst" ? "fx-pop" : "fx-pop-out"
-    const ringClass = mode === "burst" ? "fx-explosion-ring" : "fx-implosion-ring"
-    const particleClass = mode === "burst" ? "fx-explosion-particle" : "fx-implosion-particle"
+    const ringClass =
+      mode === "burst" ? "fx-explosion-ring" : "fx-implosion-ring"
+    const particleClass =
+      mode === "burst" ? "fx-explosion-particle" : "fx-implosion-particle"
 
     node.classList.remove("fx-pop", "fx-pop-out")
     void node.offsetWidth

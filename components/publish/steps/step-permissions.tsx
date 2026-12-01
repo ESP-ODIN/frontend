@@ -1,4 +1,8 @@
+// Étape « Permissions ».
+
 "use client"
+
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { StepShell } from "@/components/publish/step-shell"
 import { FormSection } from "@/components/publish/form-section"
@@ -9,7 +13,6 @@ import { EnvVarsField } from "@/components/publish/fields/env-vars-field"
 import { PermissionSummary } from "@/components/publish/fields/permission-summary"
 import { usePublishWizard } from "@/components/publish/wizard-context"
 import { DevMark } from "@/components/dev/dev-mark"
-import { PUBLISH_MISSING_NOTES } from "@/lib/publish/dev-notes"
 
 export function StepPermissions() {
   const { data } = usePublishWizard()
@@ -22,9 +25,7 @@ export function StepPermissions() {
       <FormSection
         title="System access"
         table="permissions"
-        aside={
-          <DevMark kind="missing" note={PUBLISH_MISSING_NOTES.permissions} />
-        }
+        aside={<DevMark kind="missing" note={API_GAPS.publish.permissions} />}
       >
         <InternetAccessToggle />
         <FilesystemAccessSelect />
@@ -34,9 +35,7 @@ export function StepPermissions() {
       <FormSection
         title="Terminal"
         table="permissions.terminal"
-        aside={
-          <DevMark kind="missing" note={PUBLISH_MISSING_NOTES.permissions} />
-        }
+        aside={<DevMark kind="missing" note={API_GAPS.publish.permissions} />}
       >
         <TerminalAccessSelect />
       </FormSection>

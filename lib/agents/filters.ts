@@ -1,3 +1,5 @@
+// Filtres de la marketplace (type, runtime, date).
+
 import type { Agent, AgentRecency } from "@/lib/agents/types"
 
 export type MarketplaceFilters = {
@@ -13,7 +15,11 @@ export const emptyFilters: MarketplaceFilters = {
 }
 
 export function countActiveFilters(filters: MarketplaceFilters) {
-  return filters.agent_types.length + filters.runtimes.length + filters.updates.length
+  return (
+    filters.agent_types.length +
+    filters.runtimes.length +
+    filters.updates.length
+  )
 }
 
 export function hasActiveFilters(filters: MarketplaceFilters) {
@@ -42,13 +48,23 @@ export function getRecency(updatedAt: string): AgentRecency {
 function matchesRecency(agent: Agent, selected: string[]) {
   if (selected.length === 0) return true
   const recency = getRecency(agent.updated_at)
-  return selected.some((bucket) => recencyRank[recency] <= recencyRank[bucket as AgentRecency])
+  return selected.some(
+    (bucket) => recencyRank[recency] <= recencyRank[bucket as AgentRecency]
+  )
 }
 
 export function filterAgents(agents: Agent[], filters: MarketplaceFilters) {
   return agents.filter((agent) => {
-    if (filters.agent_types.length > 0 && !filters.agent_types.includes(agent.agent_type)) return false
-    if (filters.runtimes.length > 0 && !filters.runtimes.includes(agent.runtime)) return false
+    if (
+      filters.agent_types.length > 0 &&
+      !filters.agent_types.includes(agent.agent_type)
+    )
+      return false
+    if (
+      filters.runtimes.length > 0 &&
+      !filters.runtimes.includes(agent.runtime)
+    )
+      return false
     if (!matchesRecency(agent, filters.updates)) return false
     return true
   })

@@ -1,9 +1,11 @@
-import { DEV_MARKS_HIDDEN_CLASS, DEV_MARKS_STORAGE_KEY, devMarksEnabled } from "@/components/dev/dev-mark"
+// Script qui applique l'affichage des DevMarks avant le rendu.
 
-/**
- * Applique la préférence « pastilles masquées » avant l'affichage, pour éviter qu'elles
- * clignotent au chargement.
- */
+import {
+  DEV_MARKS_HIDDEN_CLASS,
+  DEV_MARKS_STORAGE_KEY,
+  devMarksEnabled,
+} from "@/components/dev/dev-mark"
+
 export function DevMarksScript() {
   if (!devMarksEnabled) return null
 

@@ -1,3 +1,5 @@
+// Squelette de chargement du feed.
+
 import { cn } from "@/lib/utils"
 
 function Bar({ className }: { className?: string }) {

@@ -1,9 +1,13 @@
+// Agents mis en avant sur la landing.
+
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+import type { Agent } from "@/lib/agents/types"
+import { API_GAPS } from "@/lib/api/gaps"
+
 import { Button } from "@/components/ui/button"
 import { AgentCard } from "@/components/agent/agent-card"
-import type { Agent } from "@/lib/agents/types"
 import { SectionHeader } from "@/components/landing/section-header"
 import { TiltCard } from "@/components/motion/tilt-card"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
@@ -23,14 +27,16 @@ export function FeaturedAgents({ agents }: FeaturedAgentsProps) {
         eyebrow={
           <>
             PICKED THIS WEEK{" "}
-            <DevMark kind="missing" note="featured: not in the API, every agent counts as featured" />
+            <DevMark kind="missing" note={API_GAPS.catalog.featured} />
           </>
         }
         title="Hand-picked by the registry team."
       />
 
       {picked.length === 0 ? (
-        <p className="text-muted-foreground">No hand-picked agents this week.</p>
+        <p className="text-muted-foreground">
+          No hand-picked agents this week.
+        </p>
       ) : (
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-3">
           {picked.map((agent, index) => (

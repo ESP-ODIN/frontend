@@ -1,14 +1,21 @@
+// Recherche d'agents et de tags, tolérante aux fautes de frappe.
+
 import type { Agent } from "@/lib/agents/types"
-import { getCategoryLabel } from "@/lib/data/categories"
+import { getCategoryLabel } from "@/lib/agents/categories"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 
-/** Met en minuscules et retire les accents, pour que « Révision » trouve « revision ». */
 export function normalize(value: string): string {
-  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim()
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim()
 }
 
 export function tokenize(query: string): string[] {
-  return normalize(query).split(/[\s,]+/).filter(Boolean)
+  return normalize(query)
+    .split(/[\s,]+/)
+    .filter(Boolean)
 }
 
 type SearchField = { text: string; weight: number }
@@ -49,11 +56,7 @@ function typoBudget(token: string): number {
   return token.length <= 6 ? 1 : 2
 }
 
-/**
- * Score de correspondance d'un mot avec un texte, de 0 (aucune) à 1 (exacte). Tolère des fautes
- * de frappe selon la longueur du mot (aucune sous 4 lettres, 1 jusqu'à 6, puis 2).
- */
-export function matchToken(token: string, text: string): number {
+function matchToken(token: string, text: string): number {
   const haystack = normalize(text)
   if (!haystack) return 0
   if (haystack === token) return 1
@@ -68,16 +71,13 @@ export function matchToken(token: string, text: string): number {
   const fuzzy = words.some(
     (word) =>
       levenshtein(token, word) <= budget ||
-      (word.length > token.length && levenshtein(token, word.slice(0, token.length)) <= budget)
+      (word.length > token.length &&
+        levenshtein(token, word.slice(0, token.length)) <= budget)
   )
   return fuzzy ? 0.35 : 0
 }
 
-/**
- * Score global d'un agent : chaque mot doit correspondre à au moins un champ, avec plus de poids
- * pour le nom que pour les tags puis la description. Renvoie null si l'agent ne correspond pas.
- */
-export function scoreAgent(agent: Agent, tokens: string[]): number | null {
+function scoreAgent(agent: Agent, tokens: string[]): number | null {
   if (tokens.length === 0) return 0
   const fields = searchFields(agent)
   let total = 0
@@ -100,40 +100,50 @@ function hasTags(agent: Agent, tags: string[]): boolean {
   return tags.every((tag) => own.has(normalize(tag)))
 }
 
-/**
- * Recherche de la marketplace : filtre par tags sélectionnés, puis garde et trie les agents qui
- * correspondent au texte.
- */
-/**
- * Score d'un créateur (pseudo, nom, id) pour une recherche, 0 s'il ne correspond pas. L'id ne
- * compte qu'en préfixe : la tolérance aux fautes ferait remonter des bouts d'UUID au hasard.
- */
-export function scoreCreator(creator: { id: string; username?: string; name?: string }, tokens: string[]): number {
+export function scoreCreator(
+  creator: { id: string; username?: string; name?: string },
+  tokens: string[]
+): number {
   if (tokens.length === 0) return 0
   const fields = [creator.username ?? "", creator.name ?? ""]
   const id = creator.id.toLowerCase()
   const scores = tokens.map((token) =>
-    Math.max(token.length >= 3 && id.startsWith(token) ? 0.75 : 0, ...fields.map((field) => matchToken(token, field)))
+    Math.max(
+      token.length >= 3 && id.startsWith(token) ? 0.75 : 0,
+      ...fields.map((field) => matchToken(token, field))
+    )
   )
-  return scores.every((score) => score > 0) ? scores.reduce((a, b) => a + b, 0) : 0
+  return scores.every((score) => score > 0)
+    ? scores.reduce((a, b) => a + b, 0)
+    : 0
 }
 
-/** Une recherche qui commence par "@" vise les créateurs : "@abc" -> ["abc"], sinon null. */
-export function creatorQueryTokens(query: string): string[] | null {
+function creatorQueryTokens(query: string): string[] | null {
   const trimmed = query.trim()
   return trimmed.startsWith("@") ? tokenize(trimmed.slice(1)) : null
 }
 
-export function searchAgents(agents: Agent[], query: string, tags: string[]): Agent[] {
-  const withTags = tags.length > 0 ? agents.filter((agent) => hasTags(agent, tags)) : agents
+export function searchAgents(
+  agents: Agent[],
+  query: string,
+  tags: string[]
+): Agent[] {
+  const withTags =
+    tags.length > 0 ? agents.filter((agent) => hasTags(agent, tags)) : agents
 
-  // "@créateur" : les agents de ce(s) créateur(s).
   const creatorTokens = creatorQueryTokens(query)
   if (creatorTokens) {
     if (creatorTokens.length === 0) return withTags
     return withTags.filter(
       (agent) =>
-        scoreCreator({ id: agent.creator_id, username: agent.creator_username, name: agent.creator_name }, creatorTokens) > 0
+        scoreCreator(
+          {
+            id: agent.creator_id,
+            username: agent.creator_username,
+            name: agent.creator_name,
+          },
+          creatorTokens
+        ) > 0
     )
   }
 
@@ -142,12 +152,14 @@ export function searchAgents(agents: Agent[], query: string, tags: string[]): Ag
 
   return withTags
     .map((agent) => ({ agent, score: scoreAgent(agent, tokens) }))
-    .filter((entry): entry is { agent: Agent; score: number } => entry.score !== null)
+    .filter(
+      (entry): entry is { agent: Agent; score: number } => entry.score !== null
+    )
     .sort((a, b) => b.score - a.score)
     .map((entry) => entry.agent)
 }
 
-export type TagCount = { tag: string; count: number }
+type TagCount = { tag: string; count: number }
 
 export function collectTags(agents: Agent[]): TagCount[] {
   const counts = new Map<string, TagCount>()
@@ -159,14 +171,17 @@ export function collectTags(agents: Agent[]): TagCount[] {
       else counts.set(key, { tag, count: 1 })
     }
   }
-  return [...counts.values()].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+  return [...counts.values()].sort(
+    (a, b) => b.count - a.count || a.tag.localeCompare(b.tag)
+  )
 }
 
-/**
- * Tags à proposer pour le mot en cours de saisie ; les plus utilisés quand rien n'est encore
- * tapé.
- */
-export function suggestTags(all: TagCount[], token: string, exclude: string[], limit = 5): TagCount[] {
+export function suggestTags(
+  all: TagCount[],
+  token: string,
+  exclude: string[],
+  limit = 5
+): TagCount[] {
   const excluded = new Set(exclude.map(normalize))
   const available = all.filter((entry) => !excluded.has(normalize(entry.tag)))
   if (!token) return available.slice(0, limit)

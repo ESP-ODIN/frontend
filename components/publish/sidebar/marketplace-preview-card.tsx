@@ -1,6 +1,10 @@
+// Aperçu de l'agent tel qu'il apparaîtra.
+
 "use client"
 
-import { Bookmark, Download, ThumbsUp } from "lucide-react"
+import { Bookmark, Download, Star } from "lucide-react"
+
+import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
@@ -25,7 +29,7 @@ export function MarketplacePreviewCard({ author }: { author: string | null }) {
               <p>
                 by {author ?? "@you"}{" "}
                 {!author?.startsWith("@") && (
-                  <DevMark kind="missing" note="username: no GET /me route in the auth API, only the JWT email is known" />
+                  <DevMark kind="missing" note={API_GAPS.publish.username} />
                 )}
               </p>
               <AgentTypeBadge type={pkg.type} />
@@ -53,7 +57,7 @@ export function MarketplacePreviewCard({ author }: { author: string | null }) {
 
       <div className="flex items-center gap-3 border-t border-muted/40 pt-3 font-mono text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
-          <ThumbsUp className="size-3" />0
+          <Star className="size-3" />—
         </span>
         <span className="flex items-center gap-1">
           <Bookmark className="size-3" />0
