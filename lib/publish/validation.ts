@@ -26,6 +26,23 @@ export function isSemverValid(version: string): boolean {
   return SEMVER_REGEX.test(version)
 }
 
+function semverParts(version: string): number[] {
+  return version
+    .split(/[-+]/)[0]
+    .split(".")
+    .map((part) => Number(part))
+}
+
+export function isVersionNewer(version: string, previous: string): boolean {
+  if (!isSemverValid(version)) return false
+  const next = semverParts(version)
+  const prev = semverParts(previous)
+  for (let i = 0; i < 3; i++) {
+    if (next[i] !== prev[i]) return next[i] > prev[i]
+  }
+  return false
+}
+
 export function isGithubRepoUrlValid(url: string): boolean {
   return GITHUB_REPO_URL_REGEX.test(url.trim())
 }

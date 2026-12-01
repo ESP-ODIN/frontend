@@ -8,6 +8,7 @@ import { Menu } from "@base-ui/react/menu"
 import { useTheme } from "next-themes"
 import {
   ArrowRight,
+  Bell,
   LogOut,
   Monitor,
   Moon,
@@ -202,6 +203,9 @@ export function ProfileMenu({
                 </Menu.LinkItem>
 
                 <div className="mt-1.5">
+                  <LinkRow href={ACCOUNT_ROUTES.notifications}>
+                    <Bell /> Notifications
+                  </LinkRow>
                   <LinkRow href={ACCOUNT_ROUTES.settings}>
                     <Settings /> Settings
                   </LinkRow>

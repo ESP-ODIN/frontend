@@ -63,8 +63,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
           <div className="flex flex-2 flex-col gap-3 sm:gap-4">
             <div>
               <p className="font-mono text-xs text-primary uppercase sm:text-sm">
-                Spotlight · Odin&apos;s pick{" "}
-                <DevMark kind="missing" note={API_GAPS.catalog.featured} />
+                Spotlight · Odin&apos;s pick
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h2 className="font-mono text-xl font-bold sm:text-2xl lg:text-3xl">
@@ -119,7 +118,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
                 {creatorLabel(agent)}
               </Link>{" "}
               • Updated {formatTimeAgo(agent.updated_at)}{" "}
-              <DevMark kind="missing" note={API_GAPS.catalog.counters} />
+              <DevMark kind="missing" note={API_GAPS.catalog.saves} />
             </p>
 
             <CopyCommand
@@ -139,7 +138,12 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               <dt className="text-[#F6F1E6]/40">Version</dt>
               <dd>
                 {agent.version ?? "—"}{" "}
-                <DevMark kind="missing" note={API_GAPS.catalog.version} />
+                {!agent.version && (
+                  <DevMark
+                    kind="missing"
+                    note={API_GAPS.catalog.latestVersion}
+                  />
+                )}
               </dd>
 
               <dt className="text-[#F6F1E6]/40">Type</dt>

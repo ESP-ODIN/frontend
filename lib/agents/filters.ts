@@ -1,14 +1,16 @@
-// Filtres de la marketplace (type, runtime, date).
+// Filtres et tri de la marketplace (catégorie, type, runtime, date).
 
 import type { Agent, AgentRecency } from "@/lib/agents/types"
 
 export type MarketplaceFilters = {
+  categories: string[]
   agent_types: string[]
   runtimes: string[]
   updates: string[]
 }
 
 export const emptyFilters: MarketplaceFilters = {
+  categories: [],
   agent_types: [],
   runtimes: [],
   updates: [],
@@ -16,6 +18,7 @@ export const emptyFilters: MarketplaceFilters = {
 
 export function countActiveFilters(filters: MarketplaceFilters) {
   return (
+    filters.categories.length +
     filters.agent_types.length +
     filters.runtimes.length +
     filters.updates.length
@@ -24,6 +27,7 @@ export function countActiveFilters(filters: MarketplaceFilters) {
 
 export function hasActiveFilters(filters: MarketplaceFilters) {
   return (
+    filters.categories.length > 0 ||
     filters.agent_types.length > 0 ||
     filters.runtimes.length > 0 ||
     filters.updates.length > 0
@@ -56,6 +60,11 @@ function matchesRecency(agent: Agent, selected: string[]) {
 export function filterAgents(agents: Agent[], filters: MarketplaceFilters) {
   return agents.filter((agent) => {
     if (
+      filters.categories.length > 0 &&
+      !filters.categories.includes(agent.category)
+    )
+      return false
+    if (
       filters.agent_types.length > 0 &&
       !filters.agent_types.includes(agent.agent_type)
     )
@@ -68,4 +77,31 @@ export function filterAgents(agents: Agent[], filters: MarketplaceFilters) {
     if (!matchesRecency(agent, filters.updates)) return false
     return true
   })
+}
+
+export type MarketplaceSort =
+  "relevance" | "installs" | "newest" | "rating" | "updated"
+
+export const SORT_OPTIONS: { id: MarketplaceSort; label: string }[] = [
+  { id: "relevance", label: "Best match" },
+  { id: "installs", label: "Most installed" },
+  { id: "newest", label: "Newest" },
+  { id: "rating", label: "Top rated" },
+  { id: "updated", label: "Recently updated" },
+]
+
+const SORTERS: Record<
+  Exclude<MarketplaceSort, "relevance">,
+  (a: Agent, b: Agent) => number
+> = {
+  installs: (a, b) => b.downloads_count - a.downloads_count,
+  newest: (a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""),
+  rating: (a, b) =>
+    (b.rating ?? 0) - (a.rating ?? 0) ||
+    (b.reviews_count ?? 0) - (a.reviews_count ?? 0),
+  updated: (a, b) => b.updated_at.localeCompare(a.updated_at),
+}
+
+export function sortAgents(agents: Agent[], sort: MarketplaceSort): Agent[] {
+  return sort === "relevance" ? agents : [...agents].sort(SORTERS[sort])
 }

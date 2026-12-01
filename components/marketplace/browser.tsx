@@ -10,6 +10,9 @@ import {
   emptyFilters,
   filterAgents,
   type MarketplaceFilters,
+  SORT_OPTIONS,
+  sortAgents,
+  type MarketplaceSort,
 } from "@/lib/agents/filters"
 import { searchAgents } from "@/lib/agents/search"
 
@@ -34,13 +37,22 @@ export function MarketplaceBrowser({
   const [filters, setFilters] = useState<MarketplaceFilters>(emptyFilters)
   const [query, setQuery] = useState(initialQuery)
   const [tags, setTags] = useState<string[]>(initialTags)
+  const [chosenSort, setChosenSort] = useState<MarketplaceSort | null>(null)
+  const searching = query.trim().length > 0
+  const sort: MarketplaceSort =
+    chosenSort === "relevance" && !searching
+      ? "installs"
+      : (chosenSort ?? (searching ? "relevance" : "installs"))
+  const sortOptions = SORT_OPTIONS.filter(
+    (option) => option.id !== "relevance" || searching
+  )
 
   const filteredAgents = useMemo(
     () => searchAgents(filterAgents(agents, filters), query, tags),
     [agents, filters, query, tags]
   )
-  const featuredAgents = useMemo(
-    () => agents.filter((agent) => agent.featured),
+  const spotlightAgents = useMemo(
+    () => agents.filter((agent) => agent.spotlight),
     [agents]
   )
   const activeCount = countActiveFilters(filters)
@@ -71,7 +83,7 @@ export function MarketplaceBrowser({
           onChange={setFilters}
           activeCount={activeCount}
         />
-        <SpotlightCard agents={featuredAgents} />
+        <SpotlightCard agents={spotlightAgents} />
         <div className="flex flex-col gap-3">
           <SearchBar
             agents={agents}
@@ -80,12 +92,30 @@ export function MarketplaceBrowser({
             onQueryChange={setQuery}
             onTagsChange={setTags}
           />
-          <p className="text-sm text-muted-foreground">
-            {filteredAgents.length.toLocaleString("en-US")} agent
-            {filteredAgents.length !== 1 && "s"} found
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {filteredAgents.length.toLocaleString("en-US")} agent
+              {filteredAgents.length !== 1 && "s"} found
+            </p>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              Sort by
+              <select
+                value={sort}
+                onChange={(event) =>
+                  setChosenSort(event.target.value as MarketplaceSort)
+                }
+                className="h-9 rounded-4xl border border-input bg-input/30 px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
-        <AgentGrid agents={filteredAgents} />
+        <AgentGrid agents={sortAgents(filteredAgents, sort)} />
       </div>
     </div>
   )

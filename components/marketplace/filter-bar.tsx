@@ -3,7 +3,7 @@
 import { Check } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
-import { updates } from "@/lib/agents/categories"
+import { categories, updates } from "@/lib/agents/categories"
 import { AGENT_TYPE_OPTIONS, getRuntimeLabel } from "@/lib/publish/constants"
 import {
   emptyFilters,
@@ -89,6 +89,12 @@ export function FilterBar({
   filters,
   onChange,
 }: FilterBarProps) {
+  const categoryCounts = countBy(agents, (agent) => agent.category)
+  const categoryOptions = categories.filter(
+    (category) =>
+      categoryCounts.has(category.slug) ||
+      filters.categories.includes(category.slug)
+  )
   const agentTypeCounts = countBy(agents, (agent) => agent.agent_type)
   const runtimeCounts = countBy(agents, (agent) => agent.runtime)
   const runtimeOptions = [...runtimeCounts.keys()].sort().map((runtime) => ({
@@ -121,6 +127,18 @@ export function FilterBar({
           </button>
         )}
       </div>
+
+      <FilterSection title="Category">
+        {categoryOptions.map((item) => (
+          <FilterCheckbox
+            key={item.slug}
+            name={item.label}
+            count={categoryCounts.get(item.slug) ?? 0}
+            checked={filters.categories.includes(item.slug)}
+            onChange={() => toggle("categories", item.slug)}
+          />
+        ))}
+      </FilterSection>
 
       <FilterSection title="Type">
         {AGENT_TYPE_OPTIONS.map((item) => (

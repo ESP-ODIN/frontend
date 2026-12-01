@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react"
 import { Rocket } from "lucide-react"
 
-import { publishAgentAction } from "@/lib/publish/actions"
+import { publishAgentAction, publishVersionAction } from "@/lib/publish/actions"
 import { addSubmission } from "@/lib/api/catalog/submissions"
 import { MANIFEST_SOURCE_OPTIONS, WIZARD_STEPS } from "@/lib/publish/constants"
 import {
@@ -24,7 +24,8 @@ import { usePublishWizard } from "@/components/publish/wizard-context"
 import { DevMark } from "@/components/dev/dev-mark"
 
 export function StepReview() {
-  const { data, stepValidity, submission, setSubmission } = usePublishWizard()
+  const { data, target, stepValidity, submission, setSubmission } =
+    usePublishWizard()
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false)
 
   const manifest = useMemo(() => buildManifest(data), [data])
@@ -38,7 +39,9 @@ export function StepReview() {
   async function handlePublish() {
     setSubmission({ status: "loading" })
     try {
-      const result = await publishAgentAction(manifest)
+      const result = target
+        ? await publishVersionAction(target.id, manifest)
+        : await publishAgentAction(manifest)
       if (result.ok) {
         const { name, version, type, category } = manifest.package
         addSubmission({
@@ -77,7 +80,9 @@ export function StepReview() {
               onClick={handlePublish}
               className="rounded-lg"
             >
-              Publish the agent
+              {target
+                ? `Publish v${data.package.version || "…"}`
+                : "Publish the agent"}
             </Button>
           </span>
         )
@@ -93,7 +98,7 @@ export function StepReview() {
             value: (
               <span className="inline-flex items-center gap-2">
                 {sourceLabel}
-                <DevMark kind="missing" note={API_GAPS.publish.repository} />
+                <DevMark kind="missing" note={API_GAPS.publish.notStored} />
               </span>
             ),
           },

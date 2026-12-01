@@ -17,7 +17,7 @@ export function EntrypointField() {
       id="entrypoint"
       label="Entrypoint"
       required
-      trailing={<DevMark kind="missing" note={API_GAPS.publish.entrypoint} />}
+      trailing={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       hint="Startup file, e.g. main.py."
     >
       <Input

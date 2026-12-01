@@ -170,7 +170,6 @@ export function UserPosts({
               post={post}
               isMine={post.reason === "mine"}
               saved={savedIds.has(post.id)}
-              highlighted={false}
               agentsByTag={agentsByTag}
               onLike={toggleLike}
               onToggleSave={toggleSave}

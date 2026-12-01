@@ -2,10 +2,18 @@
 
 import { cache } from "react"
 
-import type { Agent, AgentDetail, AgentType } from "@/lib/agents/types"
+import type {
+  Agent,
+  AgentDetail,
+  AgentPermissions,
+  AgentType,
+  AgentVersion,
+  FilesystemAccess,
+  TerminalAccess,
+} from "@/lib/agents/types"
 import type { CategoryId } from "@/lib/agents/categories"
 import { limitTags } from "@/lib/agents/tags"
-import { apiData, isApiError } from "@/lib/api/http"
+import { apiData, apiRequest, isApiError } from "@/lib/api/http"
 
 type ApiAgent = {
   id: string
@@ -23,11 +31,71 @@ type ApiAgent = {
   description?: string
   readme_markdown?: string | null
   tags?: string[]
-  featured?: boolean
-  secure?: boolean
+  spotlight?: boolean
+  rating?: number
+  reviews_count?: number
+  saves_count?: number
+  latest_version?: ApiAgentVersion | null
+  version?: string | null
+  size_bytes?: number | null
+  permissions?: ApiPermissions | null
   downloads_count: number
   created_at: string
   updated_at: string
+}
+
+type ApiPermissions = {
+  network?: boolean
+  filesystem?: FilesystemAccess
+  env?: string[]
+  terminal?: { access?: TerminalAccess; commands?: string[] }
+}
+
+type ApiAgentVersion = {
+  version: string
+  changelog?: string | null
+  published_at?: string | null
+  size_bytes?: number | null
+  security_score?: number | null
+  permissions?: ApiPermissions | null
+  manifest_toml?: string | null
+}
+
+function toPermissions(
+  permissions: ApiPermissions | null | undefined
+): AgentPermissions | null {
+  if (!permissions) return null
+  return {
+    network: permissions.network ?? false,
+    filesystem: permissions.filesystem ?? "none",
+    env: permissions.env ?? [],
+    terminal: {
+      access: permissions.terminal?.access ?? "none",
+      commands: permissions.terminal?.commands ?? [],
+    },
+  }
+}
+
+function toVersion(version: ApiAgentVersion): AgentVersion {
+  return {
+    version: version.version,
+    changelog: version.changelog?.trim() || null,
+    published_at: version.published_at ?? undefined,
+    size_bytes: version.size_bytes ?? undefined,
+    security_score: version.security_score ?? undefined,
+    permissions: toPermissions(version.permissions),
+    manifest_toml: version.manifest_toml ?? undefined,
+  }
+}
+
+function latestVersion(apiAgent: ApiAgent): AgentVersion | null {
+  if (apiAgent.latest_version) return toVersion(apiAgent.latest_version)
+  if (!apiAgent.version) return null
+  return toVersion({
+    version: apiAgent.version,
+    size_bytes: apiAgent.size_bytes,
+    permissions: apiAgent.permissions,
+  })
 }
 
 function toAgent(apiAgent: ApiAgent): Agent {
@@ -43,8 +111,12 @@ function toAgent(apiAgent: ApiAgent): Agent {
     description: apiAgent.description ?? "",
     tags: limitTags(apiAgent.tags),
     downloads_count: apiAgent.downloads_count,
-    featured: apiAgent.featured ?? true,
-    secure: apiAgent.secure ?? true,
+    rating: apiAgent.rating ?? undefined,
+    reviews_count: apiAgent.reviews_count ?? undefined,
+    saves_count: apiAgent.saves_count ?? undefined,
+    version: apiAgent.latest_version?.version ?? apiAgent.version ?? undefined,
+    security_score: apiAgent.latest_version?.security_score ?? undefined,
+    spotlight: apiAgent.spotlight ?? false,
     category: apiAgent.category,
     agent_type: apiAgent.agent_type,
     runtime: apiAgent.runtime,
@@ -73,6 +145,42 @@ export const getCreatorAgents = cache(
   }
 )
 
+type ApiPackageVersion = {
+  version: string
+  changelog?: string | null
+  published_at?: string | null
+  manifest_json?: string | null
+  repo_link?: string | null
+}
+
+async function getLatestPackageVersion(
+  agentName: string
+): Promise<ApiPackageVersion | null> {
+  try {
+    const { version } = await apiRequest<{ version: ApiPackageVersion }>(
+      "marketplace",
+      `/packages/${encodeURIComponent(agentName)}/latest`
+    )
+    return version
+  } catch {
+    return null
+  }
+}
+
+function withPackageVersion(
+  latest: AgentVersion | null,
+  pkg: ApiPackageVersion | null
+): AgentVersion | null {
+  if (!pkg) return latest
+  return {
+    ...(latest ?? { version: pkg.version, permissions: null }),
+    changelog: pkg.changelog?.trim() || latest?.changelog || null,
+    published_at: pkg.published_at ?? latest?.published_at,
+    manifest_json: pkg.manifest_json?.trim() || undefined,
+    repo_link: pkg.repo_link || undefined,
+  }
+}
+
 export const getAgent = cache(
   async (id: string): Promise<AgentDetail | null> => {
     try {
@@ -80,10 +188,11 @@ export const getAgent = cache(
         "marketplace",
         `/catalog/agents/${encodeURIComponent(id)}`
       )
+      const pkg = await getLatestPackageVersion(agent.name)
       return {
         ...toAgent(agent),
         readme: agent.readme_markdown?.trim() || null,
-        permissions: [],
+        latest_version: withPackageVersion(latestVersion(agent), pkg),
       }
     } catch (error) {
       if (isApiError(error, 400, 404)) return null

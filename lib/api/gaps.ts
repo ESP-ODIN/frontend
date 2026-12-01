@@ -4,16 +4,15 @@ export const API_GAPS = {
   catalog: {
     creatorUsername:
       "creator username: the API only returns creator_id, the start of the id is shown instead",
-    secure: "secure: not in the API yet, published agents default to true",
-    featured: "featured: not in the API, every agent counts as featured",
-    tags: "tags: no tags column in the DB",
-    version:
-      "version: agent_version exists in the DB but no endpoint exposes it",
-    changelog:
-      "changelog: agent_version exists in the DB but no endpoint exposes it",
-    counters: "saves and version are not in the API",
+    securityScore:
+      "security score: % of security checks passed by the latest version, not returned by the API yet",
+    spotlight:
+      "spotlight: boolean per agent chosen by the team, not returned by the API yet (no agent is shown in the spotlight until then)",
+    versionHistory:
+      "version history: there is only GET /packages/{name}/{version}, no route listing all the versions of an agent, so only the latest one is shown",
+    latestVersion:
+      "latest version: GET /catalog/agents gives version, size and permissions, GET /packages/{name}/latest gives the changelog, date, manifest and repository. Still missing: the security score",
     saves: "saves are not in the API",
-    permissions: "permissions: manifest_toml isn't exposed by the API",
     savedAgents:
       "saved agents: stored in this browser's localStorage, the saves count is not in the API",
     monthlyInstalls: "no monthly installs endpoint in the API",
@@ -27,24 +26,15 @@ export const API_GAPS = {
   analytics: {
     installs:
       "installs per day: the API only exposes downloads_count (all-time total), no history",
-    likes:
-      "likes per day: the API has no likes yet (they are stored in localStorage), history is generated",
+    reviews:
+      "reviews per day: no reviews history endpoint in the API, the history is generated",
     errors: "error reports: no error reporting endpoint in the API",
   },
   publish: {
-    version:
-      "version: not in POST /catalog/agents (agent_version table exists but no route writes it)",
-    tags: "tags: not in POST /catalog/agents, not sent",
-    changelog:
-      "changelog: not in POST /catalog/agents (agent_version.changelog has no write route)",
-    entrypoint: "run.entrypoint: not in POST /catalog/agents, not sent",
-    args: "run.args: not in POST /catalog/agents, not sent",
-    permissions:
-      "permissions: not in POST /catalog/agents, nothing in this step is sent",
-    manifest:
-      "manifest: not stored, only name, category, type, runtime, description and README are sent",
-    repository:
-      "repository link and manifest source: not in POST /catalog/agents (agent_version.repo_link has no write route)",
+    newVersion:
+      "new version: POST /catalog/agents/{id}/versions doesn't exist in the marketplace API yet",
+    notStored:
+      "sent in POST /catalog/agents (version, tags, changelog, repository, manifest_toml with the permissions), but the API doesn't store it yet",
     readme:
       "README: read from raw.githubusercontent.com on the default branch, sent empty if the repo is private or the file is missing",
     username:
@@ -62,6 +52,8 @@ export const API_GAPS = {
       "password change: no PUT /me/password route in the auth API, the form only validates locally",
     delete:
       "account deletion: no DELETE /me route in the auth API, nothing is deleted",
+    oauth:
+      "OAuth: GET /oauth/{provider}/start, /oauth/{provider}/callback, POST /oauth/exchange and /oauth/complete don't exist in the auth API yet",
     availability:
       "GET /auth/availability doesn't exist in the auth API (404): a taken email or username is only caught on submit (409)",
   },
@@ -73,9 +65,7 @@ export const API_GAPS = {
     author:
       "author: the social API only returns author_id, the start of the id is shown",
     comments:
-      "comments: no comment route in the social API (threads belong to the forum ticket ODIN-58)",
-    reactions:
-      "emoji reactions: yours are stored in this browser's localStorage, other people's are faked on demo posts only. The social API has no reactions route, so nobody else sees them",
+      "comments: no comment route in the social API (ODIN-58), they are kept in this browser's localStorage and only you see them",
     savedPosts:
       "saved posts: stored in this browser's localStorage, no bookmark route in the social API",
     likedPosts:
@@ -84,6 +74,8 @@ export const API_GAPS = {
       "demo posts: the social API is unreachable (SOCIAL_API_URL), nothing here is stored and likes stay in this tab",
     agentDiscussions:
       "agent discussions: no GET /posts?tag= route in the social API, they are gathered from the posts of catalog creators and people you follow",
+    notifications:
+      "notifications: no GET /notifications route in the social API, they are generated from the catalog and the read state is kept in this browser's localStorage",
     landingFeed: "hardcoded feed posts, not the social API",
   },
 } as const

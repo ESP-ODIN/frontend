@@ -6,9 +6,16 @@ export function countAuthors(agents: Agent[]): number {
   return new Set(agents.map((agent) => agent.creator_id)).size
 }
 
-export function secureRate(agents: Agent[]): number {
-  if (agents.length === 0) return 100
-  return (agents.filter((agent) => agent.secure).length / agents.length) * 100
+export function averageSecurityScore(agents: Agent[]): number | null {
+  const scores = agents.flatMap((agent) =>
+    agent.security_score === undefined ? [] : [agent.security_score]
+  )
+  if (scores.length === 0) return null
+  return scores.reduce((sum, score) => sum + score, 0) / scores.length
+}
+
+export function formatSecurityScore(score: number | null | undefined): string {
+  return score === null || score === undefined ? "—" : `${Math.round(score)}%`
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -21,7 +28,7 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export function pickRandomAgents(agents: Agent[], count: number): Agent[] {
-  const [first] = shuffle(agents.filter((agent) => agent.featured))
+  const [first] = shuffle(agents.filter((agent) => agent.spotlight))
   const rest = shuffle(agents.filter((agent) => agent !== first))
   return (first ? [first, ...rest] : rest).slice(0, count)
 }

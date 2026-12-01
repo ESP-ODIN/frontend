@@ -38,7 +38,7 @@ export function StepPackage() {
       <FormSection
         title="Release notes"
         table="package"
-        aside={<DevMark kind="missing" note={API_GAPS.publish.changelog} />}
+        aside={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       >
         <ChangelogField />
       </FormSection>

@@ -23,6 +23,11 @@ import { checkAvailabilityAction, registerAction } from "@/lib/auth/actions"
 import type { AvailabilityField } from "@/lib/api/auth/auth"
 import { cn } from "@/lib/utils"
 import { validateNewPassword } from "@/lib/auth/password"
+import {
+  todayIsoDate,
+  validateBirthDate,
+  validateUsername,
+} from "@/lib/auth/profile-validation"
 import { API_GAPS } from "@/lib/api/gaps"
 import { ROUTES } from "@/lib/navigation/routes"
 
@@ -56,10 +61,6 @@ type Step = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-function today() {
-  return new Date().toISOString().slice(0, 10)
-}
-
 function suggestUsername(v: Values) {
   return `${v.firstName.charAt(0)}${v.name}`
     .toLowerCase()
@@ -90,23 +91,14 @@ const STEPS: Step[] = [
     hint: "This is how other creators will see you.",
     autoComplete: "username",
     placeholder: "jabruzzi",
-    validate: (value) => {
-      const length = value.trim().length
-      if (!length) return "Choose a username."
-      if (length < 3 || length > 50) return "Use between 3 and 50 characters."
-      return null
-    },
+    validate: validateUsername,
   },
   {
     id: "birthDate",
     question: () => "When were you born?",
     type: "date",
     autoComplete: "bday",
-    validate: (value) => {
-      if (!value) return "Your birth date is required."
-      if (value > today()) return "That date is in the future."
-      return null
-    },
+    validate: validateBirthDate,
   },
   {
     id: "email",
@@ -547,7 +539,7 @@ export function RegisterFlow() {
               }
               autoComplete={step.autoComplete}
               placeholder={step.placeholder}
-              max={step.type === "date" ? today() : undefined}
+              max={step.type === "date" ? todayIsoDate() : undefined}
               maxLength={step.type === "password" ? 72 : undefined}
               value={value}
               onChange={(event) => setValue(event.target.value)}

@@ -22,6 +22,18 @@ export async function getAgentReviews(agentId: string): Promise<AgentReview[]> {
   return [...reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
+export function readReviewSummary(agentId: string): {
+  rating: number
+  count: number
+} {
+  const reviews = readMock<ReviewsByAgent>(STORAGE_KEY, {})[agentId] ?? []
+  const total = reviews.reduce((sum, review) => sum + review.rating, 0)
+  return {
+    rating: reviews.length === 0 ? 0 : total / reviews.length,
+    count: reviews.length,
+  }
+}
+
 export async function saveReview(
   agentId: string,
   author: { id: string; label: string },
@@ -52,6 +64,7 @@ export async function deleteReview(agentId: string, authorId: string) {
     (item) => item.authorId !== authorId
   )
   writeMock(STORAGE_KEY, all)
+  window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
 export function onReviewsChange(callback: () => void): () => void {

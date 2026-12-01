@@ -5,12 +5,18 @@ import { Lock } from "lucide-react"
 
 import { Logo } from "@/components/layout/logo"
 import { OAuthButtons } from "@/components/auth/oauth-buttons"
+import { OAuthErrorMessage } from "@/components/auth/oauth-error"
 import { LoginForm } from "@/components/auth/login/login-form"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
-import { ROUTES } from "@/lib/navigation/routes"
+import { ROUTES, type OAuthError } from "@/lib/navigation/routes"
 
-export function LoginCard({ redirectTo }: { redirectTo: string }) {
+type LoginCardProps = {
+  redirectTo: string
+  error?: OAuthError
+}
+
+export function LoginCard({ redirectTo, error }: LoginCardProps) {
   return (
     <ScrollReveal className="mx-auto w-full max-w-lg">
       <SpotlightPanel className="rounded-3xl">
@@ -29,7 +35,9 @@ export function LoginCard({ redirectTo }: { redirectTo: string }) {
             </p>
           </div>
 
-          <OAuthButtons />
+          {error && <OAuthErrorMessage error={error} />}
+
+          <OAuthButtons next={redirectTo} />
 
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-muted/30" />

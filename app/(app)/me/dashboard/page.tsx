@@ -20,7 +20,7 @@ import { ProfileSwitch } from "@/components/profile/profile-switch"
 export const metadata: Metadata = {
   title: "Creator dashboard — Odin",
   description:
-    "Submissions, installs, likes and errors of the agents you published.",
+    "Submissions, installs, reviews and errors of the agents you published.",
 }
 
 export default async function Page() {
@@ -64,7 +64,7 @@ export default async function Page() {
           </h2>
           <p className="max-w-md text-muted-foreground">
             Once your first agent passes the security review and lands on the
-            marketplace, its installs, likes and errors show up here.
+            marketplace, its installs, reviews and errors show up here.
           </p>
           <Button render={<Link href={ROUTES.publish} />}>
             Publish your first agent

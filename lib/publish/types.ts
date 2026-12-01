@@ -2,7 +2,14 @@
 
 import type { LucideIcon } from "lucide-react"
 
-import type { AgentType } from "@/lib/agents/types"
+import type {
+  AgentPermissions,
+  AgentType,
+  FilesystemAccess,
+  TerminalAccess,
+} from "@/lib/agents/types"
+
+export type { FilesystemAccess, TerminalAccess }
 import type { CategoryId } from "@/lib/agents/categories"
 
 export type AgentTypeOption = {
@@ -13,10 +20,6 @@ export type AgentTypeOption = {
 }
 
 export type RuntimeId = "python3" | "node" | "binary" | "docker"
-
-export type FilesystemAccess = "none" | "read-only" | "read-write"
-
-export type TerminalAccess = "none" | "restricted" | "full"
 
 export type ManifestSource = "repository" | "form"
 
@@ -54,12 +57,7 @@ export type TerminalSection = {
   commands: string[]
 }
 
-export type PermissionsSection = {
-  network: boolean
-  filesystem: FilesystemAccess
-  env: string[]
-  terminal: TerminalSection
-}
+export type PermissionsSection = AgentPermissions
 
 export type PublishFormData = {
   source: SourceSection

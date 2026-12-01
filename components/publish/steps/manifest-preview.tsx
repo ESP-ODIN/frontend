@@ -6,6 +6,7 @@ import { useState } from "react"
 import { Check, Copy, Download, FileCode2 } from "lucide-react"
 
 import { API_GAPS } from "@/lib/api/gaps"
+import { copyText } from "@/lib/clipboard"
 
 import { Button } from "@/components/ui/button"
 import { DevMark } from "@/components/dev/dev-mark"
@@ -44,7 +45,7 @@ export function ManifestPreview({ toml }: { toml: string }) {
   const [copied, setCopied] = useState(false)
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(toml)
+    if (!(await copyText(toml))) return
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }
@@ -64,7 +65,7 @@ export function ManifestPreview({ toml }: { toml: string }) {
         <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
           <FileCode2 className="size-3.5" />
           manifest.toml
-          <DevMark kind="missing" note={API_GAPS.publish.manifest} />
+          <DevMark kind="missing" note={API_GAPS.publish.notStored} />
         </span>
         <div className="flex gap-1">
           <Button

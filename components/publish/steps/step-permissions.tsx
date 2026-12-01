@@ -25,7 +25,7 @@ export function StepPermissions() {
       <FormSection
         title="System access"
         table="permissions"
-        aside={<DevMark kind="missing" note={API_GAPS.publish.permissions} />}
+        aside={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       >
         <InternetAccessToggle />
         <FilesystemAccessSelect />
@@ -35,7 +35,7 @@ export function StepPermissions() {
       <FormSection
         title="Terminal"
         table="permissions.terminal"
-        aside={<DevMark kind="missing" note={API_GAPS.publish.permissions} />}
+        aside={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       >
         <TerminalAccessSelect />
       </FormSection>

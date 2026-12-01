@@ -5,9 +5,6 @@ import Link from "next/link"
 
 import { limitTags } from "@/lib/agents/tags"
 import { tagHref, ROUTES } from "@/lib/navigation/routes"
-import { API_GAPS } from "@/lib/api/gaps"
-
-import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentBreadcrumbProps = {
   tags?: string[]
@@ -42,7 +39,6 @@ export function AgentBreadcrumb({ tags, name }: AgentBreadcrumbProps) {
         </>
       )}
       <span className="text-foreground">{name}</span>
-      <DevMark kind="missing" note={API_GAPS.catalog.tags} />
     </p>
   )
 }

@@ -76,7 +76,7 @@ const raw: (Omit<FeedPost, "createdAt" | "likedByMe"> & {
     reason: "following",
     mediaUrl: null,
     content:
-      "sql-analyst v0.9.4 — Snowflake auth broken after the update?\n\nSince the update, sql-analyst can't connect to Snowflake anymore: 403 during the OAuth handshake. Has anyone found a workaround while waiting for the patch?\n\n#faq #sql-analyst #bug #snowflake #auth",
+      "sql-analyst v0.9.4 — Snowflake auth broken after the update?\n\nSince the update, sql-analyst can't connect to Snowflake anymore: 403 during the OAuth handshake. Has anyone found a workaround while waiting for the patch?\n\n#bug #sql-analyst #snowflake #auth",
   },
   {
     id: "demo-4",

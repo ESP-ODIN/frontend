@@ -1,7 +1,11 @@
 // En-tête de la marketplace avec ses chiffres.
 
 import type { Agent } from "@/lib/agents/types"
-import { countAuthors, secureRate } from "@/lib/agents/stats"
+import {
+  averageSecurityScore,
+  countAuthors,
+  formatSecurityScore,
+} from "@/lib/agents/stats"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
@@ -36,9 +40,9 @@ export function Hero({ agents }: HeroProps) {
       mock: API_GAPS.catalog.monthlyInstalls,
     },
     {
-      value: `${Math.round(secureRate(agents))}%`,
-      label: "Security verified",
-      missing: API_GAPS.catalog.secure,
+      value: formatSecurityScore(averageSecurityScore(agents)),
+      label: "Avg. security score",
+      missing: API_GAPS.catalog.securityScore,
     },
   ]
 

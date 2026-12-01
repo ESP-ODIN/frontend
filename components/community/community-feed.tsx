@@ -27,7 +27,12 @@ import {
   loadFeedAction,
   setPostLikeAction,
 } from "@/lib/social/actions"
-import type { FeedPost, FeedResult, PostKind } from "@/lib/social/types"
+import type {
+  FeedPost,
+  FeedResult,
+  PostDraft,
+  PostKind,
+} from "@/lib/social/types"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { Composer, type ComposerHandle } from "@/components/community/composer"
@@ -49,7 +54,7 @@ type CommunityFeedProps = {
 
 export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const searchParams = useSearchParams()
-  const highlightedId = searchParams.get("post")
+  const [tag, setTag] = useState<string | null>(searchParams.get("tag"))
 
   const [result, setResult] = useState<FeedResult | null>(null)
   const [posts, setPosts] = useState<FeedPost[]>([])
@@ -57,7 +62,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
   const [tab, setTab] = useState<FeedTab>("for-you")
   const [kind, setKind] = useState<PostKind | null>(null)
-  const [tag, setTag] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pinnedIds, setPinnedIds] = useState<string[]>([])
@@ -176,10 +180,10 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     () => new Map(agents.map((agent) => [toTag(agent.name), agent])),
     [agents]
   )
-  const trendingTags = useMemo(
+  const topTags = useMemo(
     () =>
       tagStats(parsed, {
-        limit: 20,
+        limit: 5,
         include: (value) => !kindFromTag(value) && !agentsByTag.has(value),
       }),
     [parsed, agentsByTag]
@@ -278,15 +282,13 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     }
   }
 
-  async function submitPost(input: {
-    content: string
-    mediaUrl?: string
-  }): Promise<string | null> {
+  async function submitPost(input: PostDraft): Promise<string | null> {
     if (isDemo) {
       const local: FeedPost = {
         id: `local-${Date.now()}`,
         author: { id: me.id, label: me.label, known: true },
         content: input.content,
+        fields: input,
         mediaUrl: input.mediaUrl ?? null,
         createdAt: new Date().toISOString(),
         likeCount: 0,
@@ -334,7 +336,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         />
       </div>
 
-      <main className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <Composer
           ref={composerRef}
           me={me}
@@ -507,7 +509,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
                   post={post}
                   isMine={post.author.id === me.id || post.reason === "mine"}
                   saved={savedIds.has(post.id)}
-                  highlighted={post.id === highlightedId}
                   agentsByTag={agentsByTag}
                   onLike={toggleLike}
                   onToggleSave={toggleSave}
@@ -525,13 +526,13 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
             )}
           </ul>
         )}
-      </main>
+      </div>
 
       <div className="hidden xl:block xl:w-full xl:max-w-[300px] xl:self-start xl:justify-self-start xl:pb-4">
         <FeedSidebar
           newAgents={newAgents}
           suggestedCreators={suggestedCreators}
-          trendingTags={trendingTags}
+          popularTags={topTags}
           discussedAgents={discussedAgents}
           activeTag={tag}
           onTagClick={selectTag}

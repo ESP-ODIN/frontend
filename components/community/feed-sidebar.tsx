@@ -1,4 +1,4 @@
-// Barre latérale du feed : tags tendance, agents cités, créateurs à suivre.
+// Barre latérale du feed : tags les plus présents, agents cités, créateurs à suivre.
 
 "use client"
 
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   TrendingUp,
+  X,
 } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
@@ -67,50 +68,64 @@ function TrendArrow({
   )
 }
 
-function StatChip({
-  stat,
-  label,
-  icon,
-  title,
-  active,
-  onClick,
+function PopularTags({
+  stats,
+  activeTag,
+  onTagClick,
 }: {
-  stat: TagStat
-  label: string
-  icon?: ReactNode
-  title?: string
-  active: boolean
-  onClick: () => void
+  stats: TagStat[]
+  activeTag: string | null
+  onTagClick: (tag: string) => void
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      title={title}
-      onClick={onClick}
-      className={cn(
-        "group inline-flex items-center gap-1 rounded-full border py-1 pr-1.5 font-mono text-[11px] transition-all active:scale-95",
-        icon ? "pl-1" : "pl-2.5",
-        active
-          ? "border-primary bg-primary text-primary-foreground"
-          : "border-muted/30 text-foreground/70 hover:border-primary/40 hover:text-primary"
-      )}
-    >
-      {icon}
-      {label}
-      <span
-        className={cn(
-          "text-[10px] tabular-nums",
-          active ? "text-primary-foreground/70" : "text-muted-foreground"
-        )}
-      >
-        {formatShare(stat.share)}
-      </span>
-      <TrendArrow
-        stat={stat}
-        className={cn("size-3", active && "text-primary-foreground")}
-      />
-    </button>
+    <ol className="-mx-2 flex flex-col">
+      {stats.map((stat, i) => {
+        const active = activeTag === stat.tag
+        return (
+          <li key={stat.tag}>
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => onTagClick(stat.tag)}
+              className={cn(
+                "group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors",
+                active ? "bg-primary/10" : "hover:bg-muted/10"
+              )}
+            >
+              <span className="w-3 font-mono text-[11px] text-muted-foreground">
+                {i + 1}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span
+                  className={cn(
+                    "truncate font-mono text-sm font-semibold transition-colors",
+                    active
+                      ? "text-primary"
+                      : "text-foreground group-hover:text-primary"
+                  )}
+                >
+                  #{stat.tag}
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  {stat.count} post{stat.count === 1 ? "" : "s"}
+                </span>
+              </span>
+              {active ? (
+                <X
+                  aria-label="Clear the tag filter"
+                  className="size-3.5 shrink-0 text-primary"
+                />
+              ) : (
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  {formatShare(stat.share)}
+                  <TrendArrow stat={stat} className="size-3" />
+                </span>
+              )}
+            </button>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -148,7 +163,7 @@ function Panel({
 type FeedSidebarProps = {
   newAgents: Agent[]
   suggestedCreators: Creator[]
-  trendingTags: TagStat[]
+  popularTags: TagStat[]
   discussedAgents: (TagStat & { agent: Agent })[]
   activeTag: string | null
   onTagClick: (tag: string) => void
@@ -159,7 +174,7 @@ type FeedSidebarProps = {
 export function FeedSidebar({
   newAgents,
   suggestedCreators,
-  trendingTags,
+  popularTags,
   discussedAgents,
   activeTag,
   onTagClick,
@@ -168,19 +183,13 @@ export function FeedSidebar({
 }: FeedSidebarProps) {
   return (
     <aside className="flex flex-col gap-4">
-      {trendingTags.length > 0 && (
-        <Panel title="Trending tags" hint="% of posts · 7d trend">
-          <div className="flex flex-wrap gap-1.5">
-            {trendingTags.map((stat) => (
-              <StatChip
-                key={stat.tag}
-                stat={stat}
-                label={`#${stat.tag}`}
-                active={activeTag === stat.tag}
-                onClick={() => onTagClick(stat.tag)}
-              />
-            ))}
-          </div>
+      {popularTags.length > 0 && (
+        <Panel title="Popular tags" hint="% of posts · 7d trend">
+          <PopularTags
+            stats={popularTags}
+            activeTag={activeTag}
+            onTagClick={onTagClick}
+          />
         </Panel>
       )}
 

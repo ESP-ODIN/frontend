@@ -20,7 +20,7 @@ type FeaturedAgentsProps = {
 }
 
 export function FeaturedAgents({ agents }: FeaturedAgentsProps) {
-  const picked = agents.filter((agent) => agent.featured).slice(0, 3)
+  const picked = agents.filter((agent) => agent.spotlight).slice(0, 3)
 
   return (
     <div id="agents" className="flex scroll-mt-28 flex-col items-center gap-10">
@@ -28,7 +28,9 @@ export function FeaturedAgents({ agents }: FeaturedAgentsProps) {
         eyebrow={
           <>
             PICKED THIS WEEK{" "}
-            <DevMark kind="missing" note={API_GAPS.catalog.featured} />
+            {picked.length === 0 && (
+              <DevMark kind="missing" note={API_GAPS.catalog.spotlight} />
+            )}
           </>
         }
         title="Hand-picked by the registry team."

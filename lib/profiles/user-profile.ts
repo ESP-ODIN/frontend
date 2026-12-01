@@ -2,7 +2,8 @@
 
 import type { Agent } from "@/lib/agents/types"
 import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
-import { parsePost, toTag } from "@/lib/social/content"
+import { toTag } from "@/lib/social/content"
+import { parseFeedPost } from "@/lib/social/feed"
 import { loadUserPosts, type UserPostsResult } from "@/lib/social/user-posts"
 import type { FeedAuthor } from "@/lib/social/types"
 import {
@@ -29,9 +30,7 @@ function toAuthor(identity: ProfileIdentity): FeedAuthor {
 
 async function findMentionedAgents(posts: UserPostsResult): Promise<Agent[]> {
   if (posts.status !== "ok" || posts.posts.length === 0) return []
-  const tags = new Set(
-    posts.posts.flatMap((post) => parsePost(post.content).tags)
-  )
+  const tags = new Set(posts.posts.flatMap((post) => parseFeedPost(post).tags))
   if (tags.size === 0) return []
   const catalog = await getMarketplaceAgents().catch(() => [] as Agent[])
   return catalog.filter((agent) => tags.has(toTag(agent.name)))

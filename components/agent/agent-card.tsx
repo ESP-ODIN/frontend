@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
 import { limitTags } from "@/lib/agents/tags"
 import type { Agent } from "@/lib/agents/types"
-import { API_GAPS } from "@/lib/api/gaps"
 import { agentHref } from "@/lib/navigation/routes"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
@@ -15,7 +14,6 @@ import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
 import { CreatorLink } from "@/components/agent/creator-link"
 import { Badge } from "@/components/ui/badge"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
-import { DevMark } from "@/components/dev/dev-mark"
 import { AgentRating } from "@/components/agent/agent-rating"
 
 const STRETCHED_LINK =
@@ -73,11 +71,6 @@ export function AgentCard({
             </span>
           </span>
           <span className="flex items-center gap-1.5 font-mono">
-            <DevMark
-              kind="missing"
-              note={API_GAPS.catalog.counters}
-              className="relative z-10"
-            />
             {agent.version ?? "—"}
           </span>
         </div>
@@ -123,11 +116,6 @@ export function AgentCard({
             ) : (
               <span className="text-sm text-muted-foreground">—</span>
             )}
-            <DevMark
-              kind="missing"
-              note={API_GAPS.catalog.tags}
-              className="relative z-10 self-center"
-            />
             <AgentTypeBadge
               interactive={!staticType}
               type={agent.agent_type}
@@ -147,11 +135,6 @@ export function AgentCard({
                 {formatCompactCount(agent.downloads_count)}
               </span>
               <span>{agent.version ?? "—"}</span>
-              <DevMark
-                kind="missing"
-                note={API_GAPS.catalog.counters}
-                className="relative z-10"
-              />
             </div>
             <span
               aria-hidden
