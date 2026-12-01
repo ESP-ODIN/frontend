@@ -4,7 +4,6 @@ import { apiData } from "@/lib/api/http"
 
 export type CreateAgentRequest = {
   name: string
-  creator_id: string
   category: string
   agent_type: string
   runtime: string
@@ -19,10 +18,14 @@ export type CreateAgentRequest = {
 
 type CreatedAgent = { id: string; name: string }
 
-export function createAgent(body: CreateAgentRequest): Promise<CreatedAgent> {
+export function createAgent(
+  body: CreateAgentRequest,
+  token: string
+): Promise<CreatedAgent> {
   return apiData<CreatedAgent>("marketplace", "/catalog/agents", {
     method: "POST",
     body,
+    token,
   })
 }
 
@@ -35,11 +38,12 @@ export type CreateVersionRequest = {
 
 export function createAgentVersion(
   agentId: string,
-  body: CreateVersionRequest
+  body: CreateVersionRequest,
+  token: string
 ): Promise<CreatedAgent> {
   return apiData<CreatedAgent>(
     "marketplace",
     `/catalog/agents/${encodeURIComponent(agentId)}/versions`,
-    { method: "POST", body }
+    { method: "POST", body, token }
   )
 }

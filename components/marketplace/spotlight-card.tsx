@@ -118,7 +118,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
                 {creatorLabel(agent)}
               </Link>{" "}
               • Updated {formatTimeAgo(agent.updated_at)}{" "}
-              <DevMark kind="missing" note={API_GAPS.catalog.counters} />
+              <DevMark kind="missing" note={API_GAPS.catalog.saves} />
             </p>
 
             <CopyCommand

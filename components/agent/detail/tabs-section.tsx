@@ -4,7 +4,7 @@
 
 import { useCallback, useRef, useState } from "react"
 
-import type { AgentDetail, AgentVersion } from "@/lib/agents/types"
+import type { AgentDetail } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
 
 import { AgentDiscussions } from "@/components/agent/detail/discussions"
@@ -15,7 +15,6 @@ import { AgentChangelog } from "@/components/agent/detail/changelog"
 
 type AgentTabsSectionProps = {
   agent: AgentDetail
-  versions: AgentVersion[] | null
   viewer: { id: string; label: string } | null
 }
 
@@ -28,11 +27,7 @@ const tabs: Tab[] = [
   { id: "changelog", label: "Changelog" },
 ]
 
-export function AgentTabsSection({
-  agent,
-  versions,
-  viewer,
-}: AgentTabsSectionProps) {
+export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
   const [activeId, setActiveId] = useState(tabs[0].id)
   const [requestedRating, setRequestedRating] = useState<{
     rating: number
@@ -73,7 +68,7 @@ export function AgentTabsSection({
       </div>
 
       {active.id === "changelog" ? (
-        <AgentChangelog agent={agent} versions={versions} />
+        <AgentChangelog agent={agent} />
       ) : active.id === "reviews" ? (
         <AgentReviews
           agentId={agent.id}

@@ -11,6 +11,14 @@ import { AgentSidebarPanel } from "@/components/agent/detail/sidebar/panel"
 import { DevMark } from "@/components/dev/dev-mark"
 import { Separator } from "@/components/ui/separator"
 
+function prettyJson(raw: string): string {
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2)
+  } catch {
+    return raw
+  }
+}
+
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "long",
@@ -19,11 +27,13 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
 export function AgentInfoPanel({ agent }: { agent: AgentDetail }) {
   const latest = agent.latest_version
-  const rows: { label: string; value: string }[] = [
+  const rows: { label: string; value: string; href?: string }[] = [
     { label: "Version", value: latest?.version ?? "—" },
     {
       label: "Released",
-      value: latest ? dateFormatter.format(new Date(latest.published_at)) : "—",
+      value: latest?.published_at
+        ? dateFormatter.format(new Date(latest.published_at))
+        : "—",
     },
     {
       label: "Size",
@@ -31,6 +41,15 @@ export function AgentInfoPanel({ agent }: { agent: AgentDetail }) {
         latest?.size_bytes !== undefined ? formatBytes(latest.size_bytes) : "—",
     },
     { label: "Runtime", value: getRuntimeLabel(agent.runtime) },
+    ...(latest?.repo_link
+      ? [
+          {
+            label: "Repository",
+            value: latest.repo_link,
+            href: latest.repo_link,
+          },
+        ]
+      : []),
     { label: "Updated", value: formatTimeAgo(agent.updated_at) },
   ]
 
@@ -47,17 +66,29 @@ export function AgentInfoPanel({ agent }: { agent: AgentDetail }) {
           <div key={row.label} className="flex flex-col text-sm">
             <div className="flex items-center gap-4 text-sm">
               <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="font-mono font-medium text-foreground">
-                {row.value}
+              <dd className="min-w-0 truncate font-mono font-medium text-foreground">
+                {row.href ? (
+                  <a
+                    href={row.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-primary hover:underline"
+                  >
+                    {row.value.replace(/^https?:\/\/(www\.)?/, "")}
+                  </a>
+                ) : (
+                  row.value
+                )}
               </dd>
             </div>
             <Separator className="mt-2 mb-2" />
           </div>
         ))}
       </dl>
-      {latest?.manifest_toml && (
+      {(latest?.manifest_toml || latest?.manifest_json) && (
         <ManifestDialog
-          manifest={latest.manifest_toml}
+          manifest={latest.manifest_toml ?? prettyJson(latest.manifest_json!)}
+          language={latest.manifest_toml ? "toml" : "json"}
           version={latest.version}
         />
       )}

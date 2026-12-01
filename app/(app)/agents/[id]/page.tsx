@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 
-import { getAgent, getAgentVersions } from "@/lib/api/catalog/agents"
+import { getAgent } from "@/lib/api/catalog/agents"
 import { accountDisplay, getCurrentUser } from "@/lib/auth/current-user"
 
 import { Separator } from "@/components/ui/separator"
@@ -61,11 +61,7 @@ export default async function Page({ params }: PageProps) {
 
       <div className="flex flex-col gap-10 lg:flex-row">
         <ScrollReveal delay={160} className="min-w-0 flex-1">
-          <AgentTabsSection
-            agent={agent}
-            versions={await getAgentVersions(agent.name)}
-            viewer={viewer}
-          />
+          <AgentTabsSection agent={agent} viewer={viewer} />
         </ScrollReveal>
         <AgentSidebar agent={agent} />
       </div>

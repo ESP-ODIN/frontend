@@ -44,9 +44,11 @@ function VersionEntry({
             Latest
           </span>
         )}
-        <span className="text-sm text-muted-foreground">
-          {dateFormatter.format(new Date(version.published_at))}
-        </span>
+        {version.published_at && (
+          <span className="text-sm text-muted-foreground">
+            {dateFormatter.format(new Date(version.published_at))}
+          </span>
+        )}
         {version.security_score !== undefined && (
           <span className="text-xs text-muted-foreground">
             · Security {formatSecurityScore(version.security_score)}
@@ -66,14 +68,8 @@ function VersionEntry({
   )
 }
 
-type AgentChangelogProps = {
-  agent: AgentDetail
-  versions: AgentVersion[] | null
-}
-
-export function AgentChangelog({ agent, versions }: AgentChangelogProps) {
-  const history =
-    versions ?? (agent.latest_version ? [agent.latest_version] : [])
+export function AgentChangelog({ agent }: { agent: AgentDetail }) {
+  const history = agent.latest_version ? [agent.latest_version] : []
 
   if (history.length === 0) {
     return (
@@ -89,9 +85,7 @@ export function AgentChangelog({ agent, versions }: AgentChangelogProps) {
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <History aria-hidden className="size-4 text-primary" />
         {history.length} version{history.length === 1 ? "" : "s"}
-        {versions === null && (
-          <DevMark kind="missing" note={API_GAPS.catalog.versionHistory} />
-        )}
+        <DevMark kind="missing" note={API_GAPS.catalog.versionHistory} />
       </p>
       <ol className="rounded-2xl border border-muted/30 p-5">
         {history.map((version, i) => (

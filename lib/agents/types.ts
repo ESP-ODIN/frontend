@@ -40,11 +40,13 @@ export type Agent = {
 export type AgentVersion = {
   version: string
   changelog: string | null
-  published_at: string
+  published_at?: string
   size_bytes?: number
   security_score?: number
   permissions: AgentPermissions | null
   manifest_toml?: string
+  manifest_json?: string
+  repo_link?: string
 }
 
 export type AgentDetail = Agent & {

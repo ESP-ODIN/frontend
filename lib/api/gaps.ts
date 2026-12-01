@@ -8,12 +8,10 @@ export const API_GAPS = {
       "security score: % of security checks passed by the latest version, not returned by the API yet",
     spotlight:
       "spotlight: boolean per agent chosen by the team, not returned by the API yet (no agent is shown in the spotlight until then)",
-    tags: "tags: no tags column in the DB",
     versionHistory:
-      "version history: GET /packages/{name}/versions isn't available yet, only the latest version is shown",
+      "version history: there is only GET /packages/{name}/{version}, no route listing all the versions of an agent, so only the latest one is shown",
     latestVersion:
-      "latest version: GET /catalog/agents must return latest_version { version, changelog, published_at, size_bytes, security_score, permissions }",
-    counters: "saves and version are not in the API",
+      "latest version: GET /catalog/agents gives version, size and permissions, GET /packages/{name}/latest gives the changelog, date, manifest and repository. Still missing: the security score",
     saves: "saves are not in the API",
     savedAgents:
       "saved agents: stored in this browser's localStorage, the saves count is not in the API",
