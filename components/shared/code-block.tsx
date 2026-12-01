@@ -7,6 +7,7 @@ import { Check, Copy } from "lucide-react"
 
 import { highlightCode, type CodeToken } from "@/lib/format/highlight"
 import { cn } from "@/lib/utils"
+import { copyText } from "@/lib/clipboard"
 
 const TOKEN_COLORS: Record<CodeToken["type"], string> = {
   plain: "",
@@ -26,11 +27,9 @@ export function CodeBlock({ code, language, className }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {}
+    if (!(await copyText(code))) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
   }
 
   return (

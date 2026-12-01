@@ -17,11 +17,13 @@ export const ACCOUNT_ROUTES = {
   profile: "/me",
   settings: "/me/settings",
   dashboard: "/me/dashboard",
+  notifications: "/me/notifications",
 } as const
 
 export const PAGE_PREFIXES = {
   agent: "/agents",
   user: "/users",
+  post: "/posts",
 } as const
 
 export const AUTH_PAGES: string[] = [
@@ -40,8 +42,13 @@ export const PROTECTED_PAGES: string[] = [
   ROUTES.publish,
   ROUTES.completeProfile,
   ROUTES.community,
+  PAGE_PREFIXES.post,
   ACCOUNT_ROUTES.profile,
 ]
+
+export function newVersionHref(agentId: string): string {
+  return `${ROUTES.publish}?agent=${encodeURIComponent(agentId)}`
+}
 
 export function agentHref(agentId: string): string {
   return `${PAGE_PREFIXES.agent}/${encodeURIComponent(agentId)}`
@@ -69,8 +76,12 @@ export function composePostHref(agentName?: string): string {
   return `${ROUTES.community}?${params}`
 }
 
-export function communityPostHref(postId: string): string {
-  return `${ROUTES.community}?post=${encodeURIComponent(postId)}`
+export function communityTagHref(tag: string): string {
+  return `${ROUTES.community}?tag=${encodeURIComponent(tag)}`
+}
+
+export function postHref(postId: string): string {
+  return `${PAGE_PREFIXES.post}/${encodeURIComponent(postId)}`
 }
 
 export type OAuthError = "oauth_denied" | "oauth_failed" | "oauth_unavailable"

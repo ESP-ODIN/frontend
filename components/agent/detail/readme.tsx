@@ -10,8 +10,9 @@ import {
 } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { BookOpen } from "lucide-react"
+import { BookOpen, ListTree } from "lucide-react"
 
+import { readmeOutline, slugify } from "@/lib/agents/readme"
 import { cn } from "@/lib/utils"
 
 import { CodeBlock } from "@/components/shared/code-block"
@@ -22,14 +23,6 @@ function textOf(node: ReactNode): string {
   if (isValidElement<{ children?: ReactNode }>(node))
     return textOf(node.props.children)
   return ""
-}
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\p{L}\p{N}\s-]/gu, "")
-    .replace(/\s+/g, "-")
 }
 
 function heading(level: 1 | 2 | 3 | 4, className: string) {
@@ -180,7 +173,11 @@ const components: Components = {
     ),
 }
 
+const MIN_OUTLINE_HEADINGS = 3
+
 export function AgentReadme({ markdown }: { markdown: string }) {
+  const outline = readmeOutline(markdown)
+
   return (
     <div className="overflow-hidden rounded-2xl border border-border/60">
       <div className="flex items-center gap-2 border-b border-border/60 bg-muted/5 px-5 py-3">
@@ -189,6 +186,30 @@ export function AgentReadme({ markdown }: { markdown: string }) {
           README.md
         </span>
       </div>
+      {outline.length >= MIN_OUTLINE_HEADINGS && (
+        <details className="group border-b border-border/60 px-5 py-3">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <ListTree className="size-4" />
+            On this page
+            <span className="font-mono text-xs">({outline.length})</span>
+          </summary>
+          <ol className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+            {outline.map((heading) => (
+              <li
+                key={heading.id}
+                className={heading.level === 3 ? "pl-4" : ""}
+              >
+                <a
+                  href={`#${heading.id}`}
+                  className="text-foreground/80 transition-colors hover:text-primary hover:underline"
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <article className="min-w-0 px-5 py-6 wrap-break-word sm:px-8">
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
           {markdown}

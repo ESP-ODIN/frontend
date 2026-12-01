@@ -44,6 +44,7 @@ export type AgentVersion = {
   size_bytes?: number
   security_score?: number
   permissions: AgentPermissions | null
+  manifest_toml?: string
 }
 
 export type AgentDetail = Agent & {

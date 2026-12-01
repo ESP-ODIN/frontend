@@ -1,14 +1,14 @@
 // Tableau des agents du dashboard créateur.
 
 import Link from "next/link"
-import { ShieldCheck, ThumbsUp } from "lucide-react"
+import { GitBranchPlus, ShieldCheck, Star } from "lucide-react"
 
-import { likeShare, sliceRange, sumBy } from "@/lib/dashboard/analytics"
+import { averageRating, sliceRange, sumBy } from "@/lib/dashboard/analytics"
 import type { AgentAnalytics } from "@/lib/dashboard/types"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
-import { agentHref } from "@/lib/navigation/routes"
+import { agentHref, newVersionHref } from "@/lib/navigation/routes"
 import { formatSecurityScore } from "@/lib/agents/stats"
 
 import { AgentIcon } from "@/components/agent/agent-icon"
@@ -55,8 +55,8 @@ export function AgentsTable({
                 <DevMark kind="mock" note={API_GAPS.analytics.installs} />
               </th>
               <th scope="col" className="pb-2 text-right font-medium">
-                Likes ({rangeDays}d){" "}
-                <DevMark kind="mock" note={API_GAPS.analytics.likes} />
+                Reviews ({rangeDays}d){" "}
+                <DevMark kind="mock" note={API_GAPS.analytics.reviews} />
               </th>
               <th scope="col" className="pb-2 text-right font-medium">
                 Errors ({rangeDays}d){" "}
@@ -69,13 +69,16 @@ export function AgentsTable({
               <th scope="col" className="pb-2 text-right font-medium">
                 Updated
               </th>
+              <th scope="col" className="pb-2">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
             {analytics.map(({ agent, daily }) => {
               const period = sliceRange(daily, rangeDays)
-              const likes = sumBy(period, "likes")
-              const share = likeShare(likes, sumBy(period, "dislikes"))
+              const reviews = sumBy(period, "reviews")
+              const rating = averageRating(reviews, sumBy(period, "stars"))
               return (
                 <tr key={agent.id} className="border-t border-muted/20">
                   <td className="py-3 pr-4">
@@ -108,14 +111,15 @@ export function AgentsTable({
                   </td>
                   <td className="py-3 text-right text-foreground">
                     <span className="inline-flex items-center gap-1">
-                      <ThumbsUp
-                        aria-hidden
-                        className="size-3 text-muted-foreground"
-                      />
-                      {formatNumber(likes)}
-                      {share !== null && (
-                        <span className="text-muted-foreground">
-                          · {Math.round(share * 100)}%
+                      {formatNumber(reviews)}
+                      {rating !== null && (
+                        <span className="inline-flex items-center gap-0.5 text-muted-foreground">
+                          ·{" "}
+                          <Star
+                            aria-hidden
+                            className="size-3 fill-amber-400 text-amber-400"
+                          />
+                          {rating.toFixed(1)}
                         </span>
                       )}
                     </span>
@@ -139,6 +143,15 @@ export function AgentsTable({
                   </td>
                   <td className="py-3 text-right whitespace-nowrap text-muted-foreground">
                     {formatTimeAgo(agent.updated_at)}
+                  </td>
+                  <td className="py-3 pl-4 text-right">
+                    <Link
+                      href={newVersionHref(agent.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-muted/40 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                    >
+                      <GitBranchPlus aria-hidden className="size-3.5" />
+                      New version
+                    </Link>
                   </td>
                 </tr>
               )

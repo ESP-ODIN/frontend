@@ -32,7 +32,7 @@ function NameCheckIndicator({
 }
 
 export function PackageNameField() {
-  const { data, updateSection, nameCheckStatus } = usePublishWizard()
+  const { data, updateSection, nameCheckStatus, target } = usePublishWizard()
   const packageName = data.package.name
 
   const formatError =
@@ -54,12 +54,18 @@ export function PackageNameField() {
       label="Package name"
       required
       error={formatError ?? statusError}
-      hint="Lowercase letters, digits and hyphens only (kebab-case)."
+      hint={
+        target
+          ? "The name can't change between versions."
+          : "Lowercase letters, digits and hyphens only (kebab-case)."
+      }
       trailing={
-        <NameCheckIndicator
-          status={nameCheckStatus}
-          hasValue={packageName.length > 0}
-        />
+        target ? null : (
+          <NameCheckIndicator
+            status={nameCheckStatus}
+            hasValue={packageName.length > 0}
+          />
+        )
       }
     >
       <Input
@@ -69,6 +75,7 @@ export function PackageNameField() {
           updateSection("package", { name: event.target.value.toLowerCase() })
         }
         placeholder="my-agent"
+        readOnly={Boolean(target)}
         className="font-mono"
         pattern={PACKAGE_NAME_REGEX.source}
         aria-invalid={Boolean(formatError ?? statusError)}

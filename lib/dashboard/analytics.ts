@@ -25,14 +25,13 @@ export function mergeDaily(analytics: AgentAnalytics[]): DailyActivity[] {
     date: day.date,
     installs: analytics.reduce((sum, item) => sum + item.daily[i].installs, 0),
     errors: analytics.reduce((sum, item) => sum + item.daily[i].errors, 0),
-    likes: analytics.reduce((sum, item) => sum + item.daily[i].likes, 0),
-    dislikes: analytics.reduce((sum, item) => sum + item.daily[i].dislikes, 0),
+    reviews: analytics.reduce((sum, item) => sum + item.daily[i].reviews, 0),
+    stars: analytics.reduce((sum, item) => sum + item.daily[i].stars, 0),
   }))
 }
 
-export function likeShare(likes: number, dislikes: number): number | null {
-  const total = likes + dislikes
-  return total === 0 ? null : likes / total
+export function averageRating(reviews: number, stars: number): number | null {
+  return reviews === 0 ? null : stars / reviews
 }
 
 export function relativeChange(

@@ -3,11 +3,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Boxes, Download, ThumbsUp, TriangleAlert } from "lucide-react"
+import { Boxes, Download, Star, TriangleAlert } from "lucide-react"
 
 import {
   bucket,
-  likeShare,
+  averageRating,
   mergeDaily,
   relativeChange,
   sliceRange,
@@ -33,7 +33,7 @@ import {
   type ChartSeries,
 } from "@/components/dashboard/charts/chart-types"
 import { StatTile } from "@/components/dashboard/stat-tile"
-import { LikesPanel } from "@/components/dashboard/likes-panel"
+import { RatingsPanel } from "@/components/dashboard/ratings-panel"
 import { ErrorsTable } from "@/components/dashboard/errors-table"
 import { AgentsTable } from "@/components/dashboard/agents-table"
 
@@ -126,8 +126,8 @@ export function DashboardView({ data }: DashboardViewProps) {
 
   const installs = sumBy(current, "installs")
   const errors = sumBy(current, "errors")
-  const likes = sumBy(current, "likes")
-  const share = likeShare(likes, sumBy(current, "dislikes"))
+  const reviews = sumBy(current, "reviews")
+  const rating = averageRating(reviews, sumBy(current, "stars"))
   const securityScore = averageSecurityScore(selected.map(({ agent }) => agent))
   const periodLabel = `previous ${days} days`
 
@@ -212,19 +212,21 @@ export function DashboardView({ data }: DashboardViewProps) {
           devMark={{ kind: "mock", note: API_GAPS.analytics.installs }}
         />
         <StatTile
-          icon={ThumbsUp}
-          label="Likes"
-          value={formatNumber(likes)}
-          change={relativeChange(likes, sumBy(previous, "likes"))}
+          icon={Star}
+          label="Reviews"
+          value={formatNumber(reviews)}
+          change={relativeChange(reviews, sumBy(previous, "reviews"))}
           periodLabel={periodLabel}
           trend={bucket(
-            current.map((day) => day.likes),
+            current.map((day) => day.reviews),
             12
           )}
           hint={
-            share === null ? undefined : `${Math.round(share * 100)}% liked`
+            rating === null
+              ? undefined
+              : `Average rating ★ ${rating.toFixed(1)}`
           }
-          devMark={{ kind: "mock", note: API_GAPS.analytics.likes }}
+          devMark={{ kind: "mock", note: API_GAPS.analytics.reviews }}
         />
         <StatTile
           icon={TriangleAlert}
@@ -277,7 +279,7 @@ export function DashboardView({ data }: DashboardViewProps) {
             ariaLabel={`Errors reported each day over the last ${days} days`}
           />
         </ChartCard>
-        <LikesPanel analytics={selected} rangeDays={days} colors={colors} />
+        <RatingsPanel analytics={selected} rangeDays={days} colors={colors} />
       </div>
 
       <ErrorsTable errors={visibleErrors} agentNames={agentNames} />

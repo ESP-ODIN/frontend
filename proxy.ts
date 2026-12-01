@@ -32,6 +32,7 @@ export const config = {
   matcher: [
     "/publish/:path*",
     "/community/:path*",
+    "/posts/:path*",
     "/me/:path*",
     "/login",
     "/register",

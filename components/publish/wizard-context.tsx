@@ -21,9 +21,11 @@ import {
   serializeDraft,
   type PublishDraft,
 } from "@/lib/publish/url-state"
+import type { VersionTarget } from "@/lib/publish/new-version"
 import {
   isPackageNameFormatValid,
   isPackageStepValid,
+  isVersionNewer,
   isPermissionsStepValid,
   isRunStepValid,
   isSourceStepValid,
@@ -42,6 +44,7 @@ type SubmissionState =
 
 type WizardContextValue = {
   data: PublishFormData
+  target: VersionTarget | null
   updateSection: <K extends keyof PublishFormData>(
     section: K,
     patch: Partial<PublishFormData[K]>
@@ -104,9 +107,11 @@ function useDraftUrlSync(
 
 export function PublishWizardProvider({
   initialDraft,
+  target,
   children,
 }: {
   initialDraft: PublishDraft | null
+  target: VersionTarget | null
   children: ReactNode
 }) {
   const [data, setData] = useState<PublishFormData>(
@@ -118,7 +123,8 @@ export function PublishWizardProvider({
   const [submission, setSubmission] = useState<SubmissionState>({
     status: "idle",
   })
-  const nameCheckStatus = useNameAvailability(data.package.name)
+  const checkedName = useNameAvailability(target ? "" : data.package.name)
+  const nameCheckStatus: NameCheckStatus = target ? "available" : checkedName
 
   useDraftUrlSync(data, currentStepIndex, submission.status === "success")
 
@@ -138,12 +144,15 @@ export function PublishWizardProvider({
   const stepValidity = useMemo<Record<WizardStepId, boolean>>(
     () => ({
       source: isSourceStepValid(data.source),
-      package: isPackageStepValid(data.package, nameCheckStatus),
+      package:
+        isPackageStepValid(data.package, nameCheckStatus) &&
+        (!target?.previousVersion ||
+          isVersionNewer(data.package.version, target.previousVersion)),
       run: isRunStepValid(data.run),
       permissions: isPermissionsStepValid(data.permissions),
       review: true,
     }),
-    [data, nameCheckStatus]
+    [data, nameCheckStatus, target]
   )
 
   const goToStep = useCallback(
@@ -170,6 +179,7 @@ export function PublishWizardProvider({
 
   const value: WizardContextValue = {
     data,
+    target,
     updateSection,
     nameCheckStatus,
     currentStepIndex,

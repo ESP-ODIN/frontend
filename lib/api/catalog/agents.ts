@@ -46,6 +46,7 @@ type ApiAgentVersion = {
   size_bytes?: number | null
   security_score?: number | null
   permissions?: AgentPermissions | null
+  manifest_toml?: string | null
 }
 
 function toVersion(version: ApiAgentVersion): AgentVersion {
@@ -56,6 +57,7 @@ function toVersion(version: ApiAgentVersion): AgentVersion {
     size_bytes: version.size_bytes ?? undefined,
     security_score: version.security_score ?? undefined,
     permissions: version.permissions ?? null,
+    manifest_toml: version.manifest_toml ?? undefined,
   }
 }
 
@@ -123,6 +125,22 @@ export const getAgent = cache(
     } catch (error) {
       if (isApiError(error, 400, 404)) return null
       throw error
+    }
+  }
+)
+
+export const getAgentVersions = cache(
+  async (agentName: string): Promise<AgentVersion[] | null> => {
+    try {
+      const versions = await apiData<ApiAgentVersion[]>(
+        "marketplace",
+        `/packages/${encodeURIComponent(agentName)}/versions`
+      )
+      return versions
+        .map(toVersion)
+        .sort((a, b) => b.published_at.localeCompare(a.published_at))
+    } catch {
+      return null
     }
   }
 )

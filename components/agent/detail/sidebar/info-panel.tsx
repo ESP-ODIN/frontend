@@ -6,6 +6,7 @@ import { formatBytes } from "@/lib/format/bytes"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 
+import { ManifestDialog } from "@/components/agent/detail/manifest-dialog"
 import { AgentSidebarPanel } from "@/components/agent/detail/sidebar/panel"
 import { DevMark } from "@/components/dev/dev-mark"
 import { Separator } from "@/components/ui/separator"
@@ -54,6 +55,12 @@ export function AgentInfoPanel({ agent }: { agent: AgentDetail }) {
           </div>
         ))}
       </dl>
+      {latest?.manifest_toml && (
+        <ManifestDialog
+          manifest={latest.manifest_toml}
+          version={latest.version}
+        />
+      )}
     </AgentSidebarPanel>
   )
 }

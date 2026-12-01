@@ -49,7 +49,7 @@ type CommunityFeedProps = {
 
 export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const searchParams = useSearchParams()
-  const highlightedId = searchParams.get("post")
+  const [tag, setTag] = useState<string | null>(searchParams.get("tag"))
 
   const [result, setResult] = useState<FeedResult | null>(null)
   const [posts, setPosts] = useState<FeedPost[]>([])
@@ -57,7 +57,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
   const [tab, setTab] = useState<FeedTab>("for-you")
   const [kind, setKind] = useState<PostKind | null>(null)
-  const [tag, setTag] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pinnedIds, setPinnedIds] = useState<string[]>([])
@@ -507,7 +506,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
                   post={post}
                   isMine={post.author.id === me.id || post.reason === "mine"}
                   saved={savedIds.has(post.id)}
-                  highlighted={post.id === highlightedId}
                   agentsByTag={agentsByTag}
                   onLike={toggleLike}
                   onToggleSave={toggleSave}

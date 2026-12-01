@@ -2,7 +2,7 @@
 
 "use client"
 
-import { isSemverValid } from "@/lib/publish/validation"
+import { isSemverValid, isVersionNewer } from "@/lib/publish/validation"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { Input } from "@/components/ui/input"
@@ -11,12 +11,17 @@ import { usePublishWizard } from "@/components/publish/wizard-context"
 import { DevMark } from "@/components/dev/dev-mark"
 
 export function VersionField() {
-  const { data, updateSection } = usePublishWizard()
+  const { data, updateSection, target } = usePublishWizard()
   const value = data.package.version
+  const previous = target?.previousVersion ?? null
   const error =
-    value.length > 0 && !isSemverValid(value)
-      ? "Expected format: 1.0.0"
-      : undefined
+    value.length === 0
+      ? undefined
+      : !isSemverValid(value)
+        ? "Expected format: 1.0.0"
+        : previous && !isVersionNewer(value, previous)
+          ? `Must be greater than the current version (${previous}).`
+          : undefined
 
   return (
     <FieldShell
@@ -25,7 +30,13 @@ export function VersionField() {
       required
       trailing={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       error={error}
-      hint={error ? undefined : "Semver, e.g. 1.0.0."}
+      hint={
+        error
+          ? undefined
+          : previous
+            ? `Current version: ${previous}.`
+            : "Semver, e.g. 1.0.0."
+      }
     >
       <Input
         id="version"

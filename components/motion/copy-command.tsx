@@ -6,6 +6,7 @@ import { useRef, useState } from "react"
 import { Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { copyText } from "@/lib/clipboard"
 
 import { useExplosion } from "@/components/motion/explosion-burst"
 
@@ -22,7 +23,7 @@ export function CopyCommand({ command, className }: CopyCommandProps) {
   const { containerRef, explode } = useExplosion<HTMLSpanElement>()
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(command)
+    if (!(await copyText(command))) return
     setCopied(true)
     explode({ colors: COPY_COLORS })
     if (timeoutRef.current) clearTimeout(timeoutRef.current)

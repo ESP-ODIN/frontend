@@ -26,6 +26,7 @@ import {
 } from "@/components/layout/command-menu"
 import { Magnetic } from "@/components/motion/magnetic"
 import { ProfileMenu } from "@/components/layout/profile-menu"
+import { NotificationBell } from "@/components/layout/notification-bell"
 
 type NavLink = { label: string; href: string }
 
@@ -258,6 +259,8 @@ export function FloatingNav({
               aria-hidden
               className="mx-0.5 hidden h-5 w-px bg-muted/40 sm:block"
             />
+
+            {isLoggedIn && <NotificationBell />}
 
             <ProfileMenu
               isLoggedIn={isLoggedIn}

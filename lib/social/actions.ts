@@ -1,10 +1,11 @@
-// Actions serveur du feed : chargement, publication, suppression, likes.
+// Actions serveur du feed : chargement, post seul, publication, suppression, likes.
 
 "use server"
 
 import {
   createPost,
   deletePost,
+  getPost,
   getPostLikes,
   getUserPosts,
   likePost,
@@ -295,6 +296,51 @@ export async function setPostLikeAction(
     return {
       ok: false,
       error: errorMessage(error, "Couldn't update your like."),
+    }
+  }
+}
+
+export async function loadPostAction(
+  postId: string
+): Promise<SocialResult<{ post: FeedPost; demo: boolean }>> {
+  const [token, me] = await Promise.all([getSessionToken(), getMe()])
+  if (!token || !me) return { ok: false, error: "Sign in to read this post." }
+
+  try {
+    const [post, likes, creators] = await Promise.all([
+      getPost(postId, token),
+      getPostLikes(postId, token).catch(() => []),
+      getCatalogCreators(),
+    ])
+    const creator = creators.find(({ id }) => id === post.author_id)
+    const mine = post.author_id === me.id
+    const author = mine
+      ? me.author
+      : creator
+        ? creatorAuthor(creator)
+        : unknownAuthor(post.author_id)
+    return {
+      ok: true,
+      data: {
+        demo: false,
+        post: {
+          ...toFeedPost(post, author, mine ? "mine" : "recommended"),
+          likeCount: likes.length,
+          likedByMe: likes.some((like) => like.user_id === me.id),
+        },
+      },
+    }
+  } catch (error) {
+    if (error instanceof ApiUnavailableError) {
+      const agentNames = await getMarketplaceAgents()
+        .then((agents) => agents.map((agent) => agent.name))
+        .catch(() => [])
+      const demo = getDemoPosts(agentNames).find(({ id }) => id === postId)
+      if (demo) return { ok: true, data: { post: demo, demo: true } }
+    }
+    return {
+      ok: false,
+      error: errorMessage(error, "This post couldn't be loaded."),
     }
   }
 }

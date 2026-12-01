@@ -1,4 +1,4 @@
-// Service marketplace : POST /catalog/agents, la publication d'un agent.
+// Service marketplace : publication d'un agent et de ses nouvelles versions.
 
 import { apiData } from "@/lib/api/http"
 
@@ -24,4 +24,22 @@ export function createAgent(body: CreateAgentRequest): Promise<CreatedAgent> {
     method: "POST",
     body,
   })
+}
+
+export type CreateVersionRequest = {
+  version: string
+  changelog: string
+  readme_markdown?: string
+  manifest_toml: string
+}
+
+export function createAgentVersion(
+  agentId: string,
+  body: CreateVersionRequest
+): Promise<CreatedAgent> {
+  return apiData<CreatedAgent>(
+    "marketplace",
+    `/catalog/agents/${encodeURIComponent(agentId)}/versions`,
+    { method: "POST", body }
+  )
 }

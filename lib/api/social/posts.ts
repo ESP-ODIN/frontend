@@ -39,6 +39,10 @@ export function getUserPosts(
   return social(`/users/${encodeURIComponent(userId)}/posts`, token)
 }
 
+export function getPost(postId: string, token: string): Promise<ApiPost> {
+  return social(`/posts/${encodeURIComponent(postId)}`, token)
+}
+
 export function getPostLikes(
   postId: string,
   token: string

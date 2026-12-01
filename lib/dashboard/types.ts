@@ -6,11 +6,11 @@ export type DailyActivity = {
   date: string
   installs: number
   errors: number
-  likes: number
-  dislikes: number
+  reviews: number
+  stars: number
 }
 
-export type DailyMetric = "installs" | "errors" | "likes" | "dislikes"
+export type DailyMetric = "installs" | "errors" | "reviews" | "stars"
 
 export type AgentAnalytics = {
   agent: Agent

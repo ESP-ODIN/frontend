@@ -9,6 +9,8 @@ export const API_GAPS = {
     spotlight:
       "spotlight: boolean per agent chosen by the team, not returned by the API yet (no agent is shown in the spotlight until then)",
     tags: "tags: no tags column in the DB",
+    versionHistory:
+      "version history: GET /packages/{name}/versions isn't available yet, only the latest version is shown",
     latestVersion:
       "latest version: GET /catalog/agents must return latest_version { version, changelog, published_at, size_bytes, security_score, permissions }",
     counters: "saves and version are not in the API",
@@ -26,11 +28,13 @@ export const API_GAPS = {
   analytics: {
     installs:
       "installs per day: the API only exposes downloads_count (all-time total), no history",
-    likes:
-      "likes per day: the API has no likes yet (they are stored in localStorage), history is generated",
+    reviews:
+      "reviews per day: no reviews history endpoint in the API, the history is generated",
     errors: "error reports: no error reporting endpoint in the API",
   },
   publish: {
+    newVersion:
+      "new version: POST /catalog/agents/{id}/versions doesn't exist in the marketplace API yet",
     notStored:
       "sent in POST /catalog/agents (version, tags, changelog, repository, manifest_toml with the permissions), but the API doesn't store it yet",
     readme:
@@ -63,7 +67,7 @@ export const API_GAPS = {
     author:
       "author: the social API only returns author_id, the start of the id is shown",
     comments:
-      "comments: no comment route in the social API (threads belong to the forum ticket ODIN-58)",
+      "comments: no comment route in the social API (ODIN-58), they are kept in this browser's localStorage and only you see them",
     savedPosts:
       "saved posts: stored in this browser's localStorage, no bookmark route in the social API",
     likedPosts:
@@ -72,6 +76,8 @@ export const API_GAPS = {
       "demo posts: the social API is unreachable (SOCIAL_API_URL), nothing here is stored and likes stay in this tab",
     agentDiscussions:
       "agent discussions: no GET /posts?tag= route in the social API, they are gathered from the posts of catalog creators and people you follow",
+    notifications:
+      "notifications: no GET /notifications route in the social API, they are generated from the catalog and the read state is kept in this browser's localStorage",
     landingFeed: "hardcoded feed posts, not the social API",
   },
 } as const

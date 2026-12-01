@@ -1,6 +1,7 @@
 // Mock : statistiques du dashboard créateur.
 
 import type { Agent } from "@/lib/agents/types"
+import { createRandom, hashString } from "@/lib/random"
 import {
   HISTORY_DAYS,
   type AgentAnalytics,
@@ -10,25 +11,6 @@ import {
 } from "@/lib/dashboard/types"
 
 const DAY_MS = 24 * 60 * 60 * 1000
-
-function hashString(value: string): number {
-  let hash = 2166136261
-  for (let i = 0; i < value.length; i++) {
-    hash ^= value.charCodeAt(i)
-    hash = Math.imul(hash, 16777619)
-  }
-  return hash >>> 0
-}
-
-function createRandom(seed: number) {
-  let state = seed
-  return () => {
-    state = (state + 0x6d2b79f5) | 0
-    let t = Math.imul(state ^ (state >>> 15), 1 | state)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 function toDateKey(time: number): string {
   return new Date(time).toISOString().slice(0, 10)
@@ -42,8 +24,8 @@ function buildDaily(
   const base = 8 + random() * 50
   const growth = 0.6 + random() * 1.4
   const errorRate = 0.004 + random() * 0.02
-  const likeRate = 0.04 + random() * 0.08
-  const dislikeShare = 0.05 + random() * 0.2
+  const reviewRate = 0.01 + random() * 0.03
+  const baseRating = 3.4 + random() * 1.4
   const publishedAt = agent.created_at ? Date.parse(agent.created_at) : 0
 
   return Array.from({ length: HISTORY_DAYS }, (_, i) => {
@@ -53,8 +35,8 @@ function buildDaily(
         date: toDateKey(time),
         installs: 0,
         errors: 0,
-        likes: 0,
-        dislikes: 0,
+        reviews: 0,
+        stars: 0,
       }
 
     const progress = i / (HISTORY_DAYS - 1)
@@ -66,10 +48,11 @@ function buildDaily(
       base * (1 + (growth - 1) * progress) * weekend * noise * spike
     )
     const errors = Math.round(installs * errorRate * (0.4 + random() * 1.6))
-    const likes = Math.round(installs * likeRate * (0.5 + random()))
-    const dislikes = Math.round(likes * dislikeShare * (0.3 + random() * 1.4))
+    const reviews = Math.round(installs * reviewRate * (0.5 + random()))
+    const dayRating = Math.min(5, Math.max(1, baseRating + (random() - 0.5)))
+    const stars = Math.round(reviews * dayRating)
 
-    return { date: toDateKey(time), installs, errors, likes, dislikes }
+    return { date: toDateKey(time), installs, errors, reviews, stars }
   })
 }
 

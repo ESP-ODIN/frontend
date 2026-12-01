@@ -3,6 +3,7 @@
 "use client"
 
 import type { PublishDraft } from "@/lib/publish/url-state"
+import type { VersionTarget } from "@/lib/publish/new-version"
 
 import {
   PublishWizardProvider,
@@ -35,13 +36,15 @@ function WizardSteps() {
 
 export function PublishWizard({
   initialDraft,
+  target = null,
   author,
 }: {
   initialDraft: PublishDraft | null
+  target?: VersionTarget | null
   author: string | null
 }) {
   return (
-    <PublishWizardProvider initialDraft={initialDraft}>
+    <PublishWizardProvider initialDraft={initialDraft} target={target}>
       <div className="flex flex-col gap-8">
         <StepperNav />
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">

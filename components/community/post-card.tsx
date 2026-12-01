@@ -28,9 +28,11 @@ import {
 } from "@/lib/social/content"
 import type { ParsedFeedPost } from "@/lib/social/feed"
 import type { PostKind } from "@/lib/social/types"
-import { agentHref, communityPostHref } from "@/lib/navigation/routes"
+import { agentHref, postHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
+import { copyText } from "@/lib/clipboard"
 import { usePeople } from "@/hooks/use-people"
+import { useComments } from "@/hooks/use-comments"
 
 import { useExplosion } from "@/components/motion/explosion-burst"
 import { SpotlightPanel } from "@/components/motion/spotlight-panel"
@@ -202,7 +204,7 @@ type PostCardProps = {
   viewerId: string | null
   isMine: boolean
   saved: boolean
-  highlighted: boolean
+  standalone?: boolean
   agentsByTag: Map<string, Agent>
   onLike: (post: ParsedFeedPost) => void
   onToggleSave: (postId: string) => void
@@ -217,7 +219,7 @@ export function PostCard({
   viewerId,
   isMine,
   saved,
-  highlighted,
+  standalone = false,
   agentsByTag,
   onLike,
   onToggleSave,
@@ -225,7 +227,8 @@ export function PostCard({
   onTagClick,
 }: PostCardProps) {
   const { parsed } = post
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(standalone)
+  const comments = useComments(post.id)
   const [copied, setCopied] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -234,7 +237,6 @@ export function PostCard({
   const save = useExplosion<HTMLSpanElement>()
   const likeIcon = useRef<HTMLSpanElement>(null)
   const saveIcon = useRef<HTMLSpanElement>(null)
-  const cardRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   const kind = POST_KINDS.find((option) => option.id === parsed.kind)
@@ -250,11 +252,6 @@ export function PostCard({
   const isLong = parsed.body.length > CLAMP_LENGTH
   const isDemoAuthor = post.author.id.startsWith("demo-")
   const [embeddedAgent, ...otherAgents] = agents
-
-  useEffect(() => {
-    if (highlighted)
-      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
-  }, [highlighted])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -283,16 +280,21 @@ export function PostCard({
   }
 
   async function handleShare() {
-    const url = `${window.location.origin}${communityPostHref(post.id)}`
+    const url = `${window.location.origin}${postHref(post.id)}`
     try {
       if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
         await navigator.share({ title: parsed.title ?? "Odin community", url })
         return
       }
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {}
+    } catch {
+      return
+    }
+    if (!(await copyText(url))) {
+      window.prompt("Copy this link", url)
+      return
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
   }
 
   async function handleDelete() {
@@ -323,7 +325,6 @@ export function PostCard({
 
   return (
     <article
-      ref={cardRef}
       id={`post-${post.id}`}
       className={cn(
         "group/post scroll-mt-32 transition-opacity duration-300",
@@ -333,12 +334,10 @@ export function PostCard({
       <SpotlightPanel
         className={cn(
           "flex flex-col gap-4 overflow-hidden rounded-2xl border bg-background-100 p-5 transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 sm:p-6",
-          highlighted
-            ? "border-primary/50 shadow-lg ring-4 shadow-primary/10 ring-primary/10"
-            : "border-muted/30"
+          "border-muted/30"
         )}
       >
-        {post.reason !== "mine" && (
+        {post.reason !== "mine" && !standalone && (
           <p className="-mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             {post.reason === "following" ? (
               <>
@@ -509,13 +508,25 @@ export function PostCard({
             </span>
           </ActionButton>
 
-          <span className="inline-flex items-center">
-            <ActionButton label="Comments" disabled>
+          {standalone ? (
+            <span className="inline-flex h-8 items-center gap-1.5 px-3 font-mono text-xs text-muted-foreground [&_svg]:size-4">
               <MessageCircle />
-              <span>—</span>
-            </ActionButton>
-            <DevMark kind="missing" note={API_GAPS.social.comments} />
-          </span>
+              <span className="tabular-nums">
+                {formatCompactCount(comments.length)}
+              </span>
+            </span>
+          ) : (
+            <Link
+              href={`${postHref(post.id)}#comments`}
+              aria-label={`Comments (${comments.length})`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-xs text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4"
+            >
+              <MessageCircle />
+              <span className="tabular-nums">
+                {formatCompactCount(comments.length)}
+              </span>
+            </Link>
+          )}
 
           <span className="ml-auto inline-flex items-center gap-1">
             <ActionButton
