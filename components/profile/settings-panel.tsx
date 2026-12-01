@@ -304,7 +304,7 @@ function ProfileForm({ user }: { user: CurrentUser }) {
         error={errors.githubUrl}
         hint={
           <span className="flex items-center gap-1.5">
-            Shown on your creator page.{" "}
+            Shown on your profile.{" "}
             <DevMark kind="missing" note={API_GAPS.account.github} />
           </span>
         }
@@ -526,7 +526,7 @@ export function SettingsPanel({ user }: SettingsPanelProps) {
       <Card
         id="profile"
         title="Public profile"
-        description="Your name, username, bio and GitHub, shown on your profile, your creator page and your agents."
+        description="Your name, username, bio and GitHub, shown on your profile and your agents."
         note={API_GAPS.account.profile}
       >
         <ProfileForm user={user} />

@@ -19,7 +19,6 @@ export const ACCOUNT_ROUTES = {
 
 export const PAGE_PREFIXES = {
   agent: "/agents",
-  creator: "/creators",
   user: "/users",
 } as const
 
@@ -32,15 +31,12 @@ export const AUTH_PAGES: string[] = [
 
 export const PROTECTED_PAGES: string[] = [
   ROUTES.publish,
+  ROUTES.community,
   ACCOUNT_ROUTES.profile,
 ]
 
 export function agentHref(agentId: string): string {
   return `${PAGE_PREFIXES.agent}/${encodeURIComponent(agentId)}`
-}
-
-export function creatorHref(creatorId: string): string {
-  return `${PAGE_PREFIXES.creator}/${encodeURIComponent(creatorId)}`
 }
 
 export function userHref(userId: string): string {

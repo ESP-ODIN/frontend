@@ -1,20 +1,27 @@
-// Profil social public d'une personne.
+// Profil public d'une personne : ses posts et, si elle publie, ses agents et ses statistiques.
 
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, BarChart3, Boxes, MessageSquare } from "lucide-react"
 
 import { UUID_RE } from "@/lib/agents/creator"
+import { getCreatorStats } from "@/lib/profiles/creator-stats"
 import { getProfileContext, identityTitle } from "@/lib/profiles/identity"
 import { loadUserProfile } from "@/lib/profiles/user-profile"
 import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { FollowButton } from "@/components/community/follow-button"
-import { ProfileHeader } from "@/components/profile/user/profile-header"
-import { UserPosts } from "@/components/profile/user/user-posts"
+import { CreatorStats } from "@/components/profile/creator/creator-stats"
+import { Portfolio } from "@/components/profile/creator/portfolio"
 import { PinnedAgents } from "@/components/profile/user/pinned-agents"
+import { ProfileHeader } from "@/components/profile/user/profile-header"
+import {
+  ProfileSections,
+  type ProfileSection,
+} from "@/components/profile/user/profile-sections"
+import { UserPosts } from "@/components/profile/user/user-posts"
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -28,7 +35,7 @@ export async function generateMetadata({
   const { identity } = await getProfileContext(id)
   return {
     title: `${identity.fullName ?? identityTitle(identity)} — Odin`,
-    description: identity.bio ?? "Posts and activity on the Odin community.",
+    description: identity.bio ?? "Posts, agents and activity on Odin.",
   }
 }
 
@@ -37,7 +44,43 @@ export default async function Page({ params }: PageProps) {
   if (!UUID_RE.test(id)) notFound()
 
   const profile = await loadUserProfile(id)
-  const { identity } = profile
+  const { identity, agents } = profile
+
+  const sections: ProfileSection[] = [
+    {
+      id: "posts",
+      label: "Posts",
+      icon: <MessageSquare />,
+      count:
+        profile.posts.status === "ok" ? profile.posts.posts.length : undefined,
+      content: (
+        <UserPosts
+          result={profile.posts}
+          isMe={identity.isMe}
+          viewerId={identity.viewerId}
+          mentionedAgents={profile.mentionedAgents}
+          loginNext={userHref(id)}
+        />
+      ),
+    },
+    ...(agents.length > 0
+      ? [
+          {
+            id: "agents",
+            label: "Agents",
+            icon: <Boxes />,
+            count: agents.length,
+            content: <Portfolio agents={agents} />,
+          },
+          {
+            id: "stats",
+            label: "Stats",
+            icon: <BarChart3 />,
+            content: <CreatorStats stats={getCreatorStats(agents)} />,
+          },
+        ]
+      : []),
+  ]
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 py-6 lg:py-8">
@@ -58,6 +101,7 @@ export default async function Page({ params }: PageProps) {
 
       <ProfileHeader
         profile={profile}
+        visitorView={identity.isMe}
         actions={
           !identity.isMe && (
             <FollowButton userId={id} isLoggedIn={identity.viewerId !== null} />
@@ -65,23 +109,9 @@ export default async function Page({ params }: PageProps) {
         }
       />
 
-      <PinnedAgents userId={id} isMe={identity.isMe} />
+      <PinnedAgents userId={id} isMe={false} />
 
-      <section className="flex flex-col gap-4" aria-labelledby="user-posts">
-        <h2
-          id="user-posts"
-          className="border-b border-border/60 pb-3 text-sm font-medium text-foreground"
-        >
-          Posts
-        </h2>
-        <UserPosts
-          result={profile.posts}
-          isMe={identity.isMe}
-          viewerId={identity.viewerId}
-          mentionedAgents={profile.mentionedAgents}
-          loginNext={userHref(id)}
-        />
-      </section>
+      <ProfileSections sections={sections} />
     </div>
   )
 }

@@ -3,7 +3,7 @@
 "use client"
 
 import { FieldShell } from "@/components/publish/fields/field-shell"
-import { ToggleSwitch } from "@/components/publish/fields/toggle-switch"
+import { ToggleSwitch } from "@/components/shared/toggle-switch"
 import { usePublishWizard } from "@/components/publish/wizard-context"
 
 export function InternetAccessToggle() {

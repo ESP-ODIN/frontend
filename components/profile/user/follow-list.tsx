@@ -1,25 +1,60 @@
-// Compteur « Following » de mon profil, qui ouvre la liste des personnes que je suis.
+// Compteur Followers ou Following d'un profil, qui ouvre la liste des personnes.
 
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Users } from "lucide-react"
 
 import { shortCreatorId } from "@/lib/agents/creator"
+import { API_GAPS } from "@/lib/api/gaps"
+import {
+  getFollowers,
+  getFollowing,
+  onFollowsChange,
+} from "@/lib/api/social/follows"
 import { formatCompactCount } from "@/lib/format/count"
 import { userHref } from "@/lib/navigation/routes"
-import { useFollowingIds } from "@/hooks/use-follow"
 import { usePeople } from "@/hooks/use-people"
 
 import { FollowButton } from "@/components/community/follow-button"
 import { UserAvatar } from "@/components/community/user-avatar"
+import { DevMark } from "@/components/dev/dev-mark"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 
-export function FollowingCounter() {
+type FollowListKind = "followers" | "following"
+
+const LABELS: Record<FollowListKind, string> = {
+  followers: "Followers",
+  following: "Following",
+}
+
+const EMPTY: Record<FollowListKind, string> = {
+  followers: "No followers yet.",
+  following: "Not following anyone yet.",
+}
+
+type FollowListCounterProps = {
+  kind: FollowListKind
+  userId: string
+  viewerId: string | null
+}
+
+export function FollowListCounter({
+  kind,
+  userId,
+  viewerId,
+}: FollowListCounterProps) {
+  const [ids, setIds] = useState<string[] | null>(null)
   const [open, setOpen] = useState(false)
-  const ids = useFollowingIds()
   const people = usePeople()
+
+  useEffect(() => {
+    const load = kind === "followers" ? getFollowers : getFollowing
+    const refresh = () => void load(userId, viewerId).then(setIds)
+    refresh()
+    return onFollowsChange(refresh)
+  }, [kind, userId, viewerId])
 
   return (
     <>
@@ -28,17 +63,18 @@ export function FollowingCounter() {
         onClick={() => setOpen(true)}
         className="flex flex-col items-center rounded-lg transition-opacity hover:opacity-80 sm:items-start"
       >
-        <span className="font-mono text-lg font-bold text-foreground tabular-nums">
-          {ids?.length ?? "·"}
+        <span className="flex items-center gap-1.5 font-mono text-lg font-bold text-foreground tabular-nums">
+          {ids === null ? "·" : formatCompactCount(ids.length)}
+          <DevMark kind="mock" note={API_GAPS.social.follows} />
         </span>
         <span className="text-xs text-muted-foreground underline-offset-2 hover:underline">
-          Following
+          {LABELS[kind]}
         </span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="gap-4">
-          <DialogTitle>Following</DialogTitle>
+          <DialogTitle>{LABELS[kind]}</DialogTitle>
           {ids?.length ? (
             <ul className="-mx-2 flex max-h-96 flex-col overflow-y-auto">
               {ids.map((id) => {
@@ -63,16 +99,20 @@ export function FollowingCounter() {
                         <span className="truncate font-medium text-foreground">
                           {label}
                         </span>
-                        {person && (
-                          <span className="truncate text-xs text-muted-foreground">
-                            {person.agentCount} agent
-                            {person.agentCount === 1 ? "" : "s"} ·{" "}
-                            {formatCompactCount(person.installs)} installs
+                        {person?.username && person.name && (
+                          <span className="truncate font-mono text-xs text-muted-foreground">
+                            @{person.username}
                           </span>
                         )}
                       </span>
                     </Link>
-                    <FollowButton userId={id} isLoggedIn size="compact" />
+                    {id !== viewerId && (
+                      <FollowButton
+                        userId={id}
+                        isLoggedIn={viewerId !== null}
+                        size="compact"
+                      />
+                    )}
                   </li>
                 )
               })}
@@ -80,9 +120,7 @@ export function FollowingCounter() {
           ) : (
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <Users className="size-6 text-muted-foreground" />
-              <p className="text-muted-foreground">
-                You don&apos;t follow anyone yet.
-              </p>
+              <p className="text-muted-foreground">{EMPTY[kind]}</p>
             </div>
           )}
         </DialogContent>

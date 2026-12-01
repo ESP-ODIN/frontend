@@ -1,11 +1,13 @@
 // Page Community : le feed social.
 
 import { Suspense } from "react"
+import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 
 import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { collectCreators } from "@/lib/agents/creator"
-import { getCurrentUser } from "@/lib/auth/current-user"
+import { accountDisplay, getCurrentUser } from "@/lib/auth/current-user"
+import { loginHref, ROUTES } from "@/lib/navigation/routes"
 
 import { CommunityHero } from "@/components/community/community-hero"
 import { CommunityFeed } from "@/components/community/community-feed"
@@ -24,15 +26,8 @@ export default async function Page() {
   ])
   const creators = collectCreators(agents)
 
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ")
-  const me = user
-    ? {
-        id: user.id,
-        label:
-          fullName ||
-          (user.username ? `@${user.username}` : (user.email ?? "You")),
-      }
-    : null
+  if (!user) redirect(loginHref(ROUTES.community))
+  const me = { id: user.id, label: accountDisplay(user).title }
 
   return (
     <div className="flex w-full flex-col gap-8 pb-16">

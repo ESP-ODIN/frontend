@@ -33,10 +33,10 @@ import {
 } from "@/lib/navigation/command-pages"
 import type { Agent } from "@/lib/agents/types"
 import {
-  creatorHref,
   agentHref,
   marketplaceSearchHref,
   tagHref,
+  userHref,
 } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
@@ -193,11 +193,11 @@ function toCreatorItem(creator: Creator): ResultItem {
   const hint = `${creator.agentCount} agent${creator.agentCount === 1 ? "" : "s"} · ${formatCompactCount(creator.installs)} installs`
   return {
     id: `creator-${creator.id}`,
-    href: creatorHref(creator.id),
+    href: userHref(creator.id),
     group: "Creators",
     recent: {
       id: `creator-${creator.id}`,
-      href: creatorHref(creator.id),
+      href: userHref(creator.id),
       kind: "creator",
       label,
       hint,

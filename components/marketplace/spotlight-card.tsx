@@ -12,7 +12,7 @@ import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import type { Agent } from "@/lib/agents/types"
 import { creatorLabel } from "@/lib/agents/creator"
-import { creatorHref, agentHref } from "@/lib/navigation/routes"
+import { agentHref, userHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentTypeBadge } from "@/components/agent/agent-type-badge"
@@ -113,7 +113,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               <MoveDown className="size-4" />{" "}
               {formatCompactCount(agent.downloads_count)} installs by{" "}
               <Link
-                href={creatorHref(agent.creator_id)}
+                href={userHref(agent.creator_id)}
                 className="hover:text-[#F6F1E6] hover:underline"
               >
                 {creatorLabel(agent)}

@@ -13,8 +13,7 @@ import {
 
 export type UserProfileData = {
   identity: ProfileIdentity
-  agentsCount: number
-  installs: number
+  agents: Agent[]
   posts: UserPostsResult
   mentionedAgents: Agent[]
 }
@@ -41,12 +40,10 @@ async function findMentionedAgents(posts: UserPostsResult): Promise<Agent[]> {
 export async function loadUserProfile(id: string): Promise<UserProfileData> {
   const { identity, agents } = await getProfileContext(id)
   const posts = await loadUserPosts(id, toAuthor(identity), identity.viewerId)
-  const installs = agents.reduce((sum, agent) => sum + agent.downloads_count, 0)
 
   return {
     identity,
-    agentsCount: agents.length,
-    installs,
+    agents,
     posts,
     mentionedAgents: await findMentionedAgents(posts),
   }

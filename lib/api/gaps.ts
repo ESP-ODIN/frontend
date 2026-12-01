@@ -4,8 +4,6 @@ export const API_GAPS = {
   catalog: {
     creatorUsername:
       "creator username: the API only returns creator_id, the start of the id is shown instead",
-    creatorProfile:
-      "creator profile: no GET /catalog/creators/:id route, username, bio, followers and join date are unknown",
     secure: "secure: not in the API yet, published agents default to true",
     featured: "featured: not in the API, every agent counts as featured",
     tags: "tags: no tags column in the DB",
@@ -71,7 +69,7 @@ export const API_GAPS = {
     pinnedAgents:
       "pinned agents: no GET/PUT /profiles/{userId}/pinned-agents route, your pins are kept in this browser's localStorage and only you see them",
     follows:
-      "follows: stored in this browser's localStorage, no follow API yet (followers are unknown)",
+      "follows: stored in this browser's localStorage, no follow API yet. Without GET /profiles/{id}/followers and /following, only your own follows are known",
     author:
       "author: the social API only returns author_id, the start of the id is shown",
     comments:

@@ -2,7 +2,6 @@
 
 "use client"
 
-import Link from "next/link"
 import {
   forwardRef,
   useEffect,
@@ -24,7 +23,6 @@ import {
   toTag,
 } from "@/lib/social/content"
 import type { PostKind } from "@/lib/social/types"
-import { ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
@@ -33,7 +31,7 @@ import { useComposerSuggestions } from "@/components/community/composer-suggesti
 export type ComposerHandle = { focus: (options?: { agent?: string }) => void }
 
 type ComposerProps = {
-  me: { id: string; label: string } | null
+  me: { id: string; label: string }
   agents: Agent[]
   suggestedTags: string[]
   onSubmit: (input: {
@@ -226,25 +224,6 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
       bodyRef.current?.blur()
       setJustPosted(true)
       setTimeout(() => setJustPosted(false), 2200)
-    }
-
-    if (!me) {
-      return (
-        <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-primary/30 bg-gradient-to-br from-primary/5 to-transparent p-5 sm:flex-row sm:items-center">
-          <p className="flex-1 text-sm text-foreground/70">
-            <span className="font-semibold text-foreground">
-              Join the conversation.
-            </span>{" "}
-            Sign in to share field reports, ask questions and follow creators.
-          </p>
-          <Button
-            render={<Link href={loginHref(ROUTES.community)} />}
-            className="rounded-lg"
-          >
-            Sign in
-          </Button>
-        </div>
-      )
     }
 
     return (

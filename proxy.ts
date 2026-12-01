@@ -31,6 +31,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/publish/:path*",
+    "/community/:path*",
     "/me/:path*",
     "/login",
     "/register",

@@ -14,6 +14,7 @@ import { ProfileSwitch } from "@/components/profile/profile-switch"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
 import { MyPosts } from "@/components/profile/user/my-posts"
 import { PinnedAgents } from "@/components/profile/user/pinned-agents"
+import { ProfileCompletion } from "@/components/profile/user/profile-completion"
 
 export const metadata: Metadata = {
   title: "Profile — Odin",
@@ -40,6 +41,15 @@ export default async function Page() {
           >
             <Pencil /> Edit profile
           </Button>
+        }
+      />
+
+      <ProfileCompletion
+        userId={account.id}
+        bio={profile.identity.bio}
+        githubUrl={profile.identity.githubUrl}
+        postsCount={
+          profile.posts.status === "ok" ? profile.posts.posts.length : 0
         }
       />
 

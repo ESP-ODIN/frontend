@@ -30,7 +30,7 @@ import { ProfileMenu } from "@/components/layout/profile-menu"
 type NavLink = { label: string; href: string }
 
 const sectionAliases: Record<string, string[]> = {
-  [ROUTES.marketplace]: [PAGE_PREFIXES.agent, PAGE_PREFIXES.creator],
+  [ROUTES.marketplace]: [PAGE_PREFIXES.agent],
 }
 
 function matches(pathname: string, base: string) {

@@ -54,7 +54,11 @@ export function PinnedAgents({ userId, isMe }: PinnedAgentsProps) {
   if (!isMe && pinned.length === 0) return null
 
   return (
-    <section aria-labelledby="pinned-agents" className="flex flex-col gap-3">
+    <section
+      id="pinned-agents-section"
+      aria-labelledby="pinned-agents"
+      className="flex scroll-mt-28 flex-col gap-3"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2
           id="pinned-agents"

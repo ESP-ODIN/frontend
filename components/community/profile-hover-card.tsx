@@ -8,7 +8,7 @@ import { PreviewCard } from "@base-ui/react/preview-card"
 import { Boxes, Download } from "lucide-react"
 
 import { formatCompactCount } from "@/lib/format/count"
-import { creatorHref, userHref } from "@/lib/navigation/routes"
+import { userHref } from "@/lib/navigation/routes"
 import { usePeople } from "@/hooks/use-people"
 
 import { FollowButton } from "@/components/community/follow-button"
@@ -70,7 +70,7 @@ export function ProfileHoverCard({
             </Link>
             {person && (
               <Link
-                href={creatorHref(userId)}
+                href={userHref(userId)}
                 className="mt-3 flex items-center gap-4 rounded-xl bg-muted/10 px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
               >
                 <span className="flex items-center gap-1.5">
