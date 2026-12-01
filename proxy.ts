@@ -37,5 +37,6 @@ export const config = {
     "/register",
     "/forgot-password",
     "/reset-password",
+    "/complete-profile",
   ],
 }

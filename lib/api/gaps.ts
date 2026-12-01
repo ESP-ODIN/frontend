@@ -62,6 +62,8 @@ export const API_GAPS = {
       "password change: no PUT /me/password route in the auth API, the form only validates locally",
     delete:
       "account deletion: no DELETE /me route in the auth API, nothing is deleted",
+    oauth:
+      "OAuth: GET /oauth/{provider}/start, /oauth/{provider}/callback, POST /oauth/exchange and /oauth/complete don't exist in the auth API yet",
     availability:
       "GET /auth/availability doesn't exist in the auth API (404): a taken email or username is only caught on submit (409)",
   },

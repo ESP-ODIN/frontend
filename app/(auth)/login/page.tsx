@@ -5,9 +5,10 @@ import type { Metadata } from "next"
 import { safeRedirectPath } from "@/lib/auth/redirect"
 
 import { LoginCard } from "@/components/auth/login/login-card"
+import { isOAuthError } from "@/components/auth/oauth-error"
 
 type PageProps = {
-  searchParams: Promise<{ next?: string | string[] }>
+  searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>
 }
 
 export const metadata: Metadata = {
@@ -16,11 +17,14 @@ export const metadata: Metadata = {
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const { next } = await searchParams
+  const { next, error } = await searchParams
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center py-12">
-      <LoginCard redirectTo={safeRedirectPath(next)} />
+      <LoginCard
+        redirectTo={safeRedirectPath(next)}
+        error={isOAuthError(error) ? error : undefined}
+      />
     </div>
   )
 }

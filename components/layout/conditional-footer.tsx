@@ -5,12 +5,12 @@
 import { usePathname } from "next/navigation"
 
 import { Footer } from "@/components/layout/footer"
-import { AUTH_PAGES } from "@/lib/navigation/routes"
+import { PAGES_WITHOUT_FOOTER } from "@/lib/navigation/routes"
 
 export function ConditionalFooter() {
   const pathname = usePathname()
 
-  if (AUTH_PAGES.includes(pathname)) return null
+  if (PAGES_WITHOUT_FOOTER.includes(pathname)) return null
 
   return <Footer />
 }

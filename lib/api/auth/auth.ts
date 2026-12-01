@@ -24,8 +24,6 @@ export type RegisterPayload = {
 
 export type ResetPasswordPayload = { token: string; password: string }
 
-export type OAuthProvider = "google" | "github"
-
 type ApiTokens = {
   access_token?: string
   token?: string
@@ -140,8 +138,4 @@ export async function resetPassword({
     }
     return toFailure(error)
   }
-}
-
-export async function signInWithOAuth(provider: OAuthProvider): Promise<void> {
-  console.info(`[auth] oauth redirect -> ${provider}`)
 }
