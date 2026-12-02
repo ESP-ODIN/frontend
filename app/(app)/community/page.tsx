@@ -32,11 +32,9 @@ export default async function Page() {
   return (
     <div className="flex w-full flex-col gap-8 pb-16">
       <CommunityHero />
-      <div className="relative left-1/2 w-[min(calc(100vw-2rem),1400px)] -translate-x-1/2 sm:w-[min(calc(100vw-3rem),1400px)]">
-        <Suspense fallback={<FeedSkeleton />}>
-          <CommunityFeed me={me} agents={agents} creators={creators} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<FeedSkeleton />}>
+        <CommunityFeed me={me} agents={agents} creators={creators} />
+      </Suspense>
     </div>
   )
 }
