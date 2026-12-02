@@ -59,31 +59,37 @@ export function AgentGrid({ agents, className, pageSize = 9 }: AgentGridProps) {
         ))}
       </div>
 
-      <div className="flex items-center justify-center gap-3">
-        <Button
-          variant="outline"
-          icon={ArrowLeft}
-          iconPosition="left"
-          className="rounded-full"
-          disabled={page <= 1}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-        >
-          Prev
-        </Button>
-        <p className="font-mono text-sm text-muted-foreground">
-          Page {page} of {pageCount}
-        </p>
-        <Button
-          variant="outline"
-          icon={ArrowRight}
-          iconPosition="right"
-          className="rounded-full"
-          disabled={page >= pageCount}
-          onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-        >
-          Next
-        </Button>
-      </div>
+      {pageCount > 1 && (
+        // Les flèches inutiles sont masquées mais gardent leur place, pour que
+        // « Page x of y » ne bouge pas d'une page à l'autre.
+        <div className="flex items-center justify-center gap-3">
+          <Button
+            variant="outline"
+            icon={ArrowLeft}
+            iconPosition="left"
+            className={cn("rounded-full", page <= 1 && "invisible")}
+            disabled={page <= 1}
+            aria-hidden={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Prev
+          </Button>
+          <p className="font-mono text-sm text-muted-foreground">
+            Page {page} of {pageCount}
+          </p>
+          <Button
+            variant="outline"
+            icon={ArrowRight}
+            iconPosition="right"
+            className={cn("rounded-full", page >= pageCount && "invisible")}
+            disabled={page >= pageCount}
+            aria-hidden={page >= pageCount}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
