@@ -21,6 +21,26 @@ const STRETCHED_LINK =
 const CARD_FOCUS =
   "has-[a[data-card-link]:focus-visible]:ring-[3px] has-[a[data-card-link]:focus-visible]:ring-ring/50"
 
+function VersionBadge({
+  version,
+  className,
+}: {
+  version?: string
+  className?: string
+}) {
+  if (!version) return null
+  return (
+    <Badge
+      variant="primary"
+      size="sm"
+      title={`Latest version ${version}`}
+      className={cn("shrink-0", className)}
+    >
+      v{version.replace(/^v/i, "")}
+    </Badge>
+  )
+}
+
 type AgentCardProps = {
   agent: Agent
   className?: string
@@ -56,31 +76,29 @@ export function AgentCard({
             >
               {agent.name}
             </Link>
+            <VersionBadge version={agent.version} />
           </div>
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <CreatorLink agent={agent} />
             <AgentTypeBadge interactive={!staticType} type={agent.agent_type} />
           </div>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <AgentRating agent={agent} />
-            <span className="flex items-center gap-1" title="Saves">
-              <Bookmark className="size-3" />
-              {formatOptionalCount(agent.saves_count, "0")}
-            </span>
-          </span>
-          <span className="flex items-center gap-1.5 font-mono">
-            {agent.version ?? "—"}
+        <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+          <AgentRating agent={agent} />
+          <span className="flex items-center gap-1" title="Saves">
+            <Bookmark className="size-3" />
+            {formatOptionalCount(agent.saves_count, "0")}
           </span>
         </div>
         <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
       </div>
 
-      <SpotlightPanel className={cn("hidden rounded-xl sm:block", className)}>
+      <SpotlightPanel
+        className={cn("hidden h-full rounded-xl sm:block", className)}
+      >
         <div
           className={cn(
-            "group group/agent relative flex flex-col gap-4 rounded-xl border border-muted/40 bg-background-100 p-6 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5",
+            "group group/agent relative flex h-full flex-col gap-4 rounded-xl border border-muted/40 bg-background-100 p-6 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5",
             CARD_FOCUS
           )}
         >
@@ -92,8 +110,9 @@ export function AgentCard({
                   <Link
                     href={href}
                     data-card-link
+                    title={agent.name}
                     className={cn(
-                      "font-mono text-base font-bold text-foreground",
+                      "truncate font-mono text-base font-bold text-foreground",
                       STRETCHED_LINK
                     )}
                   >
@@ -106,20 +125,34 @@ export function AgentCard({
                 />
               </div>
             </div>
+            <VersionBadge version={agent.version} className="mt-1" />
           </div>
 
-          <p className="text-muted-foreground">{agent.description}</p>
+          <p
+            title={agent.description}
+            className="line-clamp-2 min-h-[2lh] text-muted-foreground"
+          >
+            {agent.description}
+          </p>
 
-          <div className="flex flex-wrap gap-2">
-            {agent.tags?.length ? (
-              limitTags(agent.tags).map((tag) => <Badge key={tag}>{tag}</Badge>)
-            ) : (
-              <span className="text-sm text-muted-foreground">—</span>
-            )}
+          <div className="flex items-start gap-2">
+            {/* Une seule ligne de tags : ceux qui ne tiennent pas passent à la
+                ligne suivante, masquée, pour garder des cartes de même hauteur. */}
+            <div className="flex h-6 min-w-0 flex-1 flex-wrap gap-2 overflow-hidden">
+              {agent.tags?.length ? (
+                limitTags(agent.tags).map((tag) => (
+                  <Badge key={tag}>{tag}</Badge>
+                ))
+              ) : (
+                <span className="text-sm leading-6 text-muted-foreground">
+                  —
+                </span>
+              )}
+            </div>
             <AgentTypeBadge
               interactive={!staticType}
               type={agent.agent_type}
-              className="ml-auto self-center"
+              className="shrink-0 self-center"
             />
           </div>
 
@@ -134,7 +167,6 @@ export function AgentCard({
                 <Download className="size-3.5" />
                 {formatCompactCount(agent.downloads_count)}
               </span>
-              <span>{agent.version ?? "—"}</span>
             </div>
             <span
               aria-hidden

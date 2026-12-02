@@ -7,14 +7,18 @@ import { categories, updates } from "@/lib/agents/categories"
 import { AGENT_TYPE_OPTIONS, getRuntimeLabel } from "@/lib/publish/constants"
 import {
   emptyFilters,
-  getRecency,
+  facetAgents,
   hasActiveFilters,
+  matchesRecency,
   type MarketplaceFilters,
 } from "@/lib/agents/filters"
 import { cn } from "@/lib/utils"
 
 type FilterBarProps = {
+  // Tout le catalogue : définit les options affichées.
   agents: Agent[]
+  // Agents qui correspondent à la recherche : base des compteurs.
+  matchingAgents: Agent[]
   className?: string
   filters: MarketplaceFilters
   onChange: (next: MarketplaceFilters) => void
@@ -40,12 +44,21 @@ function FilterCheckbox({
   checked: boolean
   onChange: () => void
 }) {
+  const disabled = count === 0 && !checked
   return (
-    <label className="group -mx-2 flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-foreground/80 transition-colors hover:bg-primary/5 hover:text-foreground">
+    <label
+      className={cn(
+        "group -mx-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-[color,background-color,opacity]",
+        disabled
+          ? "cursor-not-allowed text-foreground/80 opacity-40"
+          : "cursor-pointer text-foreground/80 hover:bg-primary/5 hover:text-foreground"
+      )}
+    >
       <span className="relative flex shrink-0 items-center justify-center">
         <input
           type="checkbox"
           checked={checked}
+          disabled={disabled}
           onChange={onChange}
           className="peer sr-only"
         />
@@ -61,7 +74,7 @@ function FilterCheckbox({
         </span>
       </span>
       <span className="flex-1">{name}</span>
-      <span className="rounded-full bg-muted/15 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+      <span className="rounded-full bg-muted/15 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
         {count.toLocaleString("en-US")}
       </span>
     </label>
@@ -85,23 +98,41 @@ function FilterSection({
 
 export function FilterBar({
   agents,
+  matchingAgents,
   className,
   filters,
   onChange,
 }: FilterBarProps) {
-  const categoryCounts = countBy(agents, (agent) => agent.category)
+  // Chaque section compte les agents qui passent la recherche et les filtres
+  // des autres sections : le nombre affiché est ce qu'on obtiendrait en
+  // cochant l'option.
+  const facet = (key: keyof MarketplaceFilters) =>
+    facetAgents(matchingAgents, filters, key)
+
+  const catalogCategories = new Set(agents.map((agent) => agent.category))
   const categoryOptions = categories.filter(
     (category) =>
-      categoryCounts.has(category.slug) ||
+      catalogCategories.has(category.slug) ||
       filters.categories.includes(category.slug)
   )
-  const agentTypeCounts = countBy(agents, (agent) => agent.agent_type)
-  const runtimeCounts = countBy(agents, (agent) => agent.runtime)
-  const runtimeOptions = [...runtimeCounts.keys()].sort().map((runtime) => ({
-    id: runtime,
-    label: getRuntimeLabel(runtime),
-  }))
-  const updateCounts = countBy(agents, (agent) => getRecency(agent.updated_at))
+  const categoryCounts = countBy(facet("categories"), (agent) => agent.category)
+  const agentTypeCounts = countBy(
+    facet("agent_types"),
+    (agent) => agent.agent_type
+  )
+  const runtimeCounts = countBy(facet("runtimes"), (agent) => agent.runtime)
+  const runtimeOptions = [
+    ...new Set([...agents.map((agent) => agent.runtime), ...filters.runtimes]),
+  ]
+    .sort()
+    .map((runtime) => ({ id: runtime, label: getRuntimeLabel(runtime) }))
+  const updateBase = facet("updates")
+  const updateCounts = new Map(
+    updates.map((item) => [
+      item.slug,
+      updateBase.filter((agent) => matchesRecency(agent, [item.slug])).length,
+    ])
+  )
 
   function toggle(key: keyof MarketplaceFilters, value: string) {
     const list = filters[key]

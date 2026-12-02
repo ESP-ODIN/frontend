@@ -50,12 +50,17 @@ function SelectContent({
   className,
   children,
   sideOffset = 6,
+  align,
   ...props
-}: SelectPrimitive.Popup.Props & { sideOffset?: number }) {
+}: SelectPrimitive.Popup.Props & {
+  sideOffset?: number
+  align?: SelectPrimitive.Positioner.Props["align"]
+}) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
         sideOffset={sideOffset}
+        align={align}
         alignItemWithTrigger={false}
         className="z-50 outline-none"
       >

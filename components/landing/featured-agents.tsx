@@ -43,8 +43,8 @@ export function FeaturedAgents({ agents }: FeaturedAgentsProps) {
       ) : (
         <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-3">
           {picked.map((agent, index) => (
-            <ScrollReveal key={agent.id} delay={index * 100}>
-              <TiltCard className="rounded-xl">
+            <ScrollReveal key={agent.id} delay={index * 100} className="h-full">
+              <TiltCard className="h-full rounded-xl">
                 <AgentCard agent={agent} staticType />
               </TiltCard>
             </ScrollReveal>
