@@ -3,6 +3,7 @@
 "use client"
 
 import { useState } from "react"
+import { ArrowDownAZ, Download, RefreshCw } from "lucide-react"
 
 import type { Agent, AgentType } from "@/lib/agents/types"
 import { getCategoryLabel, type CategoryId } from "@/lib/agents/categories"
@@ -10,13 +11,14 @@ import { AGENT_TYPE_OPTIONS } from "@/lib/publish/constants"
 import { cn } from "@/lib/utils"
 
 import { AgentCard } from "@/components/agent/agent-card"
+import { SortSelect, type SortOption } from "@/components/shared/sort-select"
 
 type SortId = "installs" | "recent" | "name"
 
-const SORTS: { id: SortId; label: string }[] = [
-  { id: "installs", label: "Most installed" },
-  { id: "recent", label: "Recently updated" },
-  { id: "name", label: "Name" },
+const SORTS: SortOption<SortId>[] = [
+  { id: "installs", label: "Most installed", icon: Download },
+  { id: "recent", label: "Recently updated", icon: RefreshCw },
+  { id: "name", label: "Name", icon: ArrowDownAZ },
 ]
 
 const SORTERS: Record<SortId, (a: Agent, b: Agent) => number> = {
@@ -92,20 +94,12 @@ export function Portfolio({ agents }: PortfolioProps) {
             ))}
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="sr-only sm:not-sr-only">Sort</span>
-          <select
-            value={sort}
-            onChange={(event) => setSort(event.target.value as SortId)}
-            className="h-9 rounded-4xl border border-input bg-input/30 px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            {SORTS.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SortSelect
+          value={sort}
+          options={SORTS}
+          onChange={setSort}
+          ariaLabel="Sort agents"
+        />
       </div>
 
       {visible.length === 0 ? (
