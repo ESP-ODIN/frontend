@@ -8,7 +8,7 @@ import { Bell } from "lucide-react"
 import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
 import { useNotifications } from "@/hooks/use-notifications"
 
-const MAX_BADGE = 9
+const MAX_BADGE = 99
 
 export function NotificationBell() {
   const { unread } = useNotifications()
