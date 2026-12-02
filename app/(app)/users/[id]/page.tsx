@@ -1,19 +1,17 @@
-// Profil public d'une personne : ses posts et, si elle publie, ses agents et ses statistiques.
+// Profil public d'une personne : ses posts et, si elle publie, ses agents.
 
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import { ArrowLeft, BarChart3, Boxes, MessageSquare } from "lucide-react"
+import { ArrowLeft, Boxes, MessageSquare } from "lucide-react"
 
 import { UUID_RE } from "@/lib/agents/creator"
-import { getCreatorStats } from "@/lib/profiles/creator-stats"
 import { getProfileContext, identityTitle } from "@/lib/profiles/identity"
 import { loadUserProfile } from "@/lib/profiles/user-profile"
 import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { FollowButton } from "@/components/community/follow-button"
-import { CreatorStats } from "@/components/profile/creator/creator-stats"
 import { Portfolio } from "@/components/profile/creator/portfolio"
 import { PinnedAgents } from "@/components/profile/user/pinned-agents"
 import { ProfileHeader } from "@/components/profile/user/profile-header"
@@ -71,12 +69,6 @@ export default async function Page({ params }: PageProps) {
             icon: <Boxes />,
             count: agents.length,
             content: <Portfolio agents={agents} />,
-          },
-          {
-            id: "stats",
-            label: "Stats",
-            icon: <BarChart3 />,
-            content: <CreatorStats stats={getCreatorStats(agents)} />,
           },
         ]
       : []),
