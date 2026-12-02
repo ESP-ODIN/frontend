@@ -3,10 +3,13 @@
 "use server"
 
 import { getNotifications } from "@/lib/api/social/notifications"
-import { getSessionAccount } from "@/lib/auth/session"
+import { getSessionAccount, getSessionToken } from "@/lib/auth/session"
 import type { AppNotification } from "@/lib/social/notifications"
 
 export async function loadNotificationsAction(): Promise<AppNotification[]> {
-  const account = await getSessionAccount()
-  return account ? getNotifications(account.id) : []
+  const [account, token] = await Promise.all([
+    getSessionAccount(),
+    getSessionToken(),
+  ])
+  return account && token ? getNotifications(account.id, token) : []
 }

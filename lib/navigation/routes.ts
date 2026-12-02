@@ -84,6 +84,27 @@ export function postHref(postId: string): string {
   return `${PAGE_PREFIXES.post}/${encodeURIComponent(postId)}`
 }
 
+export function commentAnchor(commentId: string): string {
+  return `comment-${commentId}`
+}
+
+export function postCommentHref(postId: string, commentId: string): string {
+  return `${postHref(postId)}#${commentAnchor(commentId)}`
+}
+
+export const AGENT_TABS = [
+  "overview",
+  "reviews",
+  "discussions",
+  "changelog",
+] as const
+
+export type AgentTab = (typeof AGENT_TABS)[number]
+
+export function agentTabHref(agentId: string, tab: AgentTab): string {
+  return `${agentHref(agentId)}#${tab}`
+}
+
 export type OAuthError = "oauth_denied" | "oauth_failed" | "oauth_unavailable"
 
 export function oauthStartHref(provider: string, next: string): string {

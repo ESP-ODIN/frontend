@@ -4,7 +4,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { ArrowLeft, Loader2, Trash2 } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
@@ -23,7 +23,12 @@ import {
 import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
 import { API_GAPS } from "@/lib/api/gaps"
 import { formatTimeAgo } from "@/lib/format/time-ago"
-import { communityTagHref, ROUTES, userHref } from "@/lib/navigation/routes"
+import {
+  commentAnchor,
+  communityTagHref,
+  ROUTES,
+  userHref,
+} from "@/lib/navigation/routes"
 import { useComments } from "@/hooks/use-comments"
 
 import { Button } from "@/components/ui/button"
@@ -43,6 +48,19 @@ function Comments({ postId, me }: { postId: string; me: Me }) {
   const comments = useComments(postId)
   const [draft, setDraft] = useState("")
   const content = draft.trim()
+  const scrolledToHash = useRef(false)
+
+  // Lien vers un commentaire (#comment-…), depuis une notification par exemple :
+  // les commentaires arrivent après le chargement, le navigateur ne peut donc
+  // pas défiler seul jusqu'à eux. Repli sur la section si le commentaire n'existe plus.
+  useEffect(() => {
+    const hash = decodeURIComponent(window.location.hash.slice(1))
+    if (scrolledToHash.current || !hash.startsWith(commentAnchor(""))) return
+    scrolledToHash.current = true
+    const target =
+      document.getElementById(hash) ?? document.getElementById("comments")
+    target?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }, [comments])
 
   function send() {
     if (!content || content.length > MAX_COMMENT_LENGTH) return
@@ -101,7 +119,11 @@ function Comments({ postId, me }: { postId: string; me: Me }) {
       ) : (
         <ol className="flex flex-col divide-y divide-muted/20 rounded-2xl border border-muted/30 bg-background-100">
           {comments.map((comment) => (
-            <li key={comment.id} className="group flex gap-3 p-4">
+            <li
+              key={comment.id}
+              id={commentAnchor(comment.id)}
+              className="group flex scroll-mt-28 gap-3 p-4 transition-colors target:bg-primary/5"
+            >
               <Link href={userHref(comment.author.id)} className="shrink-0">
                 <UserAvatar
                   seed={comment.author.id}

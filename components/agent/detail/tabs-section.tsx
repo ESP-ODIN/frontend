@@ -2,10 +2,11 @@
 
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useRef, useState, useSyncExternalStore } from "react"
 
 import type { AgentDetail } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
+import { AGENT_TABS, type AgentTab } from "@/lib/navigation/routes"
 
 import { AgentDiscussions } from "@/components/agent/detail/discussions"
 import { AgentOverview } from "@/components/agent/detail/overview"
@@ -18,7 +19,7 @@ type AgentTabsSectionProps = {
   viewer: { id: string; label: string } | null
 }
 
-type Tab = { id: string; label: string }
+type Tab = { id: AgentTab; label: string }
 
 const tabs: Tab[] = [
   { id: "overview", label: "Overview" },
@@ -27,8 +28,27 @@ const tabs: Tab[] = [
   { id: "changelog", label: "Changelog" },
 ]
 
+// Onglet demandé par l'URL (#reviews, #changelog…), depuis une notification par exemple.
+function subscribeToHash(callback: () => void) {
+  window.addEventListener("hashchange", callback)
+  return () => window.removeEventListener("hashchange", callback)
+}
+
+function useHashTab(): AgentTab | null {
+  const hash = useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash.slice(1),
+    () => ""
+  )
+  return (AGENT_TABS as readonly string[]).includes(hash)
+    ? (hash as AgentTab)
+    : null
+}
+
 export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
-  const [activeId, setActiveId] = useState(tabs[0].id)
+  const hashTab = useHashTab()
+  const [chosenId, setActiveId] = useState<AgentTab | null>(null)
+  const activeId = chosenId ?? hashTab ?? tabs[0].id
   const [requestedRating, setRequestedRating] = useState<{
     rating: number
     at: number
@@ -46,7 +66,16 @@ export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
   )
 
   return (
-    <div ref={sectionRef} className="flex scroll-mt-28 flex-col gap-8">
+    <div ref={sectionRef} className="relative flex scroll-mt-28 flex-col gap-8">
+      {/* Ancres des onglets, pour que le navigateur défile jusqu'ici. */}
+      {tabs.map((tab) => (
+        <span
+          key={tab.id}
+          id={tab.id}
+          aria-hidden
+          className="absolute top-0 scroll-mt-28"
+        />
+      ))}
       <div className="relative">
         <div className="flex [scrollbar-width:none] gap-6 overflow-x-auto border-b border-border/60 [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
