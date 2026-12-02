@@ -19,7 +19,6 @@ import {
 import type { Agent } from "@/lib/agents/types"
 import { cn } from "@/lib/utils"
 import { formatCompactCount } from "@/lib/format/count"
-import { formatTimeAgo } from "@/lib/format/time-ago"
 import {
   kindFromTag,
   POST_KINDS,
@@ -41,6 +40,7 @@ import { DevMark } from "@/components/dev/dev-mark"
 import { CodeBlock } from "@/components/shared/code-block"
 import { AgentEmbed } from "@/components/community/agent-embed"
 import { ProfileHoverCard } from "@/components/community/profile-hover-card"
+import { TimeAgo } from "@/components/shared/time-ago"
 
 const KIND_STYLES: Record<Exclude<PostKind, "general">, string> = {
   rex: "bg-primary/10 text-primary ring-primary/20",
@@ -313,12 +313,7 @@ export function PostCard({
       </span>
       <span className="truncate font-mono text-xs text-muted-foreground">
         {post.author.handle && <>@{post.author.handle} · </>}
-        <time
-          dateTime={post.createdAt}
-          title={new Date(post.createdAt).toLocaleString("en-US")}
-        >
-          {formatTimeAgo(post.createdAt)}
-        </time>
+        <TimeAgo date={post.createdAt} />
       </span>
     </span>
   )

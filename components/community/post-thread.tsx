@@ -22,7 +22,6 @@ import {
 } from "@/lib/api/social/comments"
 import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
 import { API_GAPS } from "@/lib/api/gaps"
-import { formatTimeAgo } from "@/lib/format/time-ago"
 import {
   commentAnchor,
   communityTagHref,
@@ -35,6 +34,7 @@ import { Button } from "@/components/ui/button"
 import { PostCard } from "@/components/community/post-card"
 import { UserAvatar } from "@/components/community/user-avatar"
 import { DevMark } from "@/components/dev/dev-mark"
+import { TimeAgo } from "@/components/shared/time-ago"
 
 type Me = { id: string; label: string; handle?: string }
 
@@ -138,12 +138,10 @@ function Comments({ postId, me }: { postId: string; me: Me }) {
                   >
                     {comment.author.label}
                   </Link>
-                  <time
-                    dateTime={comment.createdAt}
+                  <TimeAgo
+                    date={comment.createdAt}
                     className="font-mono text-xs text-muted-foreground"
-                  >
-                    {formatTimeAgo(comment.createdAt)}
-                  </time>
+                  />
                 </p>
                 <p className="text-sm leading-relaxed wrap-break-word whitespace-pre-line text-foreground/90">
                   {comment.content}

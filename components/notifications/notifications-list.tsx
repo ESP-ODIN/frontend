@@ -16,7 +16,6 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatTimeAgo } from "@/lib/format/time-ago"
 import { API_GAPS } from "@/lib/api/gaps"
 import {
   isUnread,
@@ -31,6 +30,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
 import { DevMark } from "@/components/dev/dev-mark"
+import { TimeAgo } from "@/components/shared/time-ago"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -152,12 +152,10 @@ function NotificationRow({
               “{excerpt}”
             </span>
           )}
-          <time
-            dateTime={notification.createdAt}
+          <TimeAgo
+            date={notification.createdAt}
             className="font-mono text-xs text-muted-foreground"
-          >
-            {formatTimeAgo(notification.createdAt)}
-          </time>
+          />
         </span>
         {unread && (
           <span
