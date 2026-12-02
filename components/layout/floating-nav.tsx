@@ -131,6 +131,8 @@ type FloatingNavProps = {
   smoothScroll?: boolean
   ctaHref?: string
   showCta?: boolean
+  showSearch?: boolean
+  showNotifications?: boolean
   isLoggedIn?: boolean
   account?: AccountDisplay | null
 }
@@ -140,6 +142,8 @@ export function FloatingNav({
   smoothScroll = false,
   ctaHref = ROUTES.marketplace,
   showCta = true,
+  showSearch = true,
+  showNotifications = true,
   isLoggedIn = false,
   account = null,
 }: FloatingNavProps) {
@@ -194,26 +198,28 @@ export function FloatingNav({
           <NavLinks links={links} activeHref={activeHref} />
 
           <div className="col-start-3 flex shrink-0 items-center gap-1.5 justify-self-end">
-            <DialogPrimitive.Trigger
-              handle={commandMenuHandle}
-              aria-label="Search"
-              className={cn(
-                "hidden h-8 shrink-0 items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors hover:bg-muted/10 hover:text-foreground sm:flex",
-                scrolled
-                  ? "w-8 justify-center"
-                  : "w-8 justify-center xl:w-auto xl:border xl:border-muted/30 xl:pr-1.5 xl:pl-3"
-              )}
-            >
-              <Search className="size-4" />
-              {!scrolled && (
-                <>
-                  <span className="hidden xl:inline">Search</span>
-                  <kbd className="hidden rounded-md border border-muted/30 bg-muted/10 px-1.5 py-0.5 font-mono text-[10px] leading-none xl:inline">
-                    ⌘K
-                  </kbd>
-                </>
-              )}
-            </DialogPrimitive.Trigger>
+            {showSearch && (
+              <DialogPrimitive.Trigger
+                handle={commandMenuHandle}
+                aria-label="Search"
+                className={cn(
+                  "hidden h-8 shrink-0 items-center gap-2 rounded-full text-sm text-muted-foreground transition-colors hover:bg-muted/10 hover:text-foreground sm:flex",
+                  scrolled
+                    ? "w-8 justify-center"
+                    : "w-8 justify-center xl:w-auto xl:border xl:border-muted/30 xl:pr-1.5 xl:pl-3"
+                )}
+              >
+                <Search className="size-4" />
+                {!scrolled && (
+                  <>
+                    <span className="hidden xl:inline">Search</span>
+                    <kbd className="hidden rounded-md border border-muted/30 bg-muted/10 px-1.5 py-0.5 font-mono text-[10px] leading-none xl:inline">
+                      ⌘K
+                    </kbd>
+                  </>
+                )}
+              </DialogPrimitive.Trigger>
+            )}
 
             {showPublish && (
               <Link
@@ -260,7 +266,7 @@ export function FloatingNav({
               className="mx-0.5 hidden h-5 w-px bg-muted/40 sm:block"
             />
 
-            {isLoggedIn && <NotificationBell />}
+            {showNotifications && isLoggedIn && <NotificationBell />}
 
             <ProfileMenu
               isLoggedIn={isLoggedIn}
@@ -372,7 +378,7 @@ export function FloatingNav({
         </DialogPrimitive.Root>
       )}
 
-      <CommandMenu isLoggedIn={isLoggedIn} />
+      {showSearch && <CommandMenu isLoggedIn={isLoggedIn} />}
     </>
   )
 }

@@ -20,8 +20,7 @@ export async function setSession(token: string, refreshToken?: string) {
 }
 
 export async function isAuthenticated(): Promise<boolean> {
-  const cookieStore = await cookies()
-  return cookieStore.has(SESSION_COOKIE)
+  return (await getSessionAccount()) !== null
 }
 
 export async function getSessionToken(): Promise<string | null> {
