@@ -43,6 +43,33 @@ type MyPostsProps = {
   mentionedAgents: Agent[]
 }
 
+const FEED_ERROR: FeedResult = {
+  source: "api",
+  posts: [],
+  meId: null,
+  notice: "Unable to load these posts.",
+}
+
+// Derniers compteurs connus, affichés tout de suite au retour sur la page
+// pendant que les vrais se chargent.
+type CachedCounts = { liked?: number; saved?: number }
+const COUNTS_KEY = "odin:profile-tab-counts:v1"
+
+function readCachedCounts(viewerId: string): CachedCounts {
+  try {
+    const all = JSON.parse(sessionStorage.getItem(COUNTS_KEY) ?? "{}")
+    return all[viewerId] ?? {}
+  } catch {
+    return {}
+  }
+}
+
+function writeCachedCounts(viewerId: string, counts: CachedCounts) {
+  try {
+    sessionStorage.setItem(COUNTS_KEY, JSON.stringify({ [viewerId]: counts }))
+  } catch {}
+}
+
 function setLike(post: FeedPost, liked: boolean): FeedPost {
   if (post.likedByMe === liked) return post
   return {
@@ -62,17 +89,15 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
   const [feed, setFeed] = useState<FeedResult | null>(null)
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
 
+  const [cachedCounts, setCachedCounts] = useState<CachedCounts>({})
+
   // Chargé dès l'arrivée, pour afficher les compteurs des onglets.
   useEffect(() => {
     let cancelled = false
     ;(async () => {
+      setCachedCounts(readCachedCounts(viewerId))
       const followed = await getFollowingIds()
-      const result = await loadFeedAction(followed).catch((): FeedResult => ({
-        source: "api",
-        posts: [],
-        meId: null,
-        notice: "Unable to load these posts.",
-      }))
+      const result = await loadFeedAction(followed).catch(() => FEED_ERROR)
       if (cancelled) return
       setSavedIds(readSavedPosts())
       setFeed(result)
@@ -80,7 +105,7 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [viewerId])
 
   function changeLike(postId: string, liked: boolean) {
     const update = (list: FeedPost[]) =>
@@ -124,9 +149,17 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
     result?.status === "ok" ? result.posts.length : undefined
   const counts: Partial<Record<View, number>> = {
     posts: countOf(postsResult),
-    liked: countOf(lists.liked),
-    saved: countOf(lists.saved),
+    liked: feed ? countOf(lists.liked) : cachedCounts.liked,
+    saved: feed ? countOf(lists.saved) : cachedCounts.saved,
   }
+
+  useEffect(() => {
+    if (!feed) return
+    writeCachedCounts(viewerId, {
+      liked: countOf(lists.liked),
+      saved: countOf(lists.saved),
+    })
+  }, [feed, lists, viewerId])
   const current = view === "posts" ? postsResult : lists[view]
 
   const active = VIEWS.find((item) => item.id === view)!
@@ -164,10 +197,19 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
                   )}
                 />
                 {item.label}
-                {counts[item.id] !== undefined && (
+                {counts[item.id] !== undefined ? (
                   <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                     {counts[item.id]}
                   </span>
+                ) : (
+                  item.id !== "posts" &&
+                  !feed && (
+                    // Garde la place du compteur pendant le chargement.
+                    <span
+                      aria-hidden
+                      className="h-3 w-2.5 animate-pulse rounded-sm bg-muted/30"
+                    />
+                  )
                 )}
               </button>
             )
