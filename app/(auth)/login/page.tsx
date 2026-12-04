@@ -4,8 +4,8 @@ import type { Metadata } from "next"
 
 import { safeRedirectPath } from "@/lib/auth/redirect"
 
-import { LoginCard } from "@/components/auth/login/login-card"
-import { isOAuthError } from "@/components/auth/oauth-error"
+import { LoginCard } from "@/components/pages/auth/login/login-card"
+import { isOAuthError } from "@/components/pages/auth/oauth/oauth-error"
 
 type PageProps = {
   searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>

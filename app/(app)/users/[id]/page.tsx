@@ -11,15 +11,15 @@ import { loadUserProfile } from "@/lib/profiles/user-profile"
 import { ACCOUNT_ROUTES, userHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
-import { FollowButton } from "@/components/community/follow-button"
-import { Portfolio } from "@/components/profile/creator/portfolio"
-import { PinnedAgents } from "@/components/profile/user/pinned-agents"
-import { ProfileHeader } from "@/components/profile/user/profile-header"
+import { FollowButton } from "@/components/shared/social/follow-button"
+import { Portfolio } from "@/components/pages/profile/user/portfolio"
+import { PinnedAgents } from "@/components/pages/profile/pinned-agents"
+import { ProfileHeader } from "@/components/pages/profile/header/profile-header"
 import {
   ProfileSections,
   type ProfileSection,
-} from "@/components/profile/user/profile-sections"
-import { UserPosts } from "@/components/profile/user/user-posts"
+} from "@/components/pages/profile/user/profile-sections"
+import { UserPosts } from "@/components/shared/social/post/user-posts"
 
 type PageProps = {
   params: Promise<{ id: string }>

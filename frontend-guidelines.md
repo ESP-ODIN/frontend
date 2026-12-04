@@ -6,14 +6,43 @@ Next.js (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui
 
 ## 1. Structure des composants
 
-Ne mélange jamais les composants shadcn bruts avec tes compositions métier. Trois niveaux :
+Ne mélange jamais les composants shadcn bruts avec tes compositions métier. Cinq dossiers :
 
 ```
 components/
-├─ ui/           # Composants shadcn générés par la CLI — NE JAMAIS ÉDITER À LA MAIN
-├─ blocks/       # Compositions produit réutilisables (ex: PricingCard, AgentCard)
-└─ layout/       # Header, Footer, Sidebar, Nav — structure de page
+├─ ui/              # Composants shadcn générés par la CLI — NE JAMAIS ÉDITER À LA MAIN
+├─ layout/          # Coquille de l'app, présente sur toutes les pages
+│  ├─ nav/          #   floating-nav, command-menu, notification-bell, profile-menu
+│  ├─ footer/       #   footer, conditional-footer
+│  └─ logo.tsx, theme-provider.tsx
+├─ shared/          # Composants utilisés par PLUSIEURS pages, rangés par thème
+│  ├─ agent/        #   agent-card, agent-icon, agent-rating, agent-type-badge, creator-link…
+│  ├─ social/       #   user-avatar, follow-button
+│  │  └─ post/      #   post-card (+ agent-embed, profile-hover-card), user-posts, feed-skeleton
+│  ├─ forms/        #   select-input, sort-select, toggle-switch, password-strength
+│  ├─ display/      #   code-block, icon-tile, time-ago, brand-icons
+│  ├─ motion/       #   animations : scroll-reveal, aurora-background, magnetic, step-transition…
+│  └─ status/       #   écrans d'erreur et 404
+├─ pages/           # UN dossier par page : ce qui n'est utilisé QUE par cette page
+│  ├─ landing/         → app/page.tsx
+│  ├─ marketplace/     → /marketplace          (filters/)
+│  ├─ agent-detail/    → /agents/[id]          (header/, install-bar/, tabs/, sidebar/)
+│  ├─ community/       → /community            (feed/, composer/)
+│  ├─ post/            → /posts/[id]
+│  ├─ publish/         → /publish              (fields/, steps/, sidebar/)
+│  ├─ profile/         → /me et /users/[id]    (header/ commun, me/, user/)
+│  ├─ dashboard/       → /me/dashboard         (charts/, tables/)
+│  ├─ notifications/   → /me/notifications
+│  ├─ settings/        → /me/settings
+│  └─ auth/            → login, register, forgot/reset-password, complete-profile, oauth/
+└─ dev/             # Outils de dev (pastilles DevMark)
 ```
+
+**Où ranger un composant ?**
+
+- Utilisé par une seule page → `pages/<page>/` (sous-dossier si la page a plusieurs zones).
+- Utilisé par deux pages ou plus → `shared/<thème>/`. Quand un composant de `pages/` commence à être importé ailleurs, déplace-le dans `shared/`.
+- Jamais d'import d'un `pages/A/` depuis un `pages/B/` : c'est le signe qu'il faut le monter dans `shared/`.
 
 **Règle d'or** : `components/ui/` reste intouché autant que possible. Si tu dois personnaliser un composant shadcn (ex: le `Button` avec une variante spécifique à Odin), tu as deux options :
 
@@ -21,7 +50,7 @@ components/
 2. **Wrapper plutôt qu'éditer la logique interne** :
 
 ```tsx
-// components/blocks/install-button.tsx
+// components/shared/agent/install-button.tsx
 import { Button } from "@/components/ui/button"
 
 export function InstallButton(props: React.ComponentProps<typeof Button>) {
@@ -47,7 +76,7 @@ Par défaut, **tout est Server Component** dans l'App Router. Un composant doit 
 
 ```
 app/marketplace/page.tsx        ← Server Component (fetch les agents, SEO)
-components/blocks/agent-filter.tsx  ← "use client" (interactif, isolé)
+components/pages/marketplace/filters/filter-bar.tsx  ← "use client" (interactif, isolé)
 ```
 
 ---
@@ -176,7 +205,7 @@ export async function publishAgent(formData: FormData) { /* ... */ }
 - **Images** : toujours `next/image`, jamais `<img>` — optimisation automatique (format, taille, lazy loading).
 - **Lazy load des composants lourds** : `Dialog`, `Sheet`, `Calendar` (Radix) alourdissent le bundle initial. Si le composant n'est pas visible au premier rendu :
 ```tsx
-const AgentDialog = dynamic(() => import("@/components/blocks/agent-dialog"))
+const AgentDialog = dynamic(() => import("@/components/pages/agent-detail/sidebar/manifest-dialog"))
 ```
 - Les polices sont déjà bien gérées via `next/font` (Inter/Fira Code) — rien à faire de plus ici.
 

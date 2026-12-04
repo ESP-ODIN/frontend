@@ -8,7 +8,7 @@ import { ArrowLeft } from "lucide-react"
 import { getCurrentUser } from "@/lib/auth/current-user"
 import { ACCOUNT_ROUTES, loginHref } from "@/lib/navigation/routes"
 
-import { SettingsPanel } from "@/components/profile/settings-panel"
+import { SettingsPanel } from "@/components/pages/settings/settings-panel"
 
 export const metadata: Metadata = {
   title: "Settings — Odin",

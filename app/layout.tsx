@@ -4,7 +4,7 @@ import "./globals.css"
 import localFont from "next/font/local"
 
 import { ThemeProvider } from "@/components/layout/theme-provider"
-import { ConditionalFooter } from "@/components/layout/conditional-footer"
+import { ConditionalFooter } from "@/components/layout/footer/conditional-footer"
 import { cn } from "@/lib/utils"
 import { DevMarksScript } from "@/components/dev/dev-marks-script"
 

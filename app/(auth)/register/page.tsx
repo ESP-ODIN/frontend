@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next"
 
-import { RegisterCard } from "@/components/auth/register/register-card"
+import { RegisterCard } from "@/components/pages/auth/register/register-card"
 
 export const metadata: Metadata = {
   title: "Create an account — Odin",

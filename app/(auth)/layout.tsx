@@ -1,6 +1,6 @@
 // Layout des pages de connexion et d'inscription.
 
-import { AuroraBackground } from "@/components/motion/aurora-background"
+import { AuroraBackground } from "@/components/shared/motion/aurora-background"
 
 export default function AuthLayout({
   children,

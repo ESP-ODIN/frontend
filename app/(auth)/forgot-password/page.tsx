@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next"
 
-import { ForgotPasswordCard } from "@/components/auth/forgot-password/forgot-password-card"
+import { ForgotPasswordCard } from "@/components/pages/auth/forgot-password/forgot-password-card"
 
 export const metadata: Metadata = {
   title: "Forgot password — Odin",

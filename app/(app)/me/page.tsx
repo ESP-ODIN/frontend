@@ -10,11 +10,11 @@ import { loadUserProfile } from "@/lib/profiles/user-profile"
 import { ACCOUNT_ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
-import { ProfileSwitch } from "@/components/profile/profile-switch"
-import { ProfileHeader } from "@/components/profile/user/profile-header"
-import { MyPosts } from "@/components/profile/user/my-posts"
-import { PinnedAgents } from "@/components/profile/user/pinned-agents"
-import { ProfileCompletion } from "@/components/profile/user/profile-completion"
+import { ProfileSwitch } from "@/components/pages/profile/profile-switch"
+import { ProfileHeader } from "@/components/pages/profile/header/profile-header"
+import { MyPosts } from "@/components/pages/profile/me/my-posts"
+import { PinnedAgents } from "@/components/pages/profile/pinned-agents"
+import { ProfileCompletion } from "@/components/pages/profile/me/profile-completion"
 
 export const metadata: Metadata = {
   title: "Profile — Odin",

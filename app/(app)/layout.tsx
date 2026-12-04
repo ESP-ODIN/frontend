@@ -4,7 +4,7 @@ import { isAuthenticated } from "@/lib/auth/session"
 import { getAccountDisplay } from "@/lib/auth/current-user"
 import { appNavLinks } from "@/lib/navigation/nav-links"
 
-import { FloatingNav } from "@/components/layout/floating-nav"
+import { FloatingNav } from "@/components/layout/nav/floating-nav"
 
 export default async function AppLayout({
   children,

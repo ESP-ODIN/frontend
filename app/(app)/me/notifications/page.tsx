@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next"
 
-import { NotificationsList } from "@/components/notifications/notifications-list"
+import { NotificationsList } from "@/components/pages/notifications/notifications-list"
 
 export const metadata: Metadata = {
   title: "Notifications — Odin",

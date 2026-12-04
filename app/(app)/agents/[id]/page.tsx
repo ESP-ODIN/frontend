@@ -7,13 +7,13 @@ import { getAgent } from "@/lib/api/catalog/agents"
 import { accountDisplay, getCurrentUser } from "@/lib/auth/current-user"
 
 import { Separator } from "@/components/ui/separator"
-import { AgentBreadcrumb } from "@/components/agent/detail/breadcrumb"
-import { AgentHeader } from "@/components/agent/detail/header"
-import { AgentInstallBar } from "@/components/agent/detail/install-bar"
-import { AgentStatsBar } from "@/components/agent/detail/stats-bar"
-import { AgentTabsSection } from "@/components/agent/detail/tabs-section"
-import { AgentSidebar } from "@/components/agent/detail/sidebar/agent-sidebar"
-import { ScrollReveal } from "@/components/motion/scroll-reveal"
+import { AgentBreadcrumb } from "@/components/pages/agent-detail/header/breadcrumb"
+import { AgentHeader } from "@/components/pages/agent-detail/header/header"
+import { AgentInstallBar } from "@/components/pages/agent-detail/install-bar/install-bar"
+import { AgentStatsBar } from "@/components/pages/agent-detail/header/stats-bar"
+import { AgentTabsSection } from "@/components/pages/agent-detail/tabs/tabs-section"
+import { AgentSidebar } from "@/components/pages/agent-detail/sidebar/agent-sidebar"
+import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
 
 type PageProps = {
   params: Promise<{ id: string }>

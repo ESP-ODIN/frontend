@@ -6,8 +6,8 @@ import { isAuthenticated } from "@/lib/auth/session"
 import { getAccountDisplay } from "@/lib/auth/current-user"
 import { appNavLinks } from "@/lib/navigation/nav-links"
 
-import { FloatingNav } from "@/components/layout/floating-nav"
-import { NotFoundScreen } from "@/components/status/not-found-screen"
+import { FloatingNav } from "@/components/layout/nav/floating-nav"
+import { NotFoundScreen } from "@/components/shared/status/not-found-screen"
 
 export const metadata: Metadata = {
   title: "Page not found — Odin",

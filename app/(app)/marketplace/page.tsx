@@ -4,9 +4,9 @@ import type { Metadata } from "next"
 
 import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 
-import { Hero } from "@/components/marketplace/hero"
+import { Hero } from "@/components/pages/marketplace/hero"
 import { Separator } from "@/components/ui/separator"
-import { MarketplaceBrowser } from "@/components/marketplace/browser"
+import { MarketplaceBrowser } from "@/components/pages/marketplace/browser"
 
 export const metadata: Metadata = {
   title: "Marketplace — Odin",
