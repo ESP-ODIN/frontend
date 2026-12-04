@@ -20,7 +20,18 @@ export function tokenize(query: string): string[] {
 
 type SearchField = { text: string; weight: number }
 
-function searchFields(agent: Agent): SearchField[] {
+// "all" : tous les champs, pour la recherche globale (⌘K).
+// "content" : nom, tags et description, pour la marketplace où les autres
+// critères ont leurs propres filtres.
+export type SearchFields = "all" | "content"
+
+function searchFields(agent: Agent, scope: SearchFields): SearchField[] {
+  if (scope === "content")
+    return [
+      { text: agent.name, weight: 10 },
+      ...(agent.tags ?? []).map((tag) => ({ text: tag, weight: 8 })),
+      { text: agent.description, weight: 1 },
+    ]
   return [
     { text: agent.name, weight: 10 },
     ...(agent.tags ?? []).map((tag) => ({ text: tag, weight: 8 })),
@@ -77,9 +88,13 @@ function matchToken(token: string, text: string): number {
   return fuzzy ? 0.35 : 0
 }
 
-function scoreAgent(agent: Agent, tokens: string[]): number | null {
+function scoreAgent(
+  agent: Agent,
+  tokens: string[],
+  scope: SearchFields
+): number | null {
   if (tokens.length === 0) return 0
-  const fields = searchFields(agent)
+  const fields = searchFields(agent, scope)
   let total = 0
 
   for (const token of tokens) {
@@ -126,12 +141,13 @@ function creatorQueryTokens(query: string): string[] | null {
 export function searchAgents(
   agents: Agent[],
   query: string,
-  tags: string[]
+  tags: string[],
+  scope: SearchFields = "all"
 ): Agent[] {
   const withTags =
     tags.length > 0 ? agents.filter((agent) => hasTags(agent, tags)) : agents
 
-  const creatorTokens = creatorQueryTokens(query)
+  const creatorTokens = scope === "all" ? creatorQueryTokens(query) : null
   if (creatorTokens) {
     if (creatorTokens.length === 0) return withTags
     return withTags.filter(
@@ -151,7 +167,7 @@ export function searchAgents(
   if (tokens.length === 0) return withTags
 
   return withTags
-    .map((agent) => ({ agent, score: scoreAgent(agent, tokens) }))
+    .map((agent) => ({ agent, score: scoreAgent(agent, tokens, scope) }))
     .filter(
       (entry): entry is { agent: Agent; score: number } => entry.score !== null
     )

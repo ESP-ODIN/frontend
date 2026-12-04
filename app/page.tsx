@@ -30,6 +30,8 @@ export default async function Page() {
       <FloatingNav
         links={links}
         smoothScroll
+        showSearch={false}
+        showNotifications={false}
         isLoggedIn={await isAuthenticated()}
         account={await getAccountDisplay()}
       />

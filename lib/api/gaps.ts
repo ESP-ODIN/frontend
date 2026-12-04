@@ -75,7 +75,7 @@ export const API_GAPS = {
     agentDiscussions:
       "agent discussions: no GET /posts?tag= route in the social API, they are gathered from the posts of catalog creators and people you follow",
     notifications:
-      "notifications: no GET /notifications route in the social API, they are generated from the catalog and the read state is kept in this browser's localStorage",
+      "notifications: no GET /notifications route in the social API, they are generated from the catalog and your posts (comment and review ids are fake), and the read state is kept in this browser's localStorage. Expected per item: kind, actor_id, target_type + target_id (post, comment, agent, review), parent_id (the post of a comment), payload (excerpt, rating, version), created_at, read_at",
     landingFeed: "hardcoded feed posts, not the social API",
   },
 } as const

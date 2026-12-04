@@ -6,6 +6,7 @@ import { CalendarDays } from "lucide-react"
 import { identityTitle } from "@/lib/profiles/identity"
 import type { UserProfileData } from "@/lib/profiles/user-profile"
 import { API_GAPS } from "@/lib/api/gaps"
+import { formatCompactCount } from "@/lib/format/count"
 
 import { UserAvatar } from "@/components/community/user-avatar"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
@@ -42,6 +43,10 @@ export function ProfileHeader({
   const handle =
     identity.fullName && identity.username ? `@${identity.username}` : undefined
   const publishingSince = firstPublishedAt(profile)
+  const installs = profile.agents.reduce(
+    (sum, agent) => sum + agent.downloads_count,
+    0
+  )
 
   return (
     <ScrollReveal className="flex flex-col gap-6">
@@ -77,6 +82,17 @@ export function ProfileHeader({
               </span>
               <span className="text-xs text-muted-foreground">Posts</span>
             </div>
+            {profile.agents.length > 0 && (
+              <div
+                className="flex flex-col items-center sm:items-start"
+                title={`${installs.toLocaleString("en-US")} installs across ${profile.agents.length} agent${profile.agents.length === 1 ? "" : "s"}`}
+              >
+                <span className="font-mono text-lg font-bold text-foreground tabular-nums">
+                  {formatCompactCount(installs)}
+                </span>
+                <span className="text-xs text-muted-foreground">Installs</span>
+              </div>
+            )}
             <FollowListCounter
               kind="followers"
               userId={identity.id}

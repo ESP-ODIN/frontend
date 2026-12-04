@@ -326,8 +326,10 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   const tabInfo = FEED_TABS.find((item) => item.id === tab)!
 
   return (
-    <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] lg:gap-8">
-      <div className="lg:sticky lg:top-28 lg:w-full lg:max-w-52 lg:self-start lg:justify-self-end">
+    // Même largeur que le hero : les deux colonnes latérales ont la même largeur,
+    // pour que le feed reste centré et que les bords s'alignent sur le hero.
+    <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[16rem_minmax(0,1fr)_16rem]">
+      <div className="lg:sticky lg:top-28 lg:self-start">
         <FeedNav
           tab={tab}
           counts={counts}
@@ -528,7 +530,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         )}
       </div>
 
-      <div className="hidden xl:block xl:w-full xl:max-w-[300px] xl:self-start xl:justify-self-start xl:pb-4">
+      <div className="hidden xl:block xl:self-start xl:pb-4">
         <FeedSidebar
           newAgents={newAgents}
           suggestedCreators={suggestedCreators}

@@ -26,6 +26,11 @@ type UserPostsProps = {
   mentionedAgents: Agent[]
   loginNext: string
   empty?: { icon: typeof MessageSquare; message: string }
+  // Quand le parent affiche les mêmes posts ailleurs (onglets du profil), il
+  // garde l'état des likes et des enregistrements et le redonne via `result`.
+  onLikeChange?: (postId: string, liked: boolean) => void
+  savedIds?: Set<string>
+  onSavedChange?: (savedIds: Set<string>) => void
 }
 
 function EmptyState({
@@ -50,15 +55,27 @@ export function UserPosts({
   mentionedAgents,
   loginNext,
   empty,
+  onLikeChange,
+  savedIds: controlledSavedIds,
+  onSavedChange,
 }: UserPostsProps) {
   const router = useRouter()
   const [posts, setPosts] = useState<FeedPost[]>(
     result.status === "ok" ? result.posts : []
   )
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
+  // Nouvelle liste reçue du parent : elle remplace la copie locale.
+  const [source, setSource] = useState(result)
+  if (source !== result) {
+    setSource(result)
+    setPosts(result.status === "ok" ? result.posts : [])
+  }
+  const [localSavedIds, setLocalSavedIds] = useState<Set<string>>(new Set())
+  const savedIds = controlledSavedIds ?? localSavedIds
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => setSavedIds(readSavedPosts()), [])
+  useEffect(() => {
+    if (!controlledSavedIds) setLocalSavedIds(readSavedPosts())
+  }, [controlledSavedIds])
 
   const parsed = useMemo(() => withParsed(posts), [posts])
   const agentsByTag = useMemo(
@@ -111,18 +128,17 @@ export function UserPosts({
   }
 
   function toggleSave(postId: string) {
-    setSavedIds((current) => {
-      const next = new Set(current)
-      if (next.has(postId)) next.delete(postId)
-      else next.add(postId)
-      writeSavedPosts(next)
-      return next
-    })
+    const next = new Set(savedIds)
+    if (next.has(postId)) next.delete(postId)
+    else next.add(postId)
+    writeSavedPosts(next)
+    if (onSavedChange) onSavedChange(next)
+    else setLocalSavedIds(next)
   }
 
   async function toggleLike(post: ParsedFeedPost) {
     const liked = !post.likedByMe
-    const apply = (value: boolean) =>
+    const apply = (value: boolean) => {
       setPosts((current) =>
         current.map((item) =>
           item.id === post.id
@@ -134,6 +150,8 @@ export function UserPosts({
             : item
         )
       )
+      onLikeChange?.(post.id, value)
+    }
     apply(liked)
     const response = await setPostLikeAction(post.id, liked)
     if (!response.ok) {

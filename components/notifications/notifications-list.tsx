@@ -16,10 +16,10 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatTimeAgo } from "@/lib/format/time-ago"
 import { API_GAPS } from "@/lib/api/gaps"
 import {
   isUnread,
+  notificationExcerpt,
   notificationHref,
   NOTIFICATION_FILTERS,
   type AppNotification,
@@ -30,6 +30,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/community/user-avatar"
 import { DevMark } from "@/components/dev/dev-mark"
+import { TimeAgo } from "@/components/shared/time-ago"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -54,29 +55,56 @@ const KIND_ICONS: Record<
   },
 }
 
-function describe(notification: AppNotification): ReactNode {
-  const agent = notification.agent && (
-    <span className="font-mono font-semibold text-foreground">
-      {notification.agent.name}
+function Strong({ children, mono }: { children: ReactNode; mono?: boolean }) {
+  return (
+    <span className={cn("font-semibold text-foreground", mono && "font-mono")}>
+      {children}
     </span>
   )
+}
+
+function describe(notification: AppNotification): ReactNode {
   switch (notification.kind) {
     case "like":
-      return "liked your post"
+      return (
+        <>
+          liked your post <Strong>{notification.post.title}</Strong>
+        </>
+      )
     case "comment":
-      return "replied to your post"
+      return (
+        <>
+          replied to your post <Strong>{notification.post.title}</Strong>
+        </>
+      )
     case "mention":
-      return "mentioned you in a post"
+      return (
+        <>
+          mentioned you in {notification.comment ? "a reply to " : ""}
+          <Strong>{notification.post.title}</Strong>
+        </>
+      )
     case "follow":
       return "started following you"
     case "review":
       return (
         <>
-          rated {agent} {"★".repeat(notification.rating ?? 0)}
+          rated <Strong mono>{notification.agent.name}</Strong>{" "}
+          <span className="text-amber-400">
+            {"★".repeat(notification.review.rating)}
+          </span>
         </>
       )
     case "version":
-      return <>published a new version of {agent}</>
+      return (
+        <>
+          published{" "}
+          {notification.version && (
+            <Strong mono>v{notification.version.replace(/^v/i, "")}</Strong>
+          )}{" "}
+          of <Strong mono>{notification.agent.name}</Strong>
+        </>
+      )
   }
 }
 
@@ -88,6 +116,7 @@ function NotificationRow({
   unread: boolean
 }) {
   const kind = KIND_ICONS[notification.kind]
+  const excerpt = notificationExcerpt(notification)
   return (
     <li>
       <Link
@@ -118,17 +147,15 @@ function NotificationRow({
             </span>{" "}
             {describe(notification)}
           </span>
-          {notification.excerpt && (
+          {excerpt && (
             <span className="line-clamp-2 text-sm text-foreground/80">
-              “{notification.excerpt}”
+              “{excerpt}”
             </span>
           )}
-          <time
-            dateTime={notification.createdAt}
+          <TimeAgo
+            date={notification.createdAt}
             className="font-mono text-xs text-muted-foreground"
-          >
-            {formatTimeAgo(notification.createdAt)}
-          </time>
+          />
         </span>
         {unread && (
           <span

@@ -49,7 +49,7 @@ export function getRecency(updatedAt: string): AgentRecency {
   return "last-month"
 }
 
-function matchesRecency(agent: Agent, selected: string[]) {
+export function matchesRecency(agent: Agent, selected: string[]) {
   if (selected.length === 0) return true
   const recency = getRecency(agent.updated_at)
   return selected.some(
@@ -77,6 +77,16 @@ export function filterAgents(agents: Agent[], filters: MarketplaceFilters) {
     if (!matchesRecency(agent, filters.updates)) return false
     return true
   })
+}
+
+// Agents qui passent tous les filtres sauf ceux de la section `key` : sert à
+// afficher, pour chaque option, le nombre de résultats si on la coche.
+export function facetAgents(
+  agents: Agent[],
+  filters: MarketplaceFilters,
+  key: keyof MarketplaceFilters
+) {
+  return filterAgents(agents, { ...filters, [key]: [] })
 }
 
 export type MarketplaceSort =

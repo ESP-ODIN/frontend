@@ -13,6 +13,7 @@ import { FilterBar } from "@/components/marketplace/filter-bar"
 
 type FilterSheetProps = {
   agents: Agent[]
+  matchingAgents: Agent[]
   filters: MarketplaceFilters
   onChange: (next: MarketplaceFilters) => void
   activeCount: number
@@ -20,6 +21,7 @@ type FilterSheetProps = {
 
 export function FilterSheet({
   agents,
+  matchingAgents,
   filters,
   onChange,
   activeCount,
@@ -65,6 +67,7 @@ export function FilterSheet({
             <FilterBar
               className="w-full"
               agents={agents}
+              matchingAgents={matchingAgents}
               filters={filters}
               onChange={onChange}
             />

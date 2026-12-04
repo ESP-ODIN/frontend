@@ -20,6 +20,7 @@ import { FilterBar } from "@/components/marketplace/filter-bar"
 import { FilterSheet } from "@/components/marketplace/filter-sheet"
 import { SpotlightCard } from "@/components/marketplace/spotlight-card"
 import { SearchBar } from "@/components/marketplace/search-bar"
+import { SortSelect } from "@/components/marketplace/sort-select"
 import { AgentGrid } from "@/components/marketplace/agent-grid"
 import { ScrollReveal } from "@/components/motion/scroll-reveal"
 
@@ -47,9 +48,13 @@ export function MarketplaceBrowser({
     (option) => option.id !== "relevance" || searching
   )
 
+  const matchingAgents = useMemo(
+    () => searchAgents(agents, query, tags, "content"),
+    [agents, query, tags]
+  )
   const filteredAgents = useMemo(
-    () => searchAgents(filterAgents(agents, filters), query, tags),
-    [agents, filters, query, tags]
+    () => filterAgents(matchingAgents, filters),
+    [matchingAgents, filters]
   )
   const spotlightAgents = useMemo(
     () => agents.filter((agent) => agent.spotlight),
@@ -74,11 +79,17 @@ export function MarketplaceBrowser({
   return (
     <div className="flex flex-col gap-10 lg:flex-row">
       <ScrollReveal className="hidden lg:flex">
-        <FilterBar agents={agents} filters={filters} onChange={setFilters} />
+        <FilterBar
+          agents={agents}
+          matchingAgents={matchingAgents}
+          filters={filters}
+          onChange={setFilters}
+        />
       </ScrollReveal>
       <div className="flex min-w-0 flex-2 flex-col gap-6 sm:gap-8">
         <FilterSheet
           agents={agents}
+          matchingAgents={matchingAgents}
           filters={filters}
           onChange={setFilters}
           activeCount={activeCount}
@@ -97,22 +108,11 @@ export function MarketplaceBrowser({
               {filteredAgents.length.toLocaleString("en-US")} agent
               {filteredAgents.length !== 1 && "s"} found
             </p>
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              Sort by
-              <select
-                value={sort}
-                onChange={(event) =>
-                  setChosenSort(event.target.value as MarketplaceSort)
-                }
-                className="h-9 rounded-4xl border border-input bg-input/30 px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {sortOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SortSelect
+              value={sort}
+              options={sortOptions}
+              onChange={setChosenSort}
+            />
           </div>
         </div>
         <AgentGrid agents={sortAgents(filteredAgents, sort)} />
