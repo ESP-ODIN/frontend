@@ -8,10 +8,10 @@ import { getCurrentUser } from "@/lib/auth/current-user"
 import { safeRedirectPath } from "@/lib/auth/redirect"
 import { loginHref, ROUTES } from "@/lib/navigation/routes"
 
-import { CompleteProfileForm } from "@/components/auth/complete-profile/complete-profile-form"
+import { CompleteProfileForm } from "@/components/pages/auth/complete-profile/complete-profile-form"
 import { Logo } from "@/components/layout/logo"
-import { ScrollReveal } from "@/components/motion/scroll-reveal"
-import { SpotlightPanel } from "@/components/motion/spotlight-panel"
+import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
+import { SpotlightPanel } from "@/components/shared/motion/spotlight-panel"
 
 export const metadata: Metadata = {
   title: "Complete your profile — Odin",

@@ -1,6 +1,6 @@
 // Page affichée quand l'agent n'existe pas.
 
-import { NotFoundScreen } from "@/components/status/not-found-screen"
+import { NotFoundScreen } from "@/components/shared/status/not-found-screen"
 
 export default function AgentNotFound() {
   return (

@@ -2,7 +2,7 @@
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
-import { AuroraBackground } from "@/components/motion/aurora-background"
+import { AuroraBackground } from "@/components/shared/motion/aurora-background"
 
 export default function Loading() {
   return (

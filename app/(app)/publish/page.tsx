@@ -10,7 +10,7 @@ import { draftFromAgent, versionTarget } from "@/lib/publish/new-version"
 import { agentHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 
-import { PublishWizard } from "@/components/publish/publish-wizard"
+import { PublishWizard } from "@/components/pages/publish/publish-wizard"
 import { DevMark } from "@/components/dev/dev-mark"
 
 export const metadata: Metadata = {

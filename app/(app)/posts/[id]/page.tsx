@@ -7,7 +7,7 @@ import { getMarketplaceAgents } from "@/lib/api/catalog/agents"
 import { accountDisplay, getCurrentUser } from "@/lib/auth/current-user"
 import { loginHref, postHref } from "@/lib/navigation/routes"
 
-import { PostThread } from "@/components/community/post-thread"
+import { PostThread } from "@/components/pages/post/post-thread"
 
 export const metadata: Metadata = {
   title: "Post — Odin community",

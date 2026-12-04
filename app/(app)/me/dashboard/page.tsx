@@ -11,11 +11,11 @@ import { getCreatorDashboard } from "@/lib/api/catalog/analytics"
 import { ACCOUNT_ROUTES, ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
-import { IconTile } from "@/components/shared/icon-tile"
-import { ScrollReveal } from "@/components/motion/scroll-reveal"
-import { DashboardView } from "@/components/dashboard/dashboard-view"
-import { SubmissionsPanel } from "@/components/profile/submissions-panel"
-import { ProfileSwitch } from "@/components/profile/profile-switch"
+import { IconTile } from "@/components/shared/display/icon-tile"
+import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
+import { DashboardView } from "@/components/pages/dashboard/dashboard-view"
+import { SubmissionsPanel } from "@/components/pages/dashboard/submissions-panel"
+import { ProfileSwitch } from "@/components/pages/profile/profile-switch"
 
 export const metadata: Metadata = {
   title: "Creator dashboard — Odin",

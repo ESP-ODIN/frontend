@@ -9,9 +9,9 @@ import { collectCreators } from "@/lib/agents/creator"
 import { accountDisplay, getCurrentUser } from "@/lib/auth/current-user"
 import { loginHref, ROUTES } from "@/lib/navigation/routes"
 
-import { CommunityHero } from "@/components/community/community-hero"
-import { CommunityFeed } from "@/components/community/community-feed"
-import { FeedSkeleton } from "@/components/community/feed-skeleton"
+import { CommunityHero } from "@/components/pages/community/community-hero"
+import { CommunityFeed } from "@/components/pages/community/feed/community-feed"
+import { FeedSkeleton } from "@/components/shared/social/post/feed-skeleton"
 
 export const metadata: Metadata = {
   title: "Community — Odin",

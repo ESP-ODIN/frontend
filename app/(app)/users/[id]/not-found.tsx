@@ -1,6 +1,6 @@
 // Page affichée quand la personne n'existe pas.
 
-import { NotFoundScreen } from "@/components/status/not-found-screen"
+import { NotFoundScreen } from "@/components/shared/status/not-found-screen"
 
 export default function UserNotFound() {
   return (

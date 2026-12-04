@@ -2,7 +2,7 @@
 
 "use client"
 
-import { ErrorScreen } from "@/components/status/error-screen"
+import { ErrorScreen } from "@/components/shared/status/error-screen"
 
 export default function Error({
   error,
