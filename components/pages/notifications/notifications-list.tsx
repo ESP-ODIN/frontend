@@ -18,12 +18,12 @@ import {
 import { cn } from "@/lib/utils"
 import { API_GAPS } from "@/lib/api/gaps"
 import {
-  isUnread,
   notificationExcerpt,
   notificationHref,
   NOTIFICATION_FILTERS,
   type AppNotification,
   type NotificationKind,
+  type NotificationPost,
 } from "@/lib/social/notifications"
 import { useNotifications } from "@/hooks/use-notifications"
 
@@ -63,25 +63,33 @@ function Strong({ children, mono }: { children: ReactNode; mono?: boolean }) {
   )
 }
 
+function PostTitle({ post }: { post: NotificationPost }) {
+  return post.title ? <Strong>{post.title}</Strong> : <>a deleted post</>
+}
+
 function describe(notification: AppNotification): ReactNode {
   switch (notification.kind) {
     case "like":
       return (
         <>
-          liked your post <Strong>{notification.post.title}</Strong>
+          liked your post <PostTitle post={notification.post} />
         </>
       )
     case "comment":
-      return (
+      return notification.reply ? (
         <>
-          replied to your post <Strong>{notification.post.title}</Strong>
+          replied to your comment on <PostTitle post={notification.post} />
+        </>
+      ) : (
+        <>
+          commented on your post <PostTitle post={notification.post} />
         </>
       )
     case "mention":
       return (
         <>
           mentioned you in {notification.comment ? "a reply to " : ""}
-          <Strong>{notification.post.title}</Strong>
+          <PostTitle post={notification.post} />
         </>
       )
     case "follow":
@@ -110,17 +118,19 @@ function describe(notification: AppNotification): ReactNode {
 
 function NotificationRow({
   notification,
-  unread,
+  onOpen,
 }: {
   notification: AppNotification
-  unread: boolean
+  onOpen: (id: string) => void
 }) {
   const kind = KIND_ICONS[notification.kind]
   const excerpt = notificationExcerpt(notification)
+  const unread = !notification.read
   return (
     <li>
       <Link
         href={notificationHref(notification)}
+        onClick={() => onOpen(notification.id)}
         className={cn(
           "flex gap-3 px-4 py-3.5 transition-colors hover:bg-muted/10",
           unread && "bg-primary/5"
@@ -130,6 +140,7 @@ function NotificationRow({
           <UserAvatar
             seed={notification.actor.id}
             label={notification.actor.label}
+            imageUrl={notification.actor.avatarUrl}
           />
           <span
             className={cn(
@@ -171,11 +182,11 @@ function NotificationRow({
 function Group({
   title,
   items,
-  readAt,
+  onOpen,
 }: {
   title: string
   items: AppNotification[]
-  readAt: number
+  onOpen: (id: string) => void
 }) {
   if (items.length === 0) return null
   return (
@@ -185,11 +196,7 @@ function Group({
       </h2>
       <ol className="divide-y divide-muted/20 overflow-hidden rounded-2xl border border-muted/30 bg-background-100">
         {items.map((item) => (
-          <NotificationRow
-            key={item.id}
-            notification={item}
-            unread={isUnread(item, readAt)}
-          />
+          <NotificationRow key={item.id} notification={item} onOpen={onOpen} />
         ))}
       </ol>
     </section>
@@ -197,7 +204,16 @@ function Group({
 }
 
 export function NotificationsList() {
-  const { items, readAt, unread, markAllRead } = useNotifications()
+  const {
+    items,
+    unread,
+    error,
+    hasMore,
+    loadingMore,
+    loadMore,
+    markRead,
+    markAllRead,
+  } = useNotifications()
   const [filter, setFilter] = useState(NOTIFICATION_FILTERS[0])
   const visible = (items ?? []).filter((item) =>
     filter.kinds.includes(item.kind)
@@ -216,7 +232,7 @@ export function NotificationsList() {
         <div>
           <h1 className="flex items-center gap-2 font-heading text-2xl font-bold text-foreground sm:text-3xl">
             Notifications{" "}
-            <DevMark kind="mock" note={API_GAPS.social.notifications} />
+            <DevMark kind="missing" note={API_GAPS.social.notifications} />
           </h1>
           <p className="mt-1 text-muted-foreground">
             {unread === 0 ? "You're all caught up." : `${unread} unread`}
@@ -255,18 +271,37 @@ export function NotificationsList() {
         ))}
       </div>
 
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       {items === null ? (
         <p className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> Loading…
         </p>
-      ) : visible.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-muted/40 px-4 py-12 text-center text-sm text-muted-foreground">
-          Nothing here yet.
-        </p>
+      ) : visible.length === 0 && !hasMore ? (
+        !error && (
+          <p className="rounded-2xl border border-dashed border-muted/40 px-4 py-12 text-center text-sm text-muted-foreground">
+            Nothing here yet.
+          </p>
+        )
       ) : (
         <>
-          <Group title="Last 24 hours" items={recent} readAt={readAt} />
-          <Group title="Earlier" items={earlier} readAt={readAt} />
+          <Group title="Last 24 hours" items={recent} onOpen={markRead} />
+          <Group title="Earlier" items={earlier} onOpen={markRead} />
+          {hasMore && (
+            <Button
+              variant="outline"
+              className="self-center"
+              disabled={loadingMore}
+              onClick={loadMore}
+            >
+              {loadingMore && <Loader2 className="animate-spin" />}
+              Load more
+            </Button>
+          )}
         </>
       )}
     </>

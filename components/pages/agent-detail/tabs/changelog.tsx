@@ -3,10 +3,9 @@
 import { History } from "lucide-react"
 
 import type { AgentDetail, AgentVersion } from "@/lib/agents/types"
-import { API_GAPS } from "@/lib/api/gaps"
-import { formatSecurityScore } from "@/lib/agents/stats"
+import { formatBytes } from "@/lib/format/bytes"
 
-import { DevMark } from "@/components/dev/dev-mark"
+import { ReviewStatusBadge } from "@/components/shared/agent/review-status-badge"
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
@@ -49,9 +48,17 @@ function VersionEntry({
             {dateFormatter.format(new Date(version.published_at))}
           </span>
         )}
-        {version.security_score !== undefined && (
+        {version.review_status && version.review_status !== "published" && (
+          <ReviewStatusBadge status={version.review_status} />
+        )}
+        {version.is_stable === false && (
+          <span className="rounded-full bg-muted/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+            Pre-release
+          </span>
+        )}
+        {version.size_bytes !== undefined && (
           <span className="text-xs text-muted-foreground">
-            · Security {formatSecurityScore(version.security_score)}
+            · {formatBytes(version.size_bytes)}
           </span>
         )}
       </header>
@@ -69,13 +76,17 @@ function VersionEntry({
 }
 
 export function AgentChangelog({ agent }: { agent: AgentDetail }) {
-  const history = agent.latest_version ? [agent.latest_version] : []
+  const history =
+    agent.versions.length > 0
+      ? agent.versions
+      : agent.latest_version
+        ? [agent.latest_version]
+        : []
 
   if (history.length === 0) {
     return (
       <p className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-border/70 px-4 py-10 text-sm text-muted-foreground">
-        <DevMark kind="missing" note={API_GAPS.catalog.latestVersion} />
-        No version information yet.
+        No version published yet.
       </p>
     )
   }
@@ -85,7 +96,6 @@ export function AgentChangelog({ agent }: { agent: AgentDetail }) {
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <History aria-hidden className="size-4 text-primary" />
         {history.length} version{history.length === 1 ? "" : "s"}
-        <DevMark kind="missing" note={API_GAPS.catalog.versionHistory} />
       </p>
       <ol className="rounded-2xl border border-muted/30 p-5">
         {history.map((version, i) => (

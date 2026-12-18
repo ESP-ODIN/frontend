@@ -6,10 +6,6 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Check, ChevronRight } from "lucide-react"
 
-import {
-  getProfileValues,
-  onProfileChange,
-} from "@/lib/api/auth/account-settings"
 import { getFollowingIds, onFollowsChange } from "@/lib/api/social/follows"
 import { getPinnedAgentIds, onPinsChange } from "@/lib/api/social/pinned-agents"
 import {
@@ -34,34 +30,22 @@ export function ProfileCompletion({
   postsCount,
 }: ProfileCompletionProps) {
   const [state, setState] = useState<{
-    bio: boolean
-    github: boolean
     pinned: boolean
     following: boolean
   } | null>(null)
 
   useEffect(() => {
     async function refresh() {
-      const [values, pins, following] = await Promise.all([
-        getProfileValues(),
+      const [pins, following] = await Promise.all([
         getPinnedAgentIds(userId),
         getFollowingIds(),
       ])
-      setState({
-        bio: Boolean(bio || values.bio),
-        github: Boolean(githubUrl || values.githubUrl),
-        pinned: pins.length > 0,
-        following: following.length > 0,
-      })
+      setState({ pinned: pins.length > 0, following: following.length > 0 })
     }
     void refresh()
-    const unsubscribers = [
-      onProfileChange(refresh),
-      onPinsChange(refresh),
-      onFollowsChange(refresh),
-    ]
+    const unsubscribers = [onPinsChange(refresh), onFollowsChange(refresh)]
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe())
-  }, [userId, bio, githubUrl])
+  }, [userId])
 
   if (!state) return null
 
@@ -69,13 +53,13 @@ export function ProfileCompletion({
     {
       id: "bio",
       label: "Write a short bio",
-      done: state.bio,
+      done: Boolean(bio),
       href: `${ACCOUNT_ROUTES.settings}#profile`,
     },
     {
       id: "github",
       label: "Add your GitHub",
-      done: state.github,
+      done: Boolean(githubUrl),
       href: `${ACCOUNT_ROUTES.settings}#profile`,
     },
     {

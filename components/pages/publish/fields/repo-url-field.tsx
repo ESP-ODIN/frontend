@@ -11,16 +11,14 @@ import {
   ScanSearch,
 } from "lucide-react"
 
-import { scanManifestFromRepo } from "@/lib/api/catalog/manifest-scan"
+import { importRepositoryAction } from "@/lib/publish/actions"
 import { DEFAULT_FORM_DATA } from "@/lib/publish/constants"
 import { isGithubRepoUrlValid } from "@/lib/publish/validation"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FieldShell } from "@/components/pages/publish/fields/field-shell"
 import { usePublishWizard } from "@/components/pages/publish/wizard-context"
-import { DevMark } from "@/components/dev/dev-mark"
 
 type ScanState =
   | { status: "idle" }
@@ -37,9 +35,10 @@ function withDefaults<T extends object>(defaults: T, scanned: Partial<T>): T {
 }
 
 export function RepoUrlField() {
-  const { data, updateSection } = usePublishWizard()
+  const { data, target, updateSection } = usePublishWizard()
   const [scan, setScan] = useState<ScanState>({ status: "idle" })
   const [warnings, setWarnings] = useState<string[]>([])
+  const [manifestFile, setManifestFile] = useState("manifest.toml")
   const { repoUrl, scannedRepoUrl, kind } = data.source
   const isUrlValid = isGithubRepoUrlValid(repoUrl)
   const isScanned = scannedRepoUrl !== "" && scannedRepoUrl === repoUrl
@@ -50,10 +49,18 @@ export function RepoUrlField() {
 
     setScan({ status: "scanning" })
     try {
-      const result = await scanManifestFromRepo(repoUrl)
+      const response = await importRepositoryAction(repoUrl)
+      if (!response.ok) {
+        setScan({ status: "error", message: response.error })
+        return
+      }
+      const result = response.data
       if (!result.found) {
         if (kind === "repository") {
-          updateSection("package", DEFAULT_FORM_DATA.package)
+          updateSection("package", {
+            ...DEFAULT_FORM_DATA.package,
+            ...(target && { name: target.name }),
+          })
           updateSection("run", DEFAULT_FORM_DATA.run)
           updateSection("permissions", DEFAULT_FORM_DATA.permissions)
         }
@@ -68,15 +75,17 @@ export function RepoUrlField() {
       }
 
       const { scanned } = result
+      setManifestFile(result.file)
       updateSection("source", {
         kind: "repository",
         scannedRepoUrl: repoUrl,
         readmeFile: scanned.readmeFile,
       })
-      updateSection(
-        "package",
-        withDefaults(DEFAULT_FORM_DATA.package, scanned.package)
-      )
+      // Nouvelle version : le nom reste celui de l'agent publié.
+      updateSection("package", {
+        ...withDefaults(DEFAULT_FORM_DATA.package, scanned.package),
+        ...(target && { name: target.name }),
+      })
       updateSection("run", withDefaults(DEFAULT_FORM_DATA.run, scanned.run))
       updateSection("permissions", {
         ...withDefaults(DEFAULT_FORM_DATA.permissions, scanned.permissions),
@@ -87,20 +96,17 @@ export function RepoUrlField() {
       })
       setWarnings(result.warnings)
       setScan({ status: "idle" })
-    } catch (error) {
+    } catch {
       setScan({
         status: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to read this repository right now. Please try again.",
+        message: "Unable to read this repository right now. Please try again.",
       })
     }
   }
 
   const formatError =
     repoUrl.length > 0 && !isUrlValid
-      ? "Expected format: https://github.com/org/repo"
+      ? "Expected format: https://github.com/org/repo (or …/tree/branch/folder)"
       : undefined
   const scanError = scan.status === "error" ? scan.message : undefined
 
@@ -110,9 +116,8 @@ export function RepoUrlField() {
         id="repo-url"
         label="GitHub repo link"
         required
-        trailing={<DevMark kind="mock" note={API_GAPS.catalog.manifestScan} />}
         error={formatError ?? scanError}
-        hint="We look for a manifest.toml at the root of the repository. If there is one, it prefills the next steps; otherwise you'll create it with the form. The README will be shown on the agent page."
+        hint="We read the latest commit and look for an odin.toml (or manifest.toml) at the root, or in the folder of a …/tree/branch/folder link. If there is one, it prefills the next steps; otherwise you'll create it with the form. The README will be shown on the agent page."
       >
         <div className="flex gap-2">
           <Input
@@ -159,11 +164,13 @@ export function RepoUrlField() {
           <div className="flex flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
               Repository imported, but no{" "}
+              <span className="font-mono">odin.toml</span> or{" "}
               <span className="font-mono">manifest.toml</span> was found.
             </p>
             <p className="text-xs text-muted-foreground">
               No problem: fill in the next steps and we&apos;ll create the
-              manifest for you. It will be stored on Odin&apos;s side.
+              manifest for you. It is stored with the version on Odin&apos;s
+              side.
             </p>
           </div>
         </div>
@@ -175,8 +182,8 @@ export function RepoUrlField() {
             <CircleCheck className="size-4 shrink-0 text-primary" />
             <span>
               Repository imported with its{" "}
-              <span className="font-mono">manifest.toml</span>: the Package, Run
-              and Permissions steps are prefilled.
+              <span className="font-mono">{manifestFile}</span>: the Package,
+              Run and Permissions steps are prefilled.
             </span>
           </p>
           {warnings.length > 0 && (

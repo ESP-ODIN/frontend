@@ -1,19 +1,15 @@
-// Service marketplace : publication d'un agent et de ses nouvelles versions.
+// Service marketplace : création d'un agent (POST /agents) et publication de ses versions (POST /packages/publish).
 
-import { apiData } from "@/lib/api/http"
+import { apiData, apiRequest } from "@/lib/api/http"
 
 export type CreateAgentRequest = {
   name: string
   category: string
   agent_type: string
   runtime: string
+  runtime_version?: string
   description?: string
   readme_markdown?: string
-  tags: string[]
-  version: string
-  changelog?: string
-  repo_link?: string
-  manifest_toml: string
 }
 
 type CreatedAgent = { id: string; name: string }
@@ -22,28 +18,51 @@ export function createAgent(
   body: CreateAgentRequest,
   token: string
 ): Promise<CreatedAgent> {
-  return apiData<CreatedAgent>("marketplace", "/catalog/agents", {
+  return apiData<CreatedAgent>("marketplace", "/agents", {
     method: "POST",
     body,
     token,
   })
 }
 
-export type CreateVersionRequest = {
+export type PublishPackageRequest = {
+  name: string
   version: string
-  changelog: string
-  readme_markdown?: string
-  manifest_toml: string
+  // https://github.com/<owner>/<repo>, sans branche ni dossier.
+  repo_url: string
+  commit_sha: string
+  // Empreinte de l'archive du commit sur GitHub.
+  sha256: string
+  size_bytes?: number
+  is_stable?: boolean
+  changelog?: string
+  manifest_toml?: string
+  manifest_json?: object
+  subdir?: string
 }
 
-export function createAgentVersion(
-  agentId: string,
-  body: CreateVersionRequest,
+// submitted : analyse demandée ; unavailable : service injoignable, la version
+// reste en attente ; skipped : service non configuré.
+export type PublishSecurityStatus = {
+  status: "submitted" | "unavailable" | "skipped"
+  message: string
+}
+
+type PublishPackageResponse = {
+  data: { id: string; version: string; review_status: string }
+  security: PublishSecurityStatus
+}
+
+// La marketplace demande l'analyse de sécurité avant de répondre : délai plus long.
+const PUBLISH_TIMEOUT_MS = 20_000
+
+export function publishPackage(
+  body: PublishPackageRequest,
   token: string
-): Promise<CreatedAgent> {
-  return apiData<CreatedAgent>(
+): Promise<PublishPackageResponse> {
+  return apiRequest<PublishPackageResponse>(
     "marketplace",
-    `/catalog/agents/${encodeURIComponent(agentId)}/versions`,
-    { method: "POST", body, token }
+    "/packages/publish",
+    { method: "POST", body, token, timeoutMs: PUBLISH_TIMEOUT_MS }
   )
 }

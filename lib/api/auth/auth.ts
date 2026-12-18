@@ -1,6 +1,7 @@
 // Service auth : connexion, inscription, disponibilité, mot de passe.
 
 import { ApiError, apiData, apiRequest } from "@/lib/api/http"
+import type { SessionProfile } from "@/lib/auth/session"
 
 export type AvailabilityField = "email" | "username"
 
@@ -8,7 +9,12 @@ export type AuthResult =
   { ok: true } | { ok: false; error: string; field?: AvailabilityField }
 
 type TokenResult =
-  | { ok: true; token: string; refreshToken?: string }
+  | {
+      ok: true
+      token: string
+      refreshToken?: string
+      profile?: SessionProfile
+    }
   | { ok: false; error: string; field?: AvailabilityField }
 
 export type LoginPayload = { email: string; password: string }
@@ -24,10 +30,32 @@ export type RegisterPayload = {
 
 export type ResetPasswordPayload = { token: string; password: string }
 
+type ApiUser = {
+  id: string
+  username?: string
+  first_name?: string
+  last_name?: string
+  created_at?: string
+}
+
 type ApiTokens = {
   access_token?: string
   token?: string
   refresh_token?: string
+  user?: ApiUser
+}
+
+function toSessionProfile(
+  user: ApiUser | undefined
+): SessionProfile | undefined {
+  if (!user?.id) return undefined
+  return {
+    id: user.id,
+    username: user.username || undefined,
+    firstName: user.first_name || undefined,
+    lastName: user.last_name || undefined,
+    createdAt: user.created_at,
+  }
 }
 
 const ERROR_MESSAGES: Record<number, string> = {
@@ -56,7 +84,12 @@ async function requestTokens(
     })
     const token = tokens?.access_token ?? tokens?.token
     if (!token) return { ok: false, error: UNEXPECTED_ERROR }
-    return { ok: true, token, refreshToken: tokens?.refresh_token }
+    return {
+      ok: true,
+      token,
+      refreshToken: tokens?.refresh_token,
+      profile: toSessionProfile(tokens?.user),
+    }
   } catch (error) {
     if (error instanceof ApiError && error.status === 409) {
       return error.message.includes("username")

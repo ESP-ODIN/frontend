@@ -1,10 +1,12 @@
 // Layout racine : polices, thème, métadonnées globales.
 
 import "./globals.css"
+import { Suspense } from "react"
 import localFont from "next/font/local"
 
 import { ThemeProvider } from "@/components/layout/theme-provider"
 import { ConditionalFooter } from "@/components/layout/footer/conditional-footer"
+import { MarketplaceStatus } from "@/components/layout/footer/marketplace-status"
 import { cn } from "@/lib/utils"
 import { DevMarksScript } from "@/components/dev/dev-marks-script"
 
@@ -59,7 +61,13 @@ export default function RootLayout({
         <ThemeProvider>
           <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
             <div className="flex-1">{children}</div>
-            <ConditionalFooter />
+            <ConditionalFooter
+              status={
+                <Suspense fallback={null}>
+                  <MarketplaceStatus />
+                </Suspense>
+              }
+            />
           </div>
         </ThemeProvider>
       </body>

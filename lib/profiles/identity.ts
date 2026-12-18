@@ -1,12 +1,13 @@
-// Identité d'une personne, assemblée depuis le compte, son profil et ses agents.
+// Identité d'une personne : profil social, compte connecté et agents publiés.
 
 import { cache } from "react"
 
 import type { Agent } from "@/lib/agents/types"
 import { shortCreatorId } from "@/lib/agents/creator"
 import { getCreatorAgents } from "@/lib/api/catalog/agents"
-import { getCreatorProfile } from "@/lib/api/catalog/creators"
+import { getPublicProfile } from "@/lib/api/social/profiles"
 import { getCurrentUser } from "@/lib/auth/current-user"
+import { getSessionToken } from "@/lib/auth/session"
 
 export type ProfileIdentity = {
   id: string
@@ -14,9 +15,13 @@ export type ProfileIdentity = {
   fullName?: string
   bio?: string
   githubUrl?: string
+  avatarUrl?: string
   followersCount?: number
+  followingCount?: number
   joinedAt?: string
   isMe: boolean
+  // Mon profil social existe : bio et GitHub peuvent être modifiés.
+  editable: boolean
   viewerId: string | null
   known: boolean
 }
@@ -36,34 +41,36 @@ type ProfileContext = {
 
 export const getProfileContext = cache(
   async (id: string): Promise<ProfileContext> => {
-    const [agents, profile, account] = await Promise.all([
-      getCreatorAgents(id),
-      getCreatorProfile(id),
+    const [account, token] = await Promise.all([
       getCurrentUser(),
+      getSessionToken(),
+    ])
+    const [agents, profile] = await Promise.all([
+      getCreatorAgents(id).catch(() => [] as Agent[]),
+      getPublicProfile(id, token),
     ])
     const me = account?.id === id ? account : null
-    const fromAgents = agents.find(
-      (agent) => agent.creator_username || agent.creator_name
-    )
 
-    const username =
-      me?.username ?? profile?.username ?? fromAgents?.creator_username
+    const username = profile?.username ?? me?.username
     const fullName =
-      [me?.firstName ?? profile?.firstName, me?.lastName ?? profile?.lastName]
-        .filter(Boolean)
-        .join(" ") || fromAgents?.creator_name
+      profile?.displayName ??
+      me?.displayName ??
+      ([me?.firstName, me?.lastName].filter(Boolean).join(" ") || undefined)
 
     return {
       agents,
       identity: {
         id,
         username,
-        fullName: fullName || undefined,
-        bio: me?.bio ?? profile?.bio,
-        githubUrl: me?.githubUrl ?? profile?.githubUrl,
+        fullName,
+        bio: profile?.bio,
+        githubUrl: profile?.githubUrl,
+        avatarUrl: profile?.avatarUrl,
         followersCount: profile?.followersCount,
+        followingCount: profile?.followingCount,
         joinedAt: me?.createdAt ?? profile?.createdAt,
         isMe: me !== null,
+        editable: me?.profileStatus === "ok",
         viewerId: account?.id ?? null,
         known: Boolean(username || fullName),
       },

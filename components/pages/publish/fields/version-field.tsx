@@ -3,12 +3,10 @@
 "use client"
 
 import { isSemverValid, isVersionNewer } from "@/lib/publish/validation"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { Input } from "@/components/ui/input"
 import { FieldShell } from "@/components/pages/publish/fields/field-shell"
 import { usePublishWizard } from "@/components/pages/publish/wizard-context"
-import { DevMark } from "@/components/dev/dev-mark"
 
 export function VersionField() {
   const { data, updateSection, target } = usePublishWizard()
@@ -28,7 +26,6 @@ export function VersionField() {
       id="version"
       label="Version"
       required
-      trailing={<DevMark kind="missing" note={API_GAPS.publish.notStored} />}
       error={error}
       hint={
         error

@@ -4,7 +4,6 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import type { Agent } from "@/lib/agents/types"
-import { API_GAPS } from "@/lib/api/gaps"
 import { ROUTES } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
@@ -13,7 +12,6 @@ import { SectionHeader } from "@/components/pages/landing/section-header"
 import { TiltCard } from "@/components/shared/motion/tilt-card"
 import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
 import { Magnetic } from "@/components/shared/motion/magnetic"
-import { DevMark } from "@/components/dev/dev-mark"
 
 type FeaturedAgentsProps = {
   agents: Agent[]
@@ -25,14 +23,7 @@ export function FeaturedAgents({ agents }: FeaturedAgentsProps) {
   return (
     <div id="agents" className="flex scroll-mt-28 flex-col items-center gap-10">
       <SectionHeader
-        eyebrow={
-          <>
-            PICKED THIS WEEK{" "}
-            {picked.length === 0 && (
-              <DevMark kind="missing" note={API_GAPS.catalog.spotlight} />
-            )}
-          </>
-        }
+        eyebrow={<>PICKED THIS WEEK</>}
         title="Hand-picked by the registry team."
       />
 

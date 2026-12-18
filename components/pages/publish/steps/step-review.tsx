@@ -6,7 +6,6 @@ import { useMemo, useState } from "react"
 import { Rocket } from "lucide-react"
 
 import { publishAgentAction, publishVersionAction } from "@/lib/publish/actions"
-import { addSubmission } from "@/lib/api/catalog/submissions"
 import { MANIFEST_SOURCE_OPTIONS, WIZARD_STEPS } from "@/lib/publish/constants"
 import {
   buildManifest,
@@ -42,20 +41,10 @@ export function StepReview() {
       const result = target
         ? await publishVersionAction(target.id, manifest)
         : await publishAgentAction(manifest)
-      if (result.ok) {
-        const { name, version, type, category } = manifest.package
-        addSubmission({
-          name,
-          version,
-          type,
-          category,
-          runtime: manifest.run.runtime,
-        })
-        setIsReviewDialogOpen(true)
-      }
+      if (result.ok) setIsReviewDialogOpen(true)
       setSubmission(
         result.ok
-          ? { status: "success", id: result.id, name: result.name }
+          ? { status: "success", ...result.data }
           : { status: "error", message: result.error }
       )
     } catch {
@@ -69,7 +58,7 @@ export function StepReview() {
   return (
     <StepShell
       title="Summary"
-      description="The manifest generated from the form. This is what will be stored on publication."
+      description="The manifest generated from the form, stored with the version. On publication we read the latest commit of the repository on GitHub and its archive fingerprint."
       footer={
         submission.status === "success" ? null : (
           <span className="flex items-center gap-3">
@@ -93,24 +82,18 @@ export function StepReview() {
       <ReviewSection
         title="Submission"
         rows={[
-          {
-            label: "Source",
-            value: (
-              <span className="inline-flex items-center gap-2">
-                {sourceLabel}
-                <DevMark kind="missing" note={API_GAPS.publish.notStored} />
-              </span>
-            ),
-          },
+          { label: "Source", value: sourceLabel },
           {
             label: "README",
-            value: (
+            value: target ? (
               <span className="inline-flex items-center gap-2">
-                <span>
-                  <span className="font-mono">{manifest.package.readme}</span>{" "}
-                  read from the repository
-                </span>
-                <DevMark kind="mock" note={API_GAPS.publish.readme} />
+                Unchanged on the agent page
+                <DevMark kind="missing" note={API_GAPS.publish.readme} />
+              </span>
+            ) : (
+              <span>
+                <span className="font-mono">{manifest.package.readme}</span>{" "}
+                read from the repository
               </span>
             ),
           },

@@ -22,7 +22,7 @@ import {
 } from "@/lib/dashboard/types"
 import { cn } from "@/lib/utils"
 import { API_GAPS } from "@/lib/api/gaps"
-import { averageSecurityScore, formatSecurityScore } from "@/lib/agents/stats"
+import { countSecure } from "@/lib/agents/stats"
 
 import { SelectInput } from "@/components/shared/forms/select-input"
 import { ChartCard } from "@/components/pages/dashboard/charts/chart-card"
@@ -128,7 +128,7 @@ export function DashboardView({ data }: DashboardViewProps) {
   const errors = sumBy(current, "errors")
   const reviews = sumBy(current, "reviews")
   const rating = averageRating(reviews, sumBy(current, "stars"))
-  const securityScore = averageSecurityScore(selected.map(({ agent }) => agent))
+  const secure = countSecure(selected.map(({ agent }) => agent))
   const periodLabel = `previous ${days} days`
 
   const installSeries = buildSeries(
@@ -245,7 +245,7 @@ export function DashboardView({ data }: DashboardViewProps) {
           icon={Boxes}
           label="Published agents"
           value={formatNumber(selected.length)}
-          hint={`Avg. security score: ${formatSecurityScore(securityScore)}`}
+          hint={`${secure} of ${selected.length} marked secure by the review`}
         />
       </div>
 

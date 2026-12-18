@@ -12,18 +12,13 @@ import {
 import { Check, Pencil, Plus, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import {
-  getProfileValues,
-  updateProfile,
-} from "@/lib/api/auth/account-settings"
+import { updateProfileAction } from "@/lib/auth/account-actions"
 import {
   githubLabel,
   isGithubUrlValid,
   normalizeGithubUrl,
 } from "@/lib/profiles/github"
-import { API_GAPS } from "@/lib/api/gaps"
 
-import { DevMark } from "@/components/dev/dev-mark"
 import { GithubIcon } from "@/components/shared/display/brand-icons"
 
 const BIO_MAX = 280
@@ -34,6 +29,8 @@ type InlineProfileFieldProps = {
   field: Field
   value?: string
   isMe: boolean
+  // Faux quand le service social n'a pas de profil pour moi : rien ne peut être enregistré.
+  editable?: boolean
   className?: string
 }
 
@@ -79,9 +76,10 @@ export function InlineProfileField({
   field,
   value: apiValue,
   isMe,
+  editable = true,
   className,
 }: InlineProfileFieldProps) {
-  const [localValue, setLocalValue] = useState<string | undefined>()
+  const [savedValue, setSavedValue] = useState<{ value?: string } | null>(null)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -89,17 +87,11 @@ export function InlineProfileField({
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    if (apiValue || !isMe) return
-    getProfileValues().then((values) =>
-      setLocalValue(values[field] || undefined)
-    )
-  }, [apiValue, isMe, field])
-
-  useEffect(() => {
     if (editing) inputRef.current?.focus()
   }, [editing])
 
-  const value = apiValue ?? localValue
+  const value = savedValue ? savedValue.value : apiValue
+  const canEdit = isMe && editable
   const copy = COPY[field]
 
   function startEditing() {
@@ -119,11 +111,10 @@ export function InlineProfileField({
     const problem = validate(field, next)
     if (problem) return setError(problem)
     setSaving(true)
-    const current = await getProfileValues()
-    const result = await updateProfile({ ...current, [field]: next })
+    const result = await updateProfileAction({ [field]: next })
     setSaving(false)
     if (!result.ok) return setError(result.error)
-    setLocalValue(next || undefined)
+    setSavedValue({ value: next || undefined })
     setEditing(false)
   }
 
@@ -207,17 +198,7 @@ export function InlineProfileField({
         className={cn("group/field inline-flex items-start gap-1.5", className)}
       >
         <Display field={field} value={value} />
-        {isMe && !apiValue && (
-          <DevMark
-            kind="mock"
-            note={
-              field === "githubUrl"
-                ? API_GAPS.account.github
-                : API_GAPS.account.profile
-            }
-          />
-        )}
-        {isMe && (
+        {canEdit && (
           <button
             type="button"
             onClick={startEditing}
@@ -231,7 +212,7 @@ export function InlineProfileField({
     )
   }
 
-  if (!isMe) return null
+  if (!canEdit) return null
 
   return (
     <button

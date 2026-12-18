@@ -71,9 +71,6 @@ export function FeedNav({ tab, counts, onTabChange, followed }: FeedNavProps) {
                   {count}
                 </span>
               )}
-              {item.id === "saved" && (
-                <DevMark kind="mock" note={API_GAPS.social.savedPosts} />
-              )}
             </button>
           )
         })}

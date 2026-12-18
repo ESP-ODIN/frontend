@@ -1,14 +1,11 @@
-// Service social : posts et likes.
+// Service social : posts, likes, favoris et signalements.
 
-import { apiRequest } from "@/lib/api/http"
+import { apiRequest, isApiError } from "@/lib/api/http"
+import type { ReportReason } from "@/lib/social/types"
 
 export type ApiPost = {
   id: string
   author_id: string
-  title?: string | null
-  kind?: string | null
-  tags?: string[] | null
-  agent_ids?: string[] | null
   content: string
   media_url: string | null
   created_at: string
@@ -22,7 +19,16 @@ type ApiLike = {
   created_at: string
 }
 
+type ApiPostBookmark = {
+  id: string
+  post_id: string
+  user_id: string
+  created_at: string
+}
+
 const TIMEOUT_MS = 4000
+// Maximum accepté par l'API pour limit.
+const PAGE_SIZE = 100
 
 function social<T>(
   path: string,
@@ -36,11 +42,31 @@ function social<T>(
   })
 }
 
+function page(limit: number, offset: number): string {
+  return new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  }).toString()
+}
+
 export function getUserPosts(
   userId: string,
-  token: string
+  token: string,
+  limit = PAGE_SIZE,
+  offset = 0
 ): Promise<ApiPost[]> {
-  return social(`/users/${encodeURIComponent(userId)}/posts`, token)
+  return social(
+    `/users/${encodeURIComponent(userId)}/posts?${page(limit, offset)}`,
+    token
+  )
+}
+
+export function getMyPosts(
+  token: string,
+  limit = PAGE_SIZE,
+  offset = 0
+): Promise<ApiPost[]> {
+  return social(`/profiles/me/posts?${page(limit, offset)}`, token)
 }
 
 export function getPost(postId: string, token: string): Promise<ApiPost> {
@@ -54,12 +80,9 @@ export function getPostLikes(
   return social(`/posts/${encodeURIComponent(postId)}/likes`, token)
 }
 
+// Le service social refuse les champs inconnus : seuls content et media_url sont envoyés.
 export type CreatePostRequest = {
-  title: string | null
-  kind: string
   content: string
-  tags: string[]
-  agent_ids: string[]
   media_url?: string
 }
 
@@ -85,5 +108,42 @@ export function likePost(postId: string, token: string): Promise<ApiLike> {
 export function unlikePost(postId: string, token: string): Promise<void> {
   return social(`/posts/${encodeURIComponent(postId)}/likes`, token, {
     method: "DELETE",
+  })
+}
+
+export async function getBookmarkedPostIds(token: string): Promise<string[]> {
+  const { items } = await social<{ items: ApiPostBookmark[] | null }>(
+    "/profiles/me/bookmarks?type=posts",
+    token
+  )
+  return (items ?? []).map((item) => item.post_id)
+}
+
+// 409 : déjà en favori, l'état voulu est atteint.
+export async function bookmarkPost(postId: string, token: string) {
+  try {
+    await social(`/posts/${encodeURIComponent(postId)}/bookmarks`, token, {
+      method: "POST",
+    })
+  } catch (error) {
+    if (!isApiError(error, 409)) throw error
+  }
+}
+
+export function unbookmarkPost(postId: string, token: string): Promise<void> {
+  return social(`/posts/${encodeURIComponent(postId)}/bookmarks`, token, {
+    method: "DELETE",
+  })
+}
+
+export function reportPost(
+  postId: string,
+  reason: ReportReason,
+  details: string | undefined,
+  token: string
+): Promise<void> {
+  return social(`/posts/${encodeURIComponent(postId)}/reports`, token, {
+    method: "POST",
+    body: { reason, ...(details ? { details } : {}) },
   })
 }

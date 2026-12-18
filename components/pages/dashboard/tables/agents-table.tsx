@@ -9,7 +9,6 @@ import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import { API_GAPS } from "@/lib/api/gaps"
 import { agentHref, newVersionHref } from "@/lib/navigation/routes"
-import { formatSecurityScore } from "@/lib/agents/stats"
 
 import { AgentIcon } from "@/components/shared/agent/agent-icon"
 import { AgentTypeBadge } from "@/components/shared/agent/agent-type-badge"
@@ -63,8 +62,7 @@ export function AgentsTable({
                 <DevMark kind="mock" note={API_GAPS.analytics.errors} />
               </th>
               <th scope="col" className="pb-2 pl-4 font-medium">
-                Security{" "}
-                <DevMark kind="missing" note={API_GAPS.catalog.securityScore} />
+                Security
               </th>
               <th scope="col" className="pb-2 text-right font-medium">
                 Updated
@@ -130,15 +128,15 @@ export function AgentsTable({
                   <td className="py-3 pl-4">
                     <span
                       className={
-                        agent.security_score === undefined
-                          ? "text-xs text-muted-foreground"
-                          : "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                        agent.secure
+                          ? "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                          : "text-xs text-muted-foreground"
                       }
                     >
-                      {agent.security_score !== undefined && (
+                      {agent.secure && (
                         <ShieldCheck aria-hidden className="size-3.5" />
                       )}
-                      {formatSecurityScore(agent.security_score)}
+                      {agent.secure ? "Secure" : "Not verified"}
                     </span>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap text-muted-foreground">

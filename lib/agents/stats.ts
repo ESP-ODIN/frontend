@@ -6,16 +6,9 @@ export function countAuthors(agents: Agent[]): number {
   return new Set(agents.map((agent) => agent.creator_id)).size
 }
 
-export function averageSecurityScore(agents: Agent[]): number | null {
-  const scores = agents.flatMap((agent) =>
-    agent.security_score === undefined ? [] : [agent.security_score]
-  )
-  if (scores.length === 0) return null
-  return scores.reduce((sum, score) => sum + score, 0) / scores.length
-}
-
-export function formatSecurityScore(score: number | null | undefined): string {
-  return score === null || score === undefined ? "—" : `${Math.round(score)}%`
+// Agents dont la dernière version a été jugée sûre par la revue de la marketplace.
+export function countSecure(agents: Agent[]): number {
+  return agents.filter((agent) => agent.secure).length
 }
 
 function shuffle<T>(items: T[]): T[] {

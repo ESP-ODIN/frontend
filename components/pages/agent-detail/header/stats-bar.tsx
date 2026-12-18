@@ -1,41 +1,38 @@
 // Chiffres clés de la fiche agent.
 
-import type { Agent } from "@/lib/agents/types"
-import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
+import type { AgentDetail } from "@/lib/agents/types"
+import { formatCompactCount } from "@/lib/format/count"
 import { getRuntimeLabel } from "@/lib/publish/constants"
-import { API_GAPS } from "@/lib/api/gaps"
-import { formatSecurityScore } from "@/lib/agents/stats"
 
 import { AgentRating } from "@/components/shared/agent/agent-rating"
-import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentStatsBarProps = {
-  agent: Agent
+  agent: AgentDetail
+}
+
+// Résultat de la dernière analyse de sécurité (GET /agents/{id}/security).
+function securityLabel(agent: AgentDetail): string {
+  const { security } = agent
+  if (security?.secure || agent.secure)
+    return security?.riskLevel ? `Passed · ${security.riskLevel}` : "Passed"
+  if (security?.reviewStatus === "rejected") return "Rejected"
+  if (security?.reviewStatus === "pending_review" || security?.status)
+    return "In review"
+  return "—"
 }
 
 export function AgentStatsBar({ agent }: AgentStatsBarProps) {
+  const runtime = getRuntimeLabel(agent.runtime)
   const stats = [
     { label: "Installs", value: formatCompactCount(agent.downloads_count) },
+    { label: "Rating", value: <AgentRating agent={agent} /> },
     {
-      label: "Rating",
-      value: <AgentRating agent={agent} />,
-      missing:
-        agent.rating === undefined ? API_GAPS.catalog.reviews : undefined,
+      label: "Runtime",
+      value: agent.runtime_version
+        ? `${runtime} ${agent.runtime_version}`
+        : runtime,
     },
-    {
-      label: "Saves",
-      value: formatOptionalCount(agent.saves_count),
-      missing: API_GAPS.catalog.saves,
-    },
-    { label: "Runtime", value: getRuntimeLabel(agent.runtime) },
-    {
-      label: "Security",
-      value: formatSecurityScore(agent.security_score),
-      missing:
-        agent.security_score === undefined
-          ? API_GAPS.catalog.securityScore
-          : undefined,
-    },
+    { label: "Security", value: securityLabel(agent) },
   ]
 
   return (
@@ -45,10 +42,7 @@ export function AgentStatsBar({ agent }: AgentStatsBarProps) {
           <p className="font-mono text-lg font-bold text-foreground">
             {stat.value}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {stat.label}{" "}
-            {stat.missing && <DevMark kind="missing" note={stat.missing} />}
-          </p>
+          <p className="text-xs text-muted-foreground">{stat.label}</p>
         </div>
       ))}
     </div>

@@ -3,16 +3,24 @@
 "use client"
 
 import Link from "next/link"
-import { AlertCircle, Loader2, ShieldCheck } from "lucide-react"
+import { AlertCircle, AlertTriangle, Loader2, ShieldCheck } from "lucide-react"
 
-import { SECURITY_REVIEW } from "@/lib/publish/constants"
+import type { PublishSecurityStatus } from "@/lib/api/catalog/publish"
 import { ACCOUNT_ROUTES, ROUTES, agentHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
 import { usePublishWizard } from "@/components/pages/publish/wizard-context"
 
+const SECURITY_MESSAGES: Record<PublishSecurityStatus["status"], string> = {
+  submitted: "The security analysis has started.",
+  unavailable:
+    "The security service couldn't be reached: the version stays pending until the analysis runs again.",
+  skipped:
+    "The security analysis isn't set up on this server: the version stays pending review.",
+}
+
 export function PublishResult() {
-  const { submission, setSubmission } = usePublishWizard()
+  const { submission, setSubmission, target } = usePublishWizard()
 
   if (submission.status === "loading") {
     return (
@@ -28,14 +36,32 @@ export function PublishResult() {
       <div className="fx-pop flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
         <ShieldCheck className="size-8 text-primary" />
         <p className="font-heading text-lg font-bold text-foreground">
-          Agent submitted!
+          {target
+            ? `Version ${submission.version} submitted!`
+            : "Agent submitted!"}
         </p>
         <p className="text-sm text-muted-foreground">
-          <span className="font-mono text-foreground">{submission.name}</span>{" "}
-          is going through security review (about{" "}
-          {SECURITY_REVIEW.estimatedDuration}). You&apos;ll get an email as soon
-          as it&apos;s published, or if an issue is found.
+          <span className="font-mono text-foreground">
+            {submission.name}@{submission.version}
+          </span>{" "}
+          is pending review: it will show up on the marketplace once it&apos;s
+          approved.{" "}
+          {SECURITY_MESSAGES[submission.security.status] ??
+            submission.security.message}
         </p>
+        {submission.notices.length > 0 && (
+          <ul className="flex flex-col gap-1 text-left">
+            {submission.notices.map((notice) => (
+              <li
+                key={notice}
+                className="flex items-start gap-2 text-xs text-muted-foreground"
+              >
+                <AlertTriangle className="mt-0.5 size-3 shrink-0 text-primary" />
+                {notice}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="flex flex-wrap justify-center gap-2">
           <Button
             render={<Link href={ACCOUNT_ROUTES.dashboard} />}

@@ -1,4 +1,4 @@
-// Avatar généré d'un utilisateur.
+// Avatar d'un utilisateur : sa photo de profil si elle existe, sinon un dégradé généré.
 
 import { getAgentAvatar } from "@/lib/agents/avatar"
 import { cn } from "@/lib/utils"
@@ -13,6 +13,7 @@ function initials(label: string): string {
 type UserAvatarProps = {
   seed: string
   label: string
+  imageUrl?: string
   size?: "sm" | "md" | "lg" | "xl"
   className?: string
 }
@@ -27,6 +28,7 @@ const SIZES = {
 export function UserAvatar({
   seed,
   label,
+  imageUrl,
   size = "md",
   className,
 }: UserAvatarProps) {
@@ -47,6 +49,15 @@ export function UserAvatar({
       <span className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
         {initials(label)}
       </span>
+      {imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- photo de profil externe, domaine inconnu
+        <img
+          src={imageUrl}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full rounded-full object-cover"
+        />
+      )}
     </span>
   )
 }

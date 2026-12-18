@@ -65,6 +65,8 @@ export function filterFeed(
 
   let result = posts.filter((post) => {
     if (filters.tab === "following" && post.reason !== "following") return false
+    // Un post seulement enregistré (personne hors du fil) n'apparaît que dans Saved.
+    if (filters.tab === "for-you" && post.reason === "saved") return false
     if (filters.tab === "saved" && !filters.savedIds.has(post.id)) return false
     if (filters.kind && post.parsed.kind !== filters.kind) return false
     if (filters.tag && !post.parsed.tags.includes(filters.tag)) return false

@@ -1,73 +1,89 @@
-// Mock : avis sur les agents (note et commentaire), en attendant une route d'avis dans l'API marketplace.
+// Service marketplace : avis sur un agent (note de 1 à 5 et commentaire), un par personne.
 
-import { readMock, writeMock } from "@/lib/api/mock-storage"
+import { cache } from "react"
 
-const STORAGE_KEY = "odin:agent-reviews:v1"
-const CHANGE_EVENT = "odin:reviews-changed"
+import { apiData, apiRequest, isApiError } from "@/lib/api/http"
 
 export type AgentReview = {
   id: string
   agentId: string
   authorId: string
   authorLabel: string
+  authorHandle?: string
+  authorAvatarUrl?: string
   rating: number
   text: string
   createdAt: string
+  updatedAt: string
 }
 
-type ReviewsByAgent = Record<string, AgentReview[]>
-
-export async function getAgentReviews(agentId: string): Promise<AgentReview[]> {
-  const reviews = readMock<ReviewsByAgent>(STORAGE_KEY, {})[agentId] ?? []
-  return [...reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+export type ApiReview = {
+  id: string
+  user_id: string
+  agent_id: string
+  stars: number
+  comment?: string | null
+  created_at: string
+  updated_at: string
 }
 
-export function readReviewSummary(agentId: string): {
-  rating: number
+type ApiReviewList = {
   count: number
-} {
-  const reviews = readMock<ReviewsByAgent>(STORAGE_KEY, {})[agentId] ?? []
-  const total = reviews.reduce((sum, review) => sum + review.rating, 0)
-  return {
-    rating: reviews.length === 0 ? 0 : total / reviews.length,
-    count: reviews.length,
-  }
+  average_stars: number | null
+  data: ApiReview[]
 }
 
-export async function saveReview(
+export type ReviewInput = { stars: number; comment: string }
+
+export const listAgentReviews = cache(
+  async (agentId: string): Promise<ApiReview[]> => {
+    try {
+      const { data } = await apiRequest<ApiReviewList>(
+        "marketplace",
+        `/agents/${encodeURIComponent(agentId)}/reviews`
+      )
+      return data
+    } catch (error) {
+      if (isApiError(error, 400, 404)) return []
+      throw error
+    }
+  }
+)
+
+export function createReview(
   agentId: string,
-  author: { id: string; label: string },
-  input: { rating: number; text: string }
-): Promise<AgentReview> {
-  const all = readMock<ReviewsByAgent>(STORAGE_KEY, {})
-  const review: AgentReview = {
-    id: `${agentId}:${author.id}`,
-    agentId,
-    authorId: author.id,
-    authorLabel: author.label,
-    rating: input.rating,
-    text: input.text.trim(),
-    createdAt: new Date().toISOString(),
-  }
-  all[agentId] = [
-    review,
-    ...(all[agentId] ?? []).filter((item) => item.authorId !== author.id),
-  ]
-  writeMock(STORAGE_KEY, all)
-  window.dispatchEvent(new Event(CHANGE_EVENT))
-  return review
-}
-
-export async function deleteReview(agentId: string, authorId: string) {
-  const all = readMock<ReviewsByAgent>(STORAGE_KEY, {})
-  all[agentId] = (all[agentId] ?? []).filter(
-    (item) => item.authorId !== authorId
+  input: ReviewInput,
+  token: string
+): Promise<ApiReview> {
+  return apiData<ApiReview>(
+    "marketplace",
+    `/agents/${encodeURIComponent(agentId)}/reviews`,
+    { method: "POST", body: input, token }
   )
-  writeMock(STORAGE_KEY, all)
-  window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
-export function onReviewsChange(callback: () => void): () => void {
-  window.addEventListener(CHANGE_EVENT, callback)
-  return () => window.removeEventListener(CHANGE_EVENT, callback)
+// Un commentaire vide efface le commentaire existant.
+export function updateReview(
+  agentId: string,
+  reviewId: string,
+  input: ReviewInput,
+  token: string
+): Promise<ApiReview> {
+  return apiData<ApiReview>(
+    "marketplace",
+    `/agents/${encodeURIComponent(agentId)}/reviews/${encodeURIComponent(reviewId)}`,
+    { method: "PATCH", body: input, token }
+  )
+}
+
+export function deleteReview(
+  agentId: string,
+  reviewId: string,
+  token: string
+): Promise<void> {
+  return apiRequest(
+    "marketplace",
+    `/agents/${encodeURIComponent(agentId)}/reviews/${encodeURIComponent(reviewId)}`,
+    { method: "DELETE", token }
+  )
 }

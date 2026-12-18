@@ -3,17 +3,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Bookmark, MoveDown } from "lucide-react"
+import { MoveDown } from "lucide-react"
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
-import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
+import { formatCompactCount } from "@/lib/format/count"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel } from "@/lib/publish/constants"
 import type { Agent } from "@/lib/agents/types"
 import { creatorLabel } from "@/lib/agents/creator"
 import { agentHref, userHref } from "@/lib/navigation/routes"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { AgentTypeBadge } from "@/components/shared/agent/agent-type-badge"
 import { Button } from "@/components/ui/button"
@@ -22,7 +21,6 @@ import { AuroraBackground } from "@/components/shared/motion/aurora-background"
 import { CopyCommand } from "@/components/shared/motion/copy-command"
 import { Magnetic } from "@/components/shared/motion/magnetic"
 import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
-import { DevMark } from "@/components/dev/dev-mark"
 import { AgentRating } from "@/components/shared/agent/agent-rating"
 
 const ROTATION_INTERVAL_MS = 6000
@@ -107,8 +105,6 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
                   <AgentRating agent={agent} /> •{" "}
                 </>
               )}
-              <Bookmark className="size-4" />{" "}
-              {formatOptionalCount(agent.saves_count, "0")} •{" "}
               <MoveDown className="size-4" />{" "}
               {formatCompactCount(agent.downloads_count)} installs by{" "}
               <Link
@@ -117,8 +113,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               >
                 {creatorLabel(agent)}
               </Link>{" "}
-              • Updated {formatTimeAgo(agent.updated_at)}{" "}
-              <DevMark kind="missing" note={API_GAPS.catalog.saves} />
+              • Updated {formatTimeAgo(agent.updated_at)}
             </p>
 
             <CopyCommand
@@ -136,15 +131,7 @@ export function SpotlightCard({ agents }: SpotlightCardProps) {
               <dd>{agent.name}</dd>
 
               <dt className="text-[#F6F1E6]/40">Version</dt>
-              <dd>
-                {agent.version ?? "—"}{" "}
-                {!agent.version && (
-                  <DevMark
-                    kind="missing"
-                    note={API_GAPS.catalog.latestVersion}
-                  />
-                )}
-              </dd>
+              <dd>{agent.version ?? "—"}</dd>
 
               <dt className="text-[#F6F1E6]/40">Type</dt>
               <dd>

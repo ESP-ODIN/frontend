@@ -2,6 +2,8 @@
 
 import type { AgentReview } from "@/lib/api/catalog/reviews"
 
+export type { AgentReview }
+
 export const MAX_RATING = 5
 export const MAX_REVIEW_LENGTH = 1000
 

@@ -1,14 +1,15 @@
 // En-tête de la fiche agent : nom, version, créateur.
 
+import { BadgeCheck } from "lucide-react"
+
 import type { AgentDetail } from "@/lib/agents/types"
 import { formatTimeAgo } from "@/lib/format/time-ago"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { CreatorLink } from "@/components/shared/agent/creator-link"
 import { FollowButton } from "@/components/shared/social/follow-button"
 import { AgentIcon } from "@/components/shared/agent/agent-icon"
+import { ReviewStatusBadge } from "@/components/shared/agent/review-status-badge"
 import { Badge } from "@/components/ui/badge"
-import { DevMark } from "@/components/dev/dev-mark"
 
 type AgentHeaderProps = {
   agent: AgentDetail
@@ -29,8 +30,13 @@ export function AgentHeader({ agent, isLoggedIn, viewerId }: AgentHeaderProps) {
             {agent.name}
           </h1>
           <Badge variant="outline">{agent.version ?? "—"}</Badge>
-          {!agent.version && (
-            <DevMark kind="missing" note={API_GAPS.catalog.latestVersion} />
+          {agent.publication_status !== "published" && (
+            <ReviewStatusBadge status={agent.publication_status} />
+          )}
+          {agent.spotlight && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+              <BadgeCheck className="size-3.5" /> Official pick
+            </span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">

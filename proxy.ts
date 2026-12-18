@@ -7,6 +7,7 @@ import {
   REFRESH_COOKIE,
   SESSION_COOKIE,
   SESSION_COOKIE_OPTIONS,
+  SESSION_COOKIES,
 } from "@/lib/auth/session-cookies"
 import { updateSession, type SessionUpdate } from "@/lib/auth/session-refresh"
 import { safeRedirectPath } from "@/lib/auth/redirect"
@@ -19,8 +20,7 @@ function applyToRequest(request: NextRequest, update: SessionUpdate) {
     request.cookies.set(SESSION_COOKIE, update.token)
     request.cookies.set(REFRESH_COOKIE, update.refreshToken)
   } else if (update.status === "signed-out") {
-    request.cookies.delete(SESSION_COOKIE)
-    request.cookies.delete(REFRESH_COOKIE)
+    for (const name of SESSION_COOKIES) request.cookies.delete(name)
   }
 }
 
@@ -33,8 +33,7 @@ function applyToResponse(response: NextResponse, update: SessionUpdate) {
       SESSION_COOKIE_OPTIONS
     )
   } else if (update.status === "signed-out") {
-    response.cookies.delete(SESSION_COOKIE)
-    response.cookies.delete(REFRESH_COOKIE)
+    for (const name of SESSION_COOKIES) response.cookies.delete(name)
   }
   return response
 }

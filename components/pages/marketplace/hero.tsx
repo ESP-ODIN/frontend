@@ -1,15 +1,10 @@
 // En-tête de la marketplace avec ses chiffres.
 
 import type { Agent } from "@/lib/agents/types"
-import {
-  averageSecurityScore,
-  countAuthors,
-  formatSecurityScore,
-} from "@/lib/agents/stats"
-import { API_GAPS } from "@/lib/api/gaps"
+import { countAuthors, countSecure } from "@/lib/agents/stats"
+import { formatCompactCount } from "@/lib/format/count"
 
 import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
-import { DevMark } from "@/components/dev/dev-mark"
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -35,14 +30,17 @@ export function Hero({ agents }: HeroProps) {
       label: "This week",
     },
     {
-      value: "14.2M",
-      label: "Installs / Month",
-      mock: API_GAPS.catalog.monthlyInstalls,
+      value: formatCompactCount(
+        agents.reduce((sum, agent) => sum + agent.downloads_count, 0)
+      ),
+      label: "Installs",
     },
     {
-      value: formatSecurityScore(averageSecurityScore(agents)),
-      label: "Avg. security score",
-      missing: API_GAPS.catalog.securityScore,
+      value:
+        agents.length === 0
+          ? "—"
+          : `${Math.round((countSecure(agents) / agents.length) * 100)}%`,
+      label: "Marked secure",
     },
   ]
 
@@ -73,13 +71,7 @@ export function Hero({ agents }: HeroProps) {
           >
             <p className="text-xl font-bold whitespace-nowrap">{stat.value}</p>
             <p className="text-sm whitespace-nowrap text-foreground/60">
-              {stat.label}{" "}
-              {"mock" in stat && stat.mock && (
-                <DevMark kind="mock" note={stat.mock} />
-              )}
-              {"missing" in stat && stat.missing && (
-                <DevMark kind="missing" note={stat.missing} />
-              )}
+              {stat.label}
             </p>
           </div>
         ))}

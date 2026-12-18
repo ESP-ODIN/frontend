@@ -20,19 +20,25 @@ import {
   completeOAuthProfile,
   type CompleteProfilePayload,
 } from "@/lib/api/auth/oauth"
+import { logout } from "@/lib/api/auth/account"
 import { ApiUnavailableError, isApiError } from "@/lib/api/http"
 import {
   validateBirthDate,
   validateUsername,
 } from "@/lib/auth/profile-validation"
-import { clearSession, getSessionToken, setSession } from "@/lib/auth/session"
+import {
+  clearSession,
+  getRefreshToken,
+  getSessionToken,
+  setSession,
+} from "@/lib/auth/session"
 import { ROUTES } from "@/lib/navigation/routes"
 
 export async function loginAction(payload: LoginPayload): Promise<AuthResult> {
   const result = await login(payload)
   if (!result.ok) return result
 
-  await setSession(result.token, result.refreshToken)
+  await setSession(result.token, result.refreshToken, result.profile)
   return { ok: true }
 }
 
@@ -47,14 +53,25 @@ export async function registerAction(
     password: payload.password,
   })
   if (session.ok) {
-    await setSession(session.token, session.refreshToken)
+    await setSession(
+      session.token,
+      session.refreshToken,
+      session.profile ?? result.profile
+    )
   } else {
-    await setSession(result.token)
+    await setSession(result.token, undefined, result.profile)
   }
   return { ok: true }
 }
 
-export async function logoutAction(): Promise<void> {
+// Révoque le refresh token côté API (ou tous, "everywhere"), puis efface les cookies.
+export async function logoutAction(everywhere = false): Promise<void> {
+  const [token, refreshToken] = await Promise.all([
+    getSessionToken(),
+    getRefreshToken(),
+  ])
+  if (token && refreshToken)
+    await logout(refreshToken, token, everywhere).catch(() => undefined)
   await clearSession()
   redirect(ROUTES.home)
 }

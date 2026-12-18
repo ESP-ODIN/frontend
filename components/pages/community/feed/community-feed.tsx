@@ -20,12 +20,12 @@ import {
   type FeedTab,
   type ParsedFeedPost,
 } from "@/lib/social/feed"
-import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
 import {
   createPostAction,
   deletePostAction,
   loadFeedAction,
   setPostLikeAction,
+  setPostSavedAction,
 } from "@/lib/social/actions"
 import type {
   FeedPost,
@@ -83,12 +83,14 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
       source: "api",
       posts: [],
       meId: me.id,
+      savedIds: [],
       notice: "Unable to load the feed.",
     }))
     if (id !== loadId.current) return
     setFollowedIds(followed)
     setResult(next)
     setPosts(next.posts)
+    setSavedIds(new Set(next.savedIds))
   }, [me.id])
 
   useEffect(() => {
@@ -103,7 +105,6 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
   }, [])
 
   useEffect(() => {
-    setSavedIds(readSavedPosts())
     void load()
   }, [load])
 
@@ -207,7 +208,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
 
   const counts = useMemo(
     () => ({
-      "for-you": parsed.length,
+      "for-you": parsed.filter((post) => post.reason !== "saved").length,
       following: parsed.filter((post) => post.reason === "following").length,
       saved: parsed.filter((post) => savedIds.has(post.id)).length,
     }),
@@ -252,14 +253,22 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  function toggleSave(postId: string) {
-    setSavedIds((current) => {
-      const next = new Set(current)
-      if (next.has(postId)) next.delete(postId)
-      else next.add(postId)
-      writeSavedPosts(next)
-      return next
-    })
+  async function toggleSave(postId: string) {
+    const saved = !savedIds.has(postId)
+    const apply = (value: boolean) =>
+      setSavedIds((current) => {
+        const next = new Set(current)
+        if (value) next.add(postId)
+        else next.delete(postId)
+        return next
+      })
+    apply(saved)
+    if (isDemo || postId.startsWith("local-")) return
+    const response = await setPostSavedAction(postId, saved)
+    if (!response.ok) {
+      apply(!saved)
+      setError(response.error)
+    }
   }
 
   function patchPost(postId: string, patch: (post: FeedPost) => FeedPost) {
@@ -296,6 +305,7 @@ export function CommunityFeed({ me, agents, creators }: CommunityFeedProps) {
         createdAt: new Date().toISOString(),
         likeCount: 0,
         likedByMe: false,
+        commentCount: 0,
         reason: "mine",
       }
       setPosts((current) => [local, ...current])

@@ -51,7 +51,12 @@ export function ProfileHeader({
   return (
     <ScrollReveal className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-left">
-        <UserAvatar seed={identity.id} label={title} size="xl" />
+        <UserAvatar
+          seed={identity.id}
+          label={title}
+          imageUrl={identity.avatarUrl}
+          size="xl"
+        />
 
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -59,7 +64,7 @@ export function ProfileHeader({
               <h1 className="flex items-center justify-center gap-2 font-heading text-2xl font-bold text-foreground sm:justify-start sm:text-3xl">
                 <span className="truncate">{title}</span>
                 {!identity.known && (
-                  <DevMark kind="missing" note={API_GAPS.account.identity} />
+                  <DevMark kind="missing" note={API_GAPS.social.profile} />
                 )}
               </h1>
               {handle && (
@@ -107,6 +112,7 @@ export function ProfileHeader({
               field="githubUrl"
               value={identity.githubUrl}
               isMe={identity.isMe && !visitorView}
+              editable={identity.editable}
             />
           </div>
 
@@ -114,6 +120,7 @@ export function ProfileHeader({
             field="bio"
             value={identity.bio}
             isMe={identity.isMe && !visitorView}
+            editable={identity.editable}
             className="max-w-2xl"
           />
 

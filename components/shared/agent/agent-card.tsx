@@ -1,10 +1,10 @@
 // Carte d'un agent dans les grilles de la marketplace.
 
 import Link from "next/link"
-import { ArrowRight, Bookmark, Download } from "lucide-react"
+import { ArrowRight, Download } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatCompactCount, formatOptionalCount } from "@/lib/format/count"
+import { formatCompactCount } from "@/lib/format/count"
 import { limitTags } from "@/lib/agents/tags"
 import type { Agent } from "@/lib/agents/types"
 import { agentHref } from "@/lib/navigation/routes"
@@ -85,9 +85,9 @@ export function AgentCard({
         </div>
         <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           <AgentRating agent={agent} />
-          <span className="flex items-center gap-1" title="Saves">
-            <Bookmark className="size-3" />
-            {formatOptionalCount(agent.saves_count, "0")}
+          <span className="flex items-center gap-1" title="Installs">
+            <Download className="size-3" />
+            {formatCompactCount(agent.downloads_count)}
           </span>
         </div>
         <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -159,10 +159,6 @@ export function AgentCard({
           <div className="mt-auto flex items-center justify-between border-t border-muted/40 pt-4">
             <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
               <AgentRating agent={agent} />
-              <span className="flex items-center gap-1" title="Saves">
-                <Bookmark className="size-3.5" />
-                {formatOptionalCount(agent.saves_count, "0")}
-              </span>
               <span className="flex items-center gap-1">
                 <Download className="size-3.5" />
                 {formatCompactCount(agent.downloads_count)}

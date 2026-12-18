@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils"
 import type { Agent } from "@/lib/agents/types"
 import { getFollowingIds } from "@/lib/api/social/follows"
 import { loadFeedAction } from "@/lib/social/actions"
-import { readSavedPosts } from "@/lib/api/social/saved-posts"
 import type { FeedPost, FeedResult } from "@/lib/social/types"
 import type { UserPostsResult } from "@/lib/social/user-posts"
 import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
@@ -47,6 +46,7 @@ const FEED_ERROR: FeedResult = {
   source: "api",
   posts: [],
   meId: null,
+  savedIds: [],
   notice: "Unable to load these posts.",
 }
 
@@ -87,7 +87,9 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
     posts.status === "ok" ? posts.posts : []
   )
   const [feed, setFeed] = useState<FeedResult | null>(null)
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
+  const [savedIds, setSavedIds] = useState<Set<string>>(
+    () => new Set(posts.status === "ok" ? posts.savedIds : [])
+  )
 
   const [cachedCounts, setCachedCounts] = useState<CachedCounts>({})
 
@@ -99,7 +101,7 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
       const followed = await getFollowingIds()
       const result = await loadFeedAction(followed).catch(() => FEED_ERROR)
       if (cancelled) return
-      setSavedIds(readSavedPosts())
+      if (result.source === "api") setSavedIds(new Set(result.savedIds))
       setFeed(result)
     })()
     return () => {
@@ -124,8 +126,12 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
     return [...byId.values()]
   }, [myPosts, feed])
 
+  // Les favoris sont passés à part (savedIds) : la liste ne change pas quand on en ajoute un.
   const postsResult = useMemo<UserPostsResult>(
-    () => (posts.status === "ok" ? { status: "ok", posts: myPosts } : posts),
+    () =>
+      posts.status === "ok"
+        ? { status: "ok", posts: myPosts, savedIds: [] }
+        : posts,
     [posts, myPosts]
   )
 
@@ -140,6 +146,7 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
         posts: known.filter((post) =>
           current === "liked" ? post.likedByMe : savedIds.has(post.id)
         ),
+        savedIds: [...savedIds],
       }
     }
     return { liked: listFor("liked"), saved: listFor("saved") }
@@ -215,15 +222,8 @@ export function MyPosts({ viewerId, posts, mentionedAgents }: MyPostsProps) {
             )
           })}
         </div>
-        {view !== "posts" && (
-          <DevMark
-            kind="mock"
-            note={
-              view === "liked"
-                ? API_GAPS.social.likedPosts
-                : API_GAPS.social.savedPosts
-            }
-          />
+        {view === "liked" && (
+          <DevMark kind="missing" note={API_GAPS.social.likedPosts} />
         )}
       </div>
 

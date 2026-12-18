@@ -27,11 +27,11 @@ import {
 } from "@/lib/social/content"
 import type { ParsedFeedPost } from "@/lib/social/feed"
 import type { PostKind } from "@/lib/social/types"
+import { reportPostAction } from "@/lib/social/actions"
 import { agentHref, postHref } from "@/lib/navigation/routes"
 import { API_GAPS } from "@/lib/api/gaps"
 import { copyText } from "@/lib/clipboard"
 import { usePeople } from "@/hooks/use-people"
-import { useComments } from "@/hooks/use-comments"
 
 import { useExplosion } from "@/components/shared/motion/explosion-burst"
 import { SpotlightPanel } from "@/components/shared/motion/spotlight-panel"
@@ -40,6 +40,7 @@ import { DevMark } from "@/components/dev/dev-mark"
 import { CodeBlock } from "@/components/shared/display/code-block"
 import { AgentEmbed } from "@/components/shared/social/post/agent-embed"
 import { ProfileHoverCard } from "@/components/shared/social/post/profile-hover-card"
+import { ReportOptions } from "@/components/shared/social/report-options"
 import { TimeAgo } from "@/components/shared/display/time-ago"
 
 const KIND_STYLES: Record<Exclude<PostKind, "general">, string> = {
@@ -228,7 +229,7 @@ export function PostCard({
 }: PostCardProps) {
   const { parsed } = post
   const [expanded, setExpanded] = useState(standalone)
-  const comments = useComments(post.id)
+  const commentCount = post.commentCount
   const [copied, setCopied] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -251,6 +252,7 @@ export function PostCard({
   )
   const isLong = parsed.body.length > CLAMP_LENGTH
   const isDemoAuthor = post.author.id.startsWith("demo-")
+  const canReport = !isMine && !isDemoAuthor && !post.id.startsWith("local-")
   const [embeddedAgent, ...otherAgents] = agents
 
   useEffect(() => {
@@ -332,21 +334,22 @@ export function PostCard({
           "border-muted/30"
         )}
       >
-        {post.reason !== "mine" && !standalone && (
-          <p className="-mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-            {post.reason === "following" ? (
-              <>
-                <UserCheck className="size-3.5 text-blue-500" /> You follow{" "}
-                {post.author.label}
-              </>
-            ) : (
-              <>
-                <Sparkles className="size-3.5 text-primary" /> Suggested for you
-                · popular creator
-              </>
-            )}
-          </p>
-        )}
+        {(post.reason === "following" || post.reason === "recommended") &&
+          !standalone && (
+            <p className="-mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              {post.reason === "following" ? (
+                <>
+                  <UserCheck className="size-3.5 text-blue-500" /> You follow{" "}
+                  {post.author.label}
+                </>
+              ) : (
+                <>
+                  <Sparkles className="size-3.5 text-primary" /> Suggested for
+                  you · popular creator
+                </>
+              )}
+            </p>
+          )}
 
         <header className="flex items-start gap-3">
           {!isDemoAuthor ? (
@@ -357,7 +360,11 @@ export function PostCard({
               viewerId={viewerId}
               className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <UserAvatar seed={post.author.id} label={post.author.label} />
+              <UserAvatar
+                seed={post.author.id}
+                label={post.author.label}
+                imageUrl={post.author.avatarUrl}
+              />
               {author}
             </ProfileHoverCard>
           ) : (
@@ -380,7 +387,7 @@ export function PostCard({
                 {kind.label}
               </button>
             )}
-            {isMine && (
+            {(isMine || canReport) && (
               <div ref={menuRef} className="relative">
                 <button
                   type="button"
@@ -392,17 +399,28 @@ export function PostCard({
                   <MoreHorizontal className="size-4" />
                 </button>
                 {menuOpen && (
-                  <div className="absolute top-9 right-0 z-20 w-44 animate-in rounded-xl border border-muted/30 bg-background-100 p-1 shadow-xl duration-150 fade-in-0 zoom-in-95">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        confirmDelete ? handleDelete() : setConfirmDelete(true)
-                      }
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
-                    >
-                      <Trash2 className="size-4" />
-                      {confirmDelete ? "Click to confirm" : "Delete post"}
-                    </button>
+                  <div className="absolute top-9 right-0 z-20 w-56 animate-in rounded-xl border border-muted/30 bg-background-100 p-1 shadow-xl duration-150 fade-in-0 zoom-in-95">
+                    {isMine ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          confirmDelete
+                            ? handleDelete()
+                            : setConfirmDelete(true)
+                        }
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+                      >
+                        <Trash2 className="size-4" />
+                        {confirmDelete ? "Click to confirm" : "Delete post"}
+                      </button>
+                    ) : (
+                      <ReportOptions
+                        onReport={async (reason) => {
+                          const result = await reportPostAction(post.id, reason)
+                          return result.ok ? null : result.error
+                        }}
+                      />
+                    )}
                   </div>
                 )}
               </div>
@@ -506,20 +524,28 @@ export function PostCard({
           {standalone ? (
             <span className="inline-flex h-8 items-center gap-1.5 px-3 font-mono text-xs text-muted-foreground [&_svg]:size-4">
               <MessageCircle />
-              <span className="tabular-nums">
-                {formatCompactCount(comments.length)}
-              </span>
+              {commentCount !== undefined && (
+                <span className="tabular-nums">
+                  {formatCompactCount(commentCount)}
+                </span>
+              )}
             </span>
           ) : (
             <Link
               href={`${postHref(post.id)}#comments`}
-              aria-label={`Comments (${comments.length})`}
+              aria-label={
+                commentCount !== undefined
+                  ? `Comments (${commentCount})`
+                  : "Comments"
+              }
               className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-xs text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4"
             >
               <MessageCircle />
-              <span className="tabular-nums">
-                {formatCompactCount(comments.length)}
-              </span>
+              {commentCount !== undefined && (
+                <span className="tabular-nums">
+                  {formatCompactCount(commentCount)}
+                </span>
+              )}
             </Link>
           )}
 

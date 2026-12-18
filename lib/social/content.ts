@@ -4,6 +4,7 @@ import type { PostFields, PostKind } from "@/lib/social/types"
 
 export const MAX_POST_LENGTH = 2000
 export const MAX_TITLE_LENGTH = 140
+export const MAX_COMMENT_LENGTH = 2000
 const MAX_MEDIA_URL_LENGTH = 255
 
 export const POST_KINDS: {

@@ -2,6 +2,7 @@
 
 import type { AgentDetail } from "@/lib/agents/types"
 import type { CategoryId } from "@/lib/agents/categories"
+import { versionSource } from "@/lib/agents/source"
 import { DEFAULT_FORM_DATA } from "@/lib/publish/constants"
 import type { PublishFormData, RuntimeId } from "@/lib/publish/types"
 
@@ -19,9 +20,20 @@ export function versionTarget(agent: AgentDetail): VersionTarget {
   }
 }
 
+// Dépôt de la dernière version, sur sa branche par défaut (HEAD) plutôt que sur l'ancien commit.
+function latestRepoUrl(agent: AgentDetail): string {
+  const latest = agent.latest_version
+  const source = versionSource(latest?.repo_link, latest?.subdir)
+  if (!source) return ""
+  return latest?.subdir
+    ? `${source.repoUrl}/tree/HEAD/${latest.subdir}`
+    : source.repoUrl
+}
+
 export function draftFromAgent(agent: AgentDetail): PublishFormData {
   return {
     ...DEFAULT_FORM_DATA,
+    source: { ...DEFAULT_FORM_DATA.source, repoUrl: latestRepoUrl(agent) },
     package: {
       ...DEFAULT_FORM_DATA.package,
       name: agent.name,

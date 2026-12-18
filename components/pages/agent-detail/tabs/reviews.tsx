@@ -2,23 +2,23 @@
 
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { MessageSquareText, Trash2 } from "lucide-react"
 
-import { MAX_REVIEW_LENGTH, summarizeReviews } from "@/lib/agents/reviews"
 import {
-  deleteReview,
-  getAgentReviews,
-  saveReview,
+  MAX_REVIEW_LENGTH,
+  summarizeReviews,
   type AgentReview,
-} from "@/lib/api/catalog/reviews"
-import { API_GAPS } from "@/lib/api/gaps"
+} from "@/lib/agents/reviews"
+import {
+  deleteReviewAction,
+  saveReviewAction,
+} from "@/lib/agents/review-actions"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { agentHref, loginHref, userHref } from "@/lib/navigation/routes"
 
 import { UserAvatar } from "@/components/shared/social/user-avatar"
-import { DevMark } from "@/components/dev/dev-mark"
 import { StarRating } from "@/components/pages/agent-detail/star-rating"
 import { Button } from "@/components/ui/button"
 
@@ -27,21 +27,17 @@ type Viewer = { id: string; label: string }
 type AgentReviewsProps = {
   agentId: string
   viewer: Viewer | null
+  initialReviews: AgentReview[] | null
   requestedRating?: { rating: number; at: number } | null
 }
 
 export function AgentReviews({
   agentId,
   viewer,
+  initialReviews,
   requestedRating,
 }: AgentReviewsProps) {
-  const [reviews, setReviews] = useState<AgentReview[] | null>(null)
-
-  useEffect(() => {
-    getAgentReviews(agentId).then(setReviews)
-  }, [agentId])
-
-  if (!reviews) return null
+  const [reviews, setReviews] = useState<AgentReview[]>(initialReviews ?? [])
 
   const summary = summarizeReviews(reviews)
   const mine = viewer
@@ -51,11 +47,15 @@ export function AgentReviews({
 
   return (
     <div className="flex flex-col gap-8">
+      {initialReviews === null && (
+        <p className="rounded-xl bg-amber-400/10 px-4 py-2.5 text-sm text-amber-800 dark:text-amber-300">
+          The reviews couldn&apos;t be loaded from the marketplace right now.
+        </p>
+      )}
       <div className="grid gap-6 rounded-2xl border border-muted/30 p-5 sm:grid-cols-[auto_1fr] sm:gap-10">
         <div className="flex flex-col items-center justify-center gap-1 sm:items-start">
-          <p className="flex items-center gap-2 font-heading text-4xl font-bold text-foreground">
+          <p className="font-heading text-4xl font-bold text-foreground">
             {summary.count ? summary.average.toFixed(1) : "—"}
-            <DevMark kind="mock" note={API_GAPS.catalog.reviews} />
           </p>
           <StarRating value={summary.average} />
           <p className="text-sm text-muted-foreground">
@@ -91,17 +91,16 @@ export function AgentReviews({
           key={`${mine?.id ?? "new"}-${requestedRating?.at ?? 0}`}
           requestedRating={requestedRating?.rating}
           agentId={agentId}
-          viewer={viewer}
           existing={mine}
           onSaved={(review) =>
             setReviews((current) => [
               review,
-              ...(current ?? []).filter((item) => item.authorId !== viewer.id),
+              ...current.filter((item) => item.authorId !== review.authorId),
             ])
           }
           onDeleted={() =>
             setReviews((current) =>
-              (current ?? []).filter((item) => item.authorId !== viewer.id)
+              current.filter((item) => item.authorId !== viewer.id)
             )
           }
         />
@@ -140,10 +139,17 @@ export function AgentReviews({
 }
 
 function ReviewItem({ review }: { review: AgentReview }) {
+  // Plus d'une seconde d'écart : modifié après coup.
+  const edited =
+    Date.parse(review.updatedAt) - Date.parse(review.createdAt) > 1000
   return (
     <li className="flex gap-3 py-4">
       <Link href={userHref(review.authorId)}>
-        <UserAvatar seed={review.authorId} label={review.authorLabel} />
+        <UserAvatar
+          seed={review.authorId}
+          label={review.authorLabel}
+          imageUrl={review.authorAvatarUrl}
+        />
       </Link>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
@@ -156,6 +162,7 @@ function ReviewItem({ review }: { review: AgentReview }) {
           <StarRating value={review.rating} />
           <span className="text-xs text-muted-foreground">
             {formatTimeAgo(review.createdAt)}
+            {edited && " · edited"}
           </span>
         </p>
         {review.text && (
@@ -170,14 +177,12 @@ function ReviewItem({ review }: { review: AgentReview }) {
 
 function ReviewForm({
   agentId,
-  viewer,
   existing,
   requestedRating,
   onSaved,
   onDeleted,
 }: {
   agentId: string
-  viewer: Viewer
   existing?: AgentReview
   requestedRating?: number
   onSaved: (review: AgentReview) => void
@@ -189,18 +194,36 @@ function ReviewForm({
     !existing || requestedRating !== undefined
   )
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function submit() {
     if (!rating) return
     setSaving(true)
-    const review = await saveReview(agentId, viewer, { rating, text })
+    setError(null)
+    const result = await saveReviewAction(
+      agentId,
+      { rating, text },
+      existing?.id
+    )
     setSaving(false)
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
     setEditing(false)
-    onSaved(review)
+    onSaved(result.data)
   }
 
   async function remove() {
-    await deleteReview(agentId, viewer.id)
+    if (!existing) return
+    setSaving(true)
+    setError(null)
+    const result = await deleteReviewAction(agentId, existing.id)
+    setSaving(false)
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
     onDeleted()
   }
 
@@ -210,8 +233,9 @@ function ReviewForm({
         <ul>
           <ReviewItem review={existing} />
         </ul>
+        {error && <p className="pb-2 text-sm text-destructive">{error}</p>}
         <div className="flex justify-end gap-2 pb-3">
-          <Button variant="ghost" size="sm" onClick={remove}>
+          <Button variant="ghost" size="sm" onClick={remove} disabled={saving}>
             <Trash2 /> Delete
           </Button>
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
@@ -241,6 +265,7 @@ function ReviewForm({
         aria-label="Your review"
         className="w-full resize-none rounded-xl border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
+      {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="flex items-center justify-between gap-3">
         <span className="font-mono text-[11px] text-muted-foreground">
           {text.length} / {MAX_REVIEW_LENGTH}
@@ -252,7 +277,7 @@ function ReviewForm({
             </Button>
           )}
           <Button size="sm" onClick={submit} disabled={!rating || saving}>
-            {existing ? "Update review" : "Publish review"}
+            {saving ? "Saving…" : existing ? "Update review" : "Publish review"}
           </Button>
         </div>
       </div>

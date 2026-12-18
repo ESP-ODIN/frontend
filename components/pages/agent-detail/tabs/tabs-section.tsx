@@ -5,6 +5,7 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from "react"
 
 import type { AgentDetail } from "@/lib/agents/types"
+import type { AgentReview } from "@/lib/agents/reviews"
 import { cn } from "@/lib/utils"
 import { AGENT_TABS, type AgentTab } from "@/lib/navigation/routes"
 
@@ -17,6 +18,7 @@ import { AgentChangelog } from "@/components/pages/agent-detail/tabs/changelog"
 type AgentTabsSectionProps = {
   agent: AgentDetail
   viewer: { id: string; label: string } | null
+  reviews: AgentReview[] | null
 }
 
 type Tab = { id: AgentTab; label: string }
@@ -45,7 +47,11 @@ function useHashTab(): AgentTab | null {
     : null
 }
 
-export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
+export function AgentTabsSection({
+  agent,
+  viewer,
+  reviews,
+}: AgentTabsSectionProps) {
   const hashTab = useHashTab()
   const [chosenId, setActiveId] = useState<AgentTab | null>(null)
   const activeId = chosenId ?? hashTab ?? tabs[0].id
@@ -102,6 +108,7 @@ export function AgentTabsSection({ agent, viewer }: AgentTabsSectionProps) {
         <AgentReviews
           agentId={agent.id}
           viewer={viewer}
+          initialReviews={reviews}
           requestedRating={requestedRating}
         />
       ) : active.id === "discussions" ? (

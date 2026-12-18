@@ -1,61 +1,105 @@
-// Mock : commentaires des posts, en attendant GET/POST /posts/{id}/comments et DELETE /comments/{id}.
+// Service social : commentaires d'un post, réponses, modification, suppression et signalement.
 
-import { readMock, writeMock } from "@/lib/api/mock-storage"
-import type { FeedAuthor } from "@/lib/social/types"
+import { apiRequest } from "@/lib/api/http"
+import type { ReportReason } from "@/lib/social/types"
 
-const STORAGE_KEY = "odin:post-comments:v1"
-const CHANGE_EVENT = "odin:comments-changed"
-
-export const MAX_COMMENT_LENGTH = 1000
-
-export type PostComment = {
+export type ApiComment = {
   id: string
-  postId: string
-  author: FeedAuthor
+  post_id: string
+  author_id: string
   content: string
-  createdAt: string
+  created_at: string
+  updated_at: string
+  parent_id: string | null
+  replies_count?: number
 }
 
-type CommentsByPost = Record<string, PostComment[]>
+const TIMEOUT_MS = 4000
+const PAGE_SIZE = 100
 
-function save(comments: CommentsByPost) {
-  writeMock(STORAGE_KEY, comments)
-  window.dispatchEvent(new Event(CHANGE_EVENT))
+function social<T>(
+  path: string,
+  token: string,
+  options?: { method?: "POST" | "PATCH" | "DELETE"; body?: unknown }
+): Promise<T> {
+  return apiRequest<T>("social", path, {
+    ...options,
+    token,
+    timeoutMs: TIMEOUT_MS,
+  })
 }
 
-export function getComments(postId: string): PostComment[] {
-  return readMock<CommentsByPost>(STORAGE_KEY, {})[postId] ?? []
+function commentsPath(postId: string, commentId?: string): string {
+  const base = `/posts/${encodeURIComponent(postId)}/comments`
+  return commentId ? `${base}/${encodeURIComponent(commentId)}` : base
 }
 
-export function countComments(postId: string): number {
-  return getComments(postId).length
-}
-
-export function addComment(
+// Commentaires de premier niveau, du plus ancien au plus récent, avec leur nombre de réponses.
+export async function getPostComments(
   postId: string,
-  author: FeedAuthor,
-  content: string
-): PostComment {
-  const all = readMock<CommentsByPost>(STORAGE_KEY, {})
-  const comment: PostComment = {
-    id: `comment-${Date.now()}`,
-    postId,
-    author,
-    content,
-    createdAt: new Date().toISOString(),
-  }
-  all[postId] = [...(all[postId] ?? []), comment]
-  save(all)
-  return comment
+  token: string
+): Promise<ApiComment[]> {
+  const comments = await social<ApiComment[] | null>(
+    `${commentsPath(postId)}?limit=${PAGE_SIZE}`,
+    token
+  )
+  return comments ?? []
 }
 
-export function deleteComment(postId: string, commentId: string) {
-  const all = readMock<CommentsByPost>(STORAGE_KEY, {})
-  all[postId] = (all[postId] ?? []).filter(({ id }) => id !== commentId)
-  save(all)
+export async function getCommentReplies(
+  postId: string,
+  commentId: string,
+  token: string
+): Promise<ApiComment[]> {
+  const replies = await social<ApiComment[] | null>(
+    `${commentsPath(postId, commentId)}/replies?limit=${PAGE_SIZE}`,
+    token
+  )
+  return replies ?? []
 }
 
-export function onCommentsChange(callback: () => void): () => void {
-  window.addEventListener(CHANGE_EVENT, callback)
-  return () => window.removeEventListener(CHANGE_EVENT, callback)
+export function createComment(
+  postId: string,
+  content: string,
+  token: string,
+  parentId?: string
+): Promise<ApiComment> {
+  const path = parentId
+    ? `${commentsPath(postId, parentId)}/replies`
+    : commentsPath(postId)
+  return social(path, token, { method: "POST", body: { content } })
+}
+
+export function updateComment(
+  postId: string,
+  commentId: string,
+  content: string,
+  token: string
+): Promise<ApiComment> {
+  return social(commentsPath(postId, commentId), token, {
+    method: "PATCH",
+    body: { content },
+  })
+}
+
+// L'auteur du commentaire ou celui du post peut supprimer ; les réponses partent avec.
+export function deleteComment(
+  postId: string,
+  commentId: string,
+  token: string
+): Promise<void> {
+  return social(commentsPath(postId, commentId), token, { method: "DELETE" })
+}
+
+export function reportComment(
+  postId: string,
+  commentId: string,
+  reason: ReportReason,
+  details: string | undefined,
+  token: string
+): Promise<void> {
+  return social(`${commentsPath(postId, commentId)}/reports`, token, {
+    method: "POST",
+    body: { reason, ...(details ? { details } : {}) },
+  })
 }

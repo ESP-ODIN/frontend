@@ -1,143 +1,152 @@
-// Service marketplace : lecture des agents du catalogue.
+// Service marketplace : agents du catalogue, versions, sécurité, classement et téléchargement.
 
 import { cache } from "react"
 
 import type {
   Agent,
   AgentDetail,
-  AgentPermissions,
+  AgentSecurity,
   AgentType,
   AgentVersion,
-  FilesystemAccess,
-  TerminalAccess,
+  PublicationStatus,
 } from "@/lib/agents/types"
 import type { CategoryId } from "@/lib/agents/categories"
 import { limitTags } from "@/lib/agents/tags"
+import {
+  permissionsFromManifestJson,
+  permissionsFromToml,
+  toPermissions,
+} from "@/lib/agents/manifest"
 import { apiData, apiRequest, isApiError } from "@/lib/api/http"
+import { getPublicProfiles } from "@/lib/api/social/profiles"
 
 type ApiAgent = {
   id: string
   name: string
   creator_id: string
-  creator?: {
-    id: string
-    username?: string
-    first_name?: string
-    last_name?: string
-  }
   category: CategoryId
   agent_type: AgentType
   runtime: string
-  description?: string
+  runtime_version?: string | null
+  description?: string | null
   readme_markdown?: string | null
-  tags?: string[]
-  spotlight?: boolean
-  rating?: number
-  reviews_count?: number
-  saves_count?: number
-  latest_version?: ApiAgentVersion | null
+  is_official_pick?: boolean
+  secure?: boolean
+  publication_status?: PublicationStatus
+  downloads_count: number
+  average_rating?: number | null
+  ratings_count?: number
+  tags?: string[] | null
   version?: string | null
   size_bytes?: number | null
-  permissions?: ApiPermissions | null
-  downloads_count: number
+  permissions?: unknown
   created_at: string
   updated_at: string
 }
 
-type ApiPermissions = {
-  network?: boolean
-  filesystem?: FilesystemAccess
-  env?: string[]
-  terminal?: { access?: TerminalAccess; commands?: string[] }
-}
-
 type ApiAgentVersion = {
+  id: string
   version: string
-  changelog?: string | null
-  published_at?: string | null
-  size_bytes?: number | null
-  security_score?: number | null
-  permissions?: ApiPermissions | null
+  sha256?: string
   manifest_toml?: string | null
+  manifest_json?: Record<string, unknown> | null
+  changelog?: string | null
+  is_stable?: boolean
+  review_status?: PublicationStatus
+  size_bytes?: number | null
+  published_at?: string
+  repo_link?: string | null
+  subdir?: string | null
 }
 
-function toPermissions(
-  permissions: ApiPermissions | null | undefined
-): AgentPermissions | null {
-  if (!permissions) return null
-  return {
-    network: permissions.network ?? false,
-    filesystem: permissions.filesystem ?? "none",
-    env: permissions.env ?? [],
-    terminal: {
-      access: permissions.terminal?.access ?? "none",
-      commands: permissions.terminal?.commands ?? [],
-    },
-  }
+type ApiSecurity = {
+  secure: boolean
+  version?: string
+  review_status?: PublicationStatus
+  status?: string
+  risk_level?: string
 }
 
-function toVersion(version: ApiAgentVersion): AgentVersion {
-  return {
-    version: version.version,
-    changelog: version.changelog?.trim() || null,
-    published_at: version.published_at ?? undefined,
-    size_bytes: version.size_bytes ?? undefined,
-    security_score: version.security_score ?? undefined,
-    permissions: toPermissions(version.permissions),
-    manifest_toml: version.manifest_toml ?? undefined,
-  }
-}
-
-function latestVersion(apiAgent: ApiAgent): AgentVersion | null {
-  if (apiAgent.latest_version) return toVersion(apiAgent.latest_version)
-  if (!apiAgent.version) return null
-  return toVersion({
-    version: apiAgent.version,
-    size_bytes: apiAgent.size_bytes,
-    permissions: apiAgent.permissions,
-  })
-}
+const PAGE_SIZE = 100
+const MAX_PAGES = 20
 
 function toAgent(apiAgent: ApiAgent): Agent {
-  const { creator } = apiAgent
   return {
     id: apiAgent.id,
     name: apiAgent.name,
     creator_id: apiAgent.creator_id,
-    creator_username: creator?.username || undefined,
-    creator_name:
-      [creator?.first_name, creator?.last_name].filter(Boolean).join(" ") ||
-      undefined,
     description: apiAgent.description ?? "",
-    tags: limitTags(apiAgent.tags),
+    tags: limitTags(apiAgent.tags ?? undefined),
     downloads_count: apiAgent.downloads_count,
-    rating: apiAgent.rating ?? undefined,
-    reviews_count: apiAgent.reviews_count ?? undefined,
-    saves_count: apiAgent.saves_count ?? undefined,
-    version: apiAgent.latest_version?.version ?? apiAgent.version ?? undefined,
-    security_score: apiAgent.latest_version?.security_score ?? undefined,
-    spotlight: apiAgent.spotlight ?? false,
+    rating:
+      apiAgent.ratings_count && apiAgent.average_rating != null
+        ? apiAgent.average_rating
+        : undefined,
+    reviews_count: apiAgent.ratings_count ?? undefined,
+    version: apiAgent.version ?? undefined,
+    size_bytes: apiAgent.size_bytes ?? undefined,
+    secure: apiAgent.secure ?? false,
+    spotlight: apiAgent.is_official_pick ?? false,
+    publication_status: apiAgent.publication_status ?? "published",
     category: apiAgent.category,
     agent_type: apiAgent.agent_type,
     runtime: apiAgent.runtime,
+    runtime_version: apiAgent.runtime_version ?? undefined,
     created_at: apiAgent.created_at,
     updated_at: apiAgent.updated_at,
   }
 }
 
+// Le marketplace ne renvoie que creator_id : le nom vient du profil social du créateur.
+async function withCreators(agents: Agent[]): Promise<Agent[]> {
+  const profiles = await getPublicProfiles(
+    agents.map((agent) => agent.creator_id)
+  ).catch(() => new Map())
+  return agents.map((agent) => {
+    const profile = profiles.get(agent.creator_id)
+    if (!profile) return agent
+    return {
+      ...agent,
+      creator_username: profile.username,
+      creator_name: profile.displayName,
+    }
+  })
+}
+
+async function listAgents(
+  query: Record<string, string>,
+  token?: string | null
+): Promise<ApiAgent[]> {
+  const agents: ApiAgent[] = []
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const params = new URLSearchParams({
+      ...query,
+      limit: String(PAGE_SIZE),
+      offset: String(page * PAGE_SIZE),
+    })
+    const batch = await apiData<ApiAgent[]>(
+      "marketplace",
+      `/agents?${params}`,
+      { token }
+    )
+    agents.push(...batch)
+    if (batch.length < PAGE_SIZE) break
+  }
+  return agents
+}
+
+// Catalogue public : seuls les agents publiés (revue de sécurité validée) sont listés.
 export const getMarketplaceAgents = cache(async (): Promise<Agent[]> => {
-  const agents = await apiData<ApiAgent[]>("marketplace", "/catalog/agents")
-  return agents.map(toAgent)
+  const agents = await listAgents({})
+  return withCreators(agents.map(toAgent))
 })
 
+// Agents d'un créateur ; avec le token du créateur lui-même, ses agents en revue sont inclus.
 export const getCreatorAgents = cache(
-  async (creatorId: string): Promise<Agent[]> => {
+  async (creatorId: string, token?: string | null): Promise<Agent[]> => {
     try {
-      const agents = await apiData<ApiAgent[]>(
-        "marketplace",
-        `/catalog/creators/${encodeURIComponent(creatorId)}/agents`
-      )
-      return agents.map(toAgent)
+      const agents = await listAgents({ creator_id: creatorId }, token)
+      return withCreators(agents.map(toAgent))
     } catch (error) {
       if (isApiError(error, 400, 404)) return []
       throw error
@@ -145,58 +154,214 @@ export const getCreatorAgents = cache(
   }
 )
 
-type ApiPackageVersion = {
-  version: string
-  changelog?: string | null
-  published_at?: string | null
-  manifest_json?: string | null
-  repo_link?: string | null
-}
+export type LeaderboardSort = "downloads" | "rating" | "trending"
 
-async function getLatestPackageVersion(
-  agentName: string
-): Promise<ApiPackageVersion | null> {
-  try {
-    const { version } = await apiRequest<{ version: ApiPackageVersion }>(
+export const getLeaderboard = cache(
+  async (
+    sort: LeaderboardSort,
+    limit = 10,
+    category?: string
+  ): Promise<Agent[]> => {
+    const params = new URLSearchParams({ sort, limit: String(limit) })
+    if (category) params.set("category", category)
+    const agents = await apiData<ApiAgent[]>(
       "marketplace",
-      `/packages/${encodeURIComponent(agentName)}/latest`
+      `/agents/leaderboard?${params}`
     )
-    return version
-  } catch {
-    return null
+    return withCreators(agents.map(toAgent))
+  }
+)
+
+function toVersion(version: ApiAgentVersion): AgentVersion {
+  const manifestJson =
+    version.manifest_json && typeof version.manifest_json === "object"
+      ? version.manifest_json
+      : null
+  return {
+    id: version.id,
+    version: version.version,
+    changelog: version.changelog?.trim() || null,
+    published_at: version.published_at,
+    size_bytes: version.size_bytes ?? undefined,
+    permissions:
+      permissionsFromManifestJson(manifestJson) ??
+      permissionsFromToml(version.manifest_toml),
+    manifest_toml: version.manifest_toml?.trim() || undefined,
+    manifest_json: manifestJson
+      ? JSON.stringify(manifestJson, null, 2)
+      : undefined,
+    repo_link: version.repo_link || undefined,
+    subdir: version.subdir || undefined,
+    sha256: version.sha256 || undefined,
+    is_stable: version.is_stable,
+    review_status: version.review_status,
   }
 }
 
-function withPackageVersion(
-  latest: AgentVersion | null,
-  pkg: ApiPackageVersion | null
+export const getAgentVersions = cache(
+  async (agentName: string): Promise<AgentVersion[]> => {
+    try {
+      const { data } = await apiRequest<{ data: ApiAgentVersion[] }>(
+        "marketplace",
+        `/packages/${encodeURIComponent(agentName)}/versions`
+      )
+      return data
+        .map(toVersion)
+        .sort((a, b) =>
+          (b.published_at ?? "").localeCompare(a.published_at ?? "")
+        )
+    } catch (error) {
+      if (isApiError(error, 404)) return []
+      throw error
+    }
+  }
+)
+
+export const getAgentSecurity = cache(
+  async (agentId: string): Promise<AgentSecurity | null> => {
+    try {
+      const security = await apiData<ApiSecurity>(
+        "marketplace",
+        `/agents/${encodeURIComponent(agentId)}/security`
+      )
+      return {
+        secure: security.secure,
+        version: security.version,
+        reviewStatus: security.review_status,
+        status: security.status,
+        riskLevel: security.risk_level,
+      }
+    } catch {
+      return null
+    }
+  }
+)
+
+// La version affichée : celle du catalogue (dernière stable) si on la trouve, sinon la plus récente.
+function pickLatest(
+  agent: ApiAgent,
+  versions: AgentVersion[]
 ): AgentVersion | null {
-  if (!pkg) return latest
+  const listed = versions.find((version) => version.version === agent.version)
+  const latest = listed ?? versions[0] ?? null
+  if (latest) {
+    return {
+      ...latest,
+      permissions: latest.permissions ?? toPermissions(agent.permissions),
+    }
+  }
+  if (!agent.version) return null
   return {
-    ...(latest ?? { version: pkg.version, permissions: null }),
-    changelog: pkg.changelog?.trim() || latest?.changelog || null,
-    published_at: pkg.published_at ?? latest?.published_at,
-    manifest_json: pkg.manifest_json?.trim() || undefined,
-    repo_link: pkg.repo_link || undefined,
+    version: agent.version,
+    changelog: null,
+    size_bytes: agent.size_bytes ?? undefined,
+    permissions: toPermissions(agent.permissions),
   }
 }
 
 export const getAgent = cache(
   async (id: string): Promise<AgentDetail | null> => {
+    let apiAgent: ApiAgent
     try {
-      const agent = await apiData<ApiAgent>(
+      apiAgent = await apiData<ApiAgent>(
         "marketplace",
-        `/catalog/agents/${encodeURIComponent(id)}`
+        `/agents/${encodeURIComponent(id)}`
       )
-      const pkg = await getLatestPackageVersion(agent.name)
-      return {
-        ...toAgent(agent),
-        readme: agent.readme_markdown?.trim() || null,
-        latest_version: withPackageVersion(latestVersion(agent), pkg),
-      }
     } catch (error) {
       if (isApiError(error, 400, 404)) return null
       throw error
     }
+
+    const [[agent], versions, security] = await Promise.all([
+      withCreators([toAgent(apiAgent)]),
+      getAgentVersions(apiAgent.name).catch(() => []),
+      getAgentSecurity(apiAgent.id),
+    ])
+    return {
+      ...agent,
+      readme: apiAgent.readme_markdown?.trim() || null,
+      latest_version: pickLatest(apiAgent, versions),
+      versions,
+      security,
+    }
   }
 )
+
+type ApiNameCheck = { name: string; available: boolean }
+
+export async function checkAgentName(
+  name: string,
+  token: string
+): Promise<boolean> {
+  const params = new URLSearchParams({ name })
+  const result = await apiRequest<ApiNameCheck>(
+    "marketplace",
+    `/agents/check-name?${params}`,
+    { token }
+  )
+  return result.available
+}
+
+type ApiDownload = {
+  name: string
+  version: string
+  download_url: string
+  subdir?: string | null
+  sha256?: string
+  size_bytes?: number | null
+}
+
+export type AgentDownload = {
+  url: string
+  version: string
+  subdir?: string
+  sha256?: string
+  sizeBytes?: number
+}
+
+// Compte un téléchargement côté marketplace (source=web) et renvoie l'archive GitHub de la version.
+export async function getAgentDownload(
+  name: string,
+  version: string
+): Promise<AgentDownload> {
+  const download = await apiRequest<ApiDownload>(
+    "marketplace",
+    `/packages/${encodeURIComponent(name)}/${encodeURIComponent(version)}/download?source=web`
+  )
+  return {
+    url: download.download_url,
+    version: download.version,
+    subdir: download.subdir || undefined,
+    sha256: download.sha256 || undefined,
+    sizeBytes: download.size_bytes ?? undefined,
+  }
+}
+
+type ApiDoctorStatus = {
+  status: string
+  api_version?: string
+  database?: { status: string; latency_ms?: number }
+}
+
+export type MarketplaceStatus = {
+  ok: boolean
+  apiVersion?: string
+  databaseLatencyMs?: number
+}
+
+export async function getMarketplaceStatus(): Promise<MarketplaceStatus> {
+  try {
+    const status = await apiRequest<ApiDoctorStatus>(
+      "marketplace",
+      "/system/doctor-status",
+      { timeoutMs: 4000 }
+    )
+    return {
+      ok: status.status === "ok" && (status.database?.status ?? "up") === "up",
+      apiVersion: status.api_version,
+      databaseLatencyMs: status.database?.latency_ms,
+    }
+  } catch {
+    return { ok: false }
+  }
+}

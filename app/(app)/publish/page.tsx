@@ -8,10 +8,8 @@ import { getCurrentUser } from "@/lib/auth/current-user"
 import { DRAFT_PARAM, parseDraft } from "@/lib/publish/url-state"
 import { draftFromAgent, versionTarget } from "@/lib/publish/new-version"
 import { agentHref } from "@/lib/navigation/routes"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { PublishWizard } from "@/components/pages/publish/publish-wizard"
-import { DevMark } from "@/components/dev/dev-mark"
 
 export const metadata: Metadata = {
   title: "Publish an agent — Odin",
@@ -49,7 +47,6 @@ export default async function Page({
           {target ? (
             <>
               New version of <span className="font-mono">{target.name}</span>
-              <DevMark kind="missing" note={API_GAPS.publish.newVersion} />
             </>
           ) : (
             "Publish an agent"

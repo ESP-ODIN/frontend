@@ -28,7 +28,7 @@ function toPostsResult(feed: FeedResult): UserPostsResult {
   if (feed.source === "signed-out") return { status: "signed-out" }
   if (feed.notice && feed.posts.length === 0)
     return { status: "error", message: feed.notice }
-  return { status: "ok", posts: feed.posts }
+  return { status: "ok", posts: feed.posts, savedIds: feed.savedIds }
 }
 
 export function AgentDiscussions({ agent, viewerId }: AgentDiscussionsProps) {
@@ -42,6 +42,7 @@ export function AgentDiscussions({ agent, viewerId }: AgentDiscussionsProps) {
         source: "api",
         posts: [],
         meId: null,
+        savedIds: [],
         notice: "Unable to load the discussions.",
       }))
       .then((result) => {

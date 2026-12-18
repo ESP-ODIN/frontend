@@ -1,19 +1,17 @@
-// Mes publications en cours de revue.
+// Mes publications pas encore en ligne : versions en revue, refusées, ou agents sans version.
 
-"use client"
+import Link from "next/link"
+import { CircleDashed, CircleX, Clock, Hourglass } from "lucide-react"
 
-import { useEffect, useState } from "react"
-import { CircleCheck, CircleX, Clock, Hourglass } from "lucide-react"
-
-import {
-  listSubmissions,
-  withdrawSubmission,
-  type Submission,
-  type SubmissionStatus,
-} from "@/lib/api/catalog/submissions"
+import type { Submission, SubmissionStatus } from "@/lib/agents/submissions"
 import { getCategoryLabel } from "@/lib/agents/categories"
 import { formatTimeAgo } from "@/lib/format/time-ago"
 import { getRuntimeLabel, SECURITY_REVIEW } from "@/lib/publish/constants"
+import {
+  agentHref,
+  agentTabHref,
+  newVersionHref,
+} from "@/lib/navigation/routes"
 import { cn } from "@/lib/utils"
 import { API_GAPS } from "@/lib/api/gaps"
 
@@ -26,17 +24,11 @@ const STATUS: Record<
   SubmissionStatus,
   { label: string; icon: typeof Clock; className: string }
 > = {
-  in_review: {
+  pending_review: {
     label: "In review",
     icon: Hourglass,
     className:
       "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
-  },
-  published: {
-    label: "Published",
-    icon: CircleCheck,
-    className:
-      "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   },
   rejected: {
     label: "Rejected",
@@ -44,43 +36,47 @@ const STATUS: Record<
     className:
       "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
   },
+  draft: {
+    label: "No version yet",
+    icon: CircleDashed,
+    className: "border-muted/40 bg-muted/10 text-muted-foreground",
+  },
 }
 
-function SubmissionCard({
-  submission,
-  onWithdraw,
-}: {
-  submission: Submission
-  onWithdraw: () => void
-}) {
-  const [confirming, setConfirming] = useState(false)
+function SubmissionCard({ submission }: { submission: Submission }) {
   const status = STATUS[submission.status]
 
   return (
     <li className="flex flex-col gap-4 rounded-2xl border border-muted/40 bg-background-100 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+        <Link
+          href={agentHref(submission.agentId)}
+          className="flex min-w-0 items-center gap-3"
+        >
           <AgentIcon
             name={submission.name}
             className="size-10 shrink-0 text-sm"
           />
           <div className="min-w-0">
             <p className="flex items-center gap-2">
-              <span className="truncate font-mono text-sm font-bold text-foreground">
+              <span className="truncate font-mono text-sm font-bold text-foreground hover:underline">
                 {submission.name}
               </span>
-              <span className="font-mono text-xs text-muted-foreground">
-                v{submission.version}
-              </span>
+              {submission.version && (
+                <span className="font-mono text-xs text-muted-foreground">
+                  v{submission.version}
+                </span>
+              )}
               <AgentTypeBadge type={submission.type} />
             </p>
             <p className="text-xs text-muted-foreground">
               {getCategoryLabel(submission.category)} ·{" "}
-              {getRuntimeLabel(submission.runtime)} · submitted{" "}
+              {getRuntimeLabel(submission.runtime)} ·{" "}
+              {submission.version ? "submitted" : "created"}{" "}
               {formatTimeAgo(submission.submittedAt)}
             </p>
           </div>
-        </div>
+        </Link>
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
@@ -92,7 +88,7 @@ function SubmissionCard({
         </span>
       </div>
 
-      {submission.status === "in_review" && (
+      {submission.status === "pending_review" && (
         <>
           <ol className="grid gap-2 sm:grid-cols-2">
             {SECURITY_REVIEW.checks.map((check) => (
@@ -111,50 +107,56 @@ function SubmissionCard({
               </li>
             ))}
           </ol>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">
-              Usually takes {SECURITY_REVIEW.estimatedDuration}. Your agent goes
-              live on the marketplace once every check passes.
-            </p>
-            {confirming ? (
-              <span className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">
-                  Withdraw this submission?
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setConfirming(false)}
-                >
-                  Keep it
-                </Button>
-                <Button variant="destructive" size="sm" onClick={onWithdraw}>
-                  Withdraw
-                </Button>
-              </span>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setConfirming(true)}
-              >
-                Withdraw
-              </Button>
-            )}
-          </div>
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            {submission.firstRelease
+              ? "Your agent goes live on the marketplace once the review approves it."
+              : "This version replaces the current one once the review approves it."}
+            <DevMark kind="mock" note={API_GAPS.catalog.securityReview} />
+          </p>
         </>
+      )}
+
+      {submission.status === "rejected" && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">
+            The review refused this version. Fix the issues, then publish a new
+            version.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            render={
+              <Link href={agentTabHref(submission.agentId, "changelog")} />
+            }
+          >
+            See the versions
+          </Button>
+        </div>
+      )}
+
+      {submission.status === "draft" && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">
+            The agent was created but no version reached the marketplace.
+            Publish one to send it to review.
+          </p>
+          <Button
+            size="sm"
+            render={<Link href={newVersionHref(submission.agentId)} />}
+          >
+            Publish a version
+          </Button>
+        </div>
       )}
     </li>
   )
 }
 
-export function SubmissionsPanel() {
-  const [submissions, setSubmissions] = useState<Submission[]>([])
-
-  useEffect(() => {
-    setSubmissions(listSubmissions())
-  }, [])
-
+export function SubmissionsPanel({
+  submissions,
+}: {
+  submissions: Submission[]
+}) {
   if (submissions.length === 0) return null
 
   return (
@@ -162,22 +164,12 @@ export function SubmissionsPanel() {
       aria-labelledby="submissions-title"
       className="flex flex-col gap-3"
     >
-      <h2
-        id="submissions-title"
-        className="flex items-center gap-2 font-semibold text-foreground"
-      >
-        Submissions <DevMark kind="mock" note={API_GAPS.catalog.submissions} />
+      <h2 id="submissions-title" className="font-semibold text-foreground">
+        Submissions
       </h2>
       <ul className="flex flex-col gap-3">
         {submissions.map((submission) => (
-          <SubmissionCard
-            key={submission.id}
-            submission={submission}
-            onWithdraw={() => {
-              withdrawSubmission(submission.id)
-              setSubmissions(listSubmissions())
-            }}
-          />
+          <SubmissionCard key={submission.id} submission={submission} />
         ))}
       </ul>
     </section>

@@ -1,26 +1,39 @@
-// Mock : agents enregistrés, en attendant une route de favoris dans l'API marketplace.
+// Service marketplace : agents enregistrés (favoris) de la personne connectée.
 
-import { readMock, writeMock } from "@/lib/api/mock-storage"
+import { cache } from "react"
 
-const STORAGE_KEY = "odin:saved-agents:v1"
+import { apiData, apiRequest, isApiError } from "@/lib/api/http"
 
-function readIds(): string[] {
-  return readMock<string[]>(STORAGE_KEY, [])
+type ApiSavedAgent = { id: string }
+
+export const getSavedAgentIds = cache(
+  async (token: string): Promise<string[]> => {
+    const agents = await apiData<ApiSavedAgent[]>(
+      "marketplace",
+      "/profiles/me/saved-agents",
+      { token }
+    )
+    return agents.map((agent) => agent.id)
+  }
+)
+
+// 409 : déjà enregistré, l'état voulu est atteint.
+export async function saveAgent(agentId: string, token: string) {
+  try {
+    await apiRequest(
+      "marketplace",
+      `/agents/${encodeURIComponent(agentId)}/bookmarks`,
+      { method: "POST", token }
+    )
+  } catch (error) {
+    if (!isApiError(error, 409)) throw error
+  }
 }
 
-export async function isAgentSaved(agentId: string): Promise<boolean> {
-  return readIds().includes(agentId)
-}
-
-export async function saveAgent(agentId: string): Promise<boolean> {
-  writeMock(STORAGE_KEY, [...new Set([...readIds(), agentId])])
-  return true
-}
-
-export async function unsaveAgent(agentId: string): Promise<boolean> {
-  writeMock(
-    STORAGE_KEY,
-    readIds().filter((id) => id !== agentId)
+export function unsaveAgent(agentId: string, token: string): Promise<void> {
+  return apiRequest(
+    "marketplace",
+    `/agents/${encodeURIComponent(agentId)}/bookmarks`,
+    { method: "DELETE", token }
   )
-  return false
 }

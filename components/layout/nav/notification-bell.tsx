@@ -6,12 +6,12 @@ import Link from "next/link"
 import { Bell } from "lucide-react"
 
 import { ACCOUNT_ROUTES } from "@/lib/navigation/routes"
-import { useNotifications } from "@/hooks/use-notifications"
+import { useUnreadNotifications } from "@/hooks/use-notifications"
 
 const MAX_BADGE = 99
 
 export function NotificationBell() {
-  const { unread } = useNotifications()
+  const unread = useUnreadNotifications()
   const label =
     unread === 0 ? "Notifications" : `Notifications (${unread} unread)`
 

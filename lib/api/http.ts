@@ -11,7 +11,9 @@ type ApiService = keyof typeof BASE_URLS
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
+    // Précisions renvoyées par certains services (ex. le champ refusé à la publication).
+    readonly details?: unknown
   ) {
     super(message)
   }
@@ -54,10 +56,12 @@ export async function apiRequest<T>(
     const payload = (await response.json().catch(() => null)) as {
       error?: string
       message?: string
+      details?: unknown
     } | null
     throw new ApiError(
       payload?.error ?? payload?.message ?? response.statusText,
-      response.status
+      response.status,
+      payload?.details
     )
   }
 

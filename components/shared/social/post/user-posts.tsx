@@ -2,7 +2,7 @@
 
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { LogIn, MessageSquare, PenLine, TriangleAlert } from "lucide-react"
@@ -10,8 +10,11 @@ import { LogIn, MessageSquare, PenLine, TriangleAlert } from "lucide-react"
 import type { Agent } from "@/lib/agents/types"
 import { toTag } from "@/lib/social/content"
 import { withParsed, type ParsedFeedPost } from "@/lib/social/feed"
-import { readSavedPosts, writeSavedPosts } from "@/lib/api/social/saved-posts"
-import { deletePostAction, setPostLikeAction } from "@/lib/social/actions"
+import {
+  deletePostAction,
+  setPostLikeAction,
+  setPostSavedAction,
+} from "@/lib/social/actions"
 import type { FeedPost } from "@/lib/social/types"
 import type { UserPostsResult } from "@/lib/social/user-posts"
 import { ROUTES, loginHref } from "@/lib/navigation/routes"
@@ -69,13 +72,11 @@ export function UserPosts({
     setSource(result)
     setPosts(result.status === "ok" ? result.posts : [])
   }
-  const [localSavedIds, setLocalSavedIds] = useState<Set<string>>(new Set())
+  const [localSavedIds, setLocalSavedIds] = useState<Set<string>>(
+    () => new Set(result.status === "ok" ? result.savedIds : [])
+  )
   const savedIds = controlledSavedIds ?? localSavedIds
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!controlledSavedIds) setLocalSavedIds(readSavedPosts())
-  }, [controlledSavedIds])
 
   const parsed = useMemo(() => withParsed(posts), [posts])
   const agentsByTag = useMemo(
@@ -127,13 +128,20 @@ export function UserPosts({
     )
   }
 
-  function toggleSave(postId: string) {
+  async function toggleSave(postId: string) {
+    const previous = savedIds
     const next = new Set(savedIds)
-    if (next.has(postId)) next.delete(postId)
-    else next.add(postId)
-    writeSavedPosts(next)
-    if (onSavedChange) onSavedChange(next)
-    else setLocalSavedIds(next)
+    const saved = !next.has(postId)
+    if (saved) next.add(postId)
+    else next.delete(postId)
+    const apply = (ids: Set<string>) =>
+      onSavedChange ? onSavedChange(ids) : setLocalSavedIds(ids)
+    apply(next)
+    const response = await setPostSavedAction(postId, saved)
+    if (!response.ok) {
+      apply(previous)
+      setError(response.error)
+    }
   }
 
   async function toggleLike(post: ParsedFeedPost) {

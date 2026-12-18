@@ -1,9 +1,9 @@
 // Types des notifications et lien vers ce qu'elles concernent.
 //
 // Chaque type porte la cible dont il a besoin pour rediriger : un post, un
-// commentaire, un agent, un avis. Côté API, une notification est attendue sous
-// la forme { kind, actor_id, target_type, target_id, parent_id?, payload }, et
-// le lien est calculé ici à partir de ces champs, jamais stocké tout fait.
+// commentaire, un agent, un avis. Le lien est calculé ici à partir de ces
+// champs, jamais stocké tout fait. L'API social n'émet pour l'instant que les
+// notifications de commentaire (sur un post ou en réponse à un commentaire).
 
 import {
   agentTabHref,
@@ -12,21 +12,34 @@ import {
   userHref,
 } from "@/lib/navigation/routes"
 
-export type NotificationActor = { id: string; label: string }
-export type NotificationPost = { id: string; title: string }
-export type NotificationComment = { id: string; excerpt: string }
+export type NotificationActor = {
+  id: string
+  label: string
+  avatarUrl?: string
+}
+// title à null : le post a été supprimé depuis.
+export type NotificationPost = { id: string; title: string | null }
+// excerpt absent : le commentaire a été supprimé depuis.
+export type NotificationComment = { id: string; excerpt?: string }
 export type NotificationAgent = { id: string; name: string }
 
 type NotificationBase = {
   id: string
   actor: NotificationActor
   createdAt: string
+  read: boolean
 }
 
 export type AppNotification = NotificationBase &
   (
     | { kind: "like"; post: NotificationPost }
-    | { kind: "comment"; post: NotificationPost; comment: NotificationComment }
+    | {
+        kind: "comment"
+        post: NotificationPost
+        comment: NotificationComment
+        // Réponse à un de mes commentaires, plutôt qu'un commentaire sur mon post.
+        reply: boolean
+      }
     | {
         kind: "mention"
         post: NotificationPost
@@ -96,8 +109,4 @@ export function notificationExcerpt(
     default:
       return undefined
   }
-}
-
-export function isUnread(notification: AppNotification, readAt: number) {
-  return Date.parse(notification.createdAt) > readAt
 }

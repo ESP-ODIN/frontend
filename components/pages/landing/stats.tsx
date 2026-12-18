@@ -4,13 +4,11 @@ import type { LucideIcon } from "lucide-react"
 import { Boxes, Download, ShieldCheck, Users } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { averageSecurityScore, countAuthors } from "@/lib/agents/stats"
+import { countAuthors, countSecure } from "@/lib/agents/stats"
 import type { Agent } from "@/lib/agents/types"
-import { API_GAPS } from "@/lib/api/gaps"
 
 import { StatCounter } from "@/components/shared/motion/stat-counter"
 import { ScrollReveal } from "@/components/shared/motion/scroll-reveal"
-import { DevMark } from "@/components/dev/dev-mark"
 
 type StatItem = {
   icon: LucideIcon
@@ -18,32 +16,36 @@ type StatItem = {
   decimals?: number
   suffix?: string
   label: string
-  mock?: string
-  missing?: string
 }
 
 type StatsProps = {
   agents: Agent[]
 }
 
+// 1 234 567 → 1,2 M ; 12 345 → 12,3 k.
+function compact(
+  value: number
+): Pick<StatItem, "target" | "decimals" | "suffix"> {
+  if (value >= 1_000_000)
+    return { target: value / 1_000_000, decimals: 1, suffix: "M" }
+  if (value >= 1_000) return { target: value / 1_000, decimals: 1, suffix: "k" }
+  return { target: value }
+}
+
 export function Stats({ agents }: StatsProps) {
+  const installs = agents.reduce((sum, agent) => sum + agent.downloads_count, 0)
   const stats: StatItem[] = [
     { icon: Boxes, target: agents.length, label: "PUBLISHED AGENTS" },
-    {
-      icon: Download,
-      target: 14.2,
-      decimals: 1,
-      suffix: "M",
-      label: "INSTALLS / MONTH",
-      mock: API_GAPS.catalog.monthlyInstalls,
-    },
+    { icon: Download, ...compact(installs), label: "INSTALLS" },
     { icon: Users, target: countAuthors(agents), label: "AUTHORS" },
     {
       icon: ShieldCheck,
-      target: averageSecurityScore(agents) ?? 0,
+      target:
+        agents.length === 0
+          ? 0
+          : Math.round((countSecure(agents) / agents.length) * 100),
       suffix: "%",
-      label: "AVG. SECURITY SCORE",
-      missing: API_GAPS.catalog.securityScore,
+      label: "MARKED SECURE",
     },
   ]
 
@@ -70,8 +72,7 @@ export function Stats({ agents }: StatsProps) {
             />
           </p>
           <p className="font-mono text-xs tracking-wider text-muted-foreground">
-            {stat.label} {stat.mock && <DevMark kind="mock" note={stat.mock} />}
-            {stat.missing && <DevMark kind="missing" note={stat.missing} />}
+            {stat.label}
           </p>
         </ScrollReveal>
       ))}

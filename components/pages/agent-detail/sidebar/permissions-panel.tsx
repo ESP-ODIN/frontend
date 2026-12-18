@@ -100,7 +100,7 @@ export function AgentPermissionsPanel({ agent }: { agent: AgentDetail }) {
         </ul>
       ) : (
         <p className="font-mono text-sm text-muted-foreground">
-          — <DevMark kind="missing" note={API_GAPS.catalog.latestVersion} />
+          — <DevMark kind="missing" note={API_GAPS.catalog.permissions} />
         </p>
       )}
     </AgentSidebarPanel>

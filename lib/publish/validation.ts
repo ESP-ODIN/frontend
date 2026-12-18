@@ -13,13 +13,15 @@ import type {
 
 export const PACKAGE_NAME_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const SEMVER_REGEX = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+// Dépôt GitHub, éventuellement avec la branche et le dossier de l'agent (…/tree/main/agents/mon-agent).
 const GITHUB_REPO_URL_REGEX =
-  /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+?(?:\.git)?\/?$/
+  /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+?(?:\.git)?(?:\/tree\/[^\s/?#]+(?:\/[\w.-]+)*)?\/?$/
 const COMMAND_NAME_REGEX = /^[\w.+-]+$/
 const ENV_VAR_NAME_REGEX = /^[A-Z][A-Z0-9_]*$/
 
+// La marketplace demande en plus 3 à 255 caractères.
 export function isPackageNameFormatValid(name: string): boolean {
-  return PACKAGE_NAME_REGEX.test(name)
+  return name.length >= 3 && name.length <= 255 && PACKAGE_NAME_REGEX.test(name)
 }
 
 export function isSemverValid(version: string): boolean {

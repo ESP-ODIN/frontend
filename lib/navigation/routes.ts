@@ -9,6 +9,7 @@ export const ROUTES = {
   register: "/register",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
+  confirmEmail: "/confirm-email",
   completeProfile: "/complete-profile",
   oauthCallback: "/auth/callback",
 } as const
@@ -35,6 +36,7 @@ export const AUTH_PAGES: string[] = [
 
 export const PAGES_WITHOUT_FOOTER: string[] = [
   ...AUTH_PAGES,
+  ROUTES.confirmEmail,
   ROUTES.completeProfile,
 ]
 

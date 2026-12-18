@@ -13,7 +13,10 @@ import {
   type ReactNode,
 } from "react"
 
-import { checkNameAvailabilityAction } from "@/lib/publish/actions"
+import {
+  checkNameAvailabilityAction,
+  type PublishOutcome,
+} from "@/lib/publish/actions"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { DEFAULT_FORM_DATA, WIZARD_STEPS } from "@/lib/publish/constants"
 import {
@@ -39,7 +42,7 @@ import type {
 type SubmissionState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "success"; id: string; name: string }
+  | ({ status: "success" } & PublishOutcome)
   | { status: "error"; message: string }
 
 type WizardContextValue = {

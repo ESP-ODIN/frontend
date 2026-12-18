@@ -1,6 +1,7 @@
 // Pied de page.
 
 import Link from "next/link"
+import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { ROUTES } from "@/lib/navigation/routes"
@@ -30,9 +31,11 @@ const columns: FooterColumn[] = [
 
 type FooterProps = {
   className?: string
+  // État de la marketplace, rendu côté serveur et transmis par le layout.
+  status?: ReactNode
 }
 
-export function Footer({ className }: FooterProps) {
+export function Footer({ className, status }: FooterProps) {
   return (
     <ScrollReveal
       as="footer"
@@ -74,9 +77,14 @@ export function Footer({ className }: FooterProps) {
 
       <div className="flex flex-col gap-8">
         <Separator />
-        <p className="flex items-center justify-center gap-2 text-center font-mono text-xs text-muted-foreground">
-          <span className="fx-live-dot size-1.5 rounded-full bg-primary" />©
-          Odin · v0.1.0
+        <p className="flex flex-wrap items-center justify-center gap-2 text-center font-mono text-xs text-muted-foreground">
+          <span>© Odin · v0.1.0</span>
+          {status && (
+            <>
+              <span aria-hidden>·</span>
+              {status}
+            </>
+          )}
         </p>
       </div>
     </ScrollReveal>

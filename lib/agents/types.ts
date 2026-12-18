@@ -1,4 +1,4 @@
-// Types d'un agent du catalogue et de sa dernière version.
+// Types d'un agent du catalogue, de ses versions et de son analyse de sécurité.
 
 import type { CategoryId } from "@/lib/agents/categories"
 
@@ -7,6 +7,9 @@ export type AgentRecency = "last-24h" | "last-week" | "last-month"
 
 export type FilesystemAccess = "none" | "read-only" | "read-write"
 export type TerminalAccess = "none" | "restricted" | "full"
+
+// Statut d'un agent et d'une version dans la revue de la marketplace.
+export type PublicationStatus = "pending_review" | "published" | "rejected"
 
 export type AgentPermissions = {
   network: boolean
@@ -25,31 +28,48 @@ export type Agent = {
   tags?: string[]
   rating?: number
   reviews_count?: number
-  saves_count?: number
   downloads_count: number
   version?: string
-  security_score?: number
+  size_bytes?: number
+  secure: boolean
   spotlight: boolean
+  publication_status: PublicationStatus
   category: CategoryId
   agent_type: AgentType
   runtime: string
+  runtime_version?: string
   created_at?: string
   updated_at: string
 }
 
 export type AgentVersion = {
+  id?: string
   version: string
   changelog: string | null
   published_at?: string
   size_bytes?: number
-  security_score?: number
   permissions: AgentPermissions | null
   manifest_toml?: string
   manifest_json?: string
   repo_link?: string
+  subdir?: string
+  sha256?: string
+  is_stable?: boolean
+  review_status?: PublicationStatus
+}
+
+// Résumé de GET /agents/{id}/security : la dernière analyse connue de la marketplace.
+export type AgentSecurity = {
+  secure: boolean
+  version?: string
+  reviewStatus?: PublicationStatus
+  status?: string
+  riskLevel?: string
 }
 
 export type AgentDetail = Agent & {
   readme: string | null
   latest_version: AgentVersion | null
+  versions: AgentVersion[]
+  security: AgentSecurity | null
 }

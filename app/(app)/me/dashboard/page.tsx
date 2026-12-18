@@ -6,8 +6,9 @@ import type { Metadata } from "next"
 import { Plus, Rocket } from "lucide-react"
 
 import { getCreatorAgents } from "@/lib/api/catalog/agents"
-import { getSessionAccount } from "@/lib/auth/session"
+import { getSessionAccount, getSessionToken } from "@/lib/auth/session"
 import { getCreatorDashboard } from "@/lib/api/catalog/analytics"
+import { getSubmissions } from "@/lib/agents/submissions"
 import { ACCOUNT_ROUTES, ROUTES, loginHref } from "@/lib/navigation/routes"
 
 import { Button } from "@/components/ui/button"
@@ -24,10 +25,18 @@ export const metadata: Metadata = {
 }
 
 export default async function Page() {
-  const account = await getSessionAccount()
+  const [account, token] = await Promise.all([
+    getSessionAccount(),
+    getSessionToken(),
+  ])
   if (!account) redirect(loginHref(ACCOUNT_ROUTES.dashboard))
 
-  const published = await getCreatorAgents(account.id)
+  // Avec mon jeton, la marketplace renvoie aussi mes agents en revue ou refusés.
+  const agents = await getCreatorAgents(account.id, token).catch(() => [])
+  const published = agents.filter(
+    (agent) => agent.publication_status === "published"
+  )
+  const submissions = await getSubmissions(agents)
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-8 py-6 lg:py-8">
@@ -54,7 +63,7 @@ export default async function Page() {
         </div>
       </ScrollReveal>
 
-      <SubmissionsPanel />
+      <SubmissionsPanel submissions={submissions} />
 
       {published.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-muted/50 px-6 py-16 text-center">
@@ -66,9 +75,11 @@ export default async function Page() {
             Once your first agent passes the security review and lands on the
             marketplace, its installs, reviews and errors show up here.
           </p>
-          <Button render={<Link href={ROUTES.publish} />}>
-            Publish your first agent
-          </Button>
+          {submissions.length === 0 && (
+            <Button render={<Link href={ROUTES.publish} />}>
+              Publish your first agent
+            </Button>
+          )}
         </div>
       ) : (
         <DashboardView data={getCreatorDashboard(published)} />
